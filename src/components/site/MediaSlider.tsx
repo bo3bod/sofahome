@@ -40,13 +40,15 @@ export function MediaSlider({ slider }: { slider: Slider }) {
               <img src={m.url} alt={m.title ?? ""} className="h-full w-full object-cover" />
             )}
             {(m.title || m.subtitle || m.button_text) && (
-              <div className="absolute inset-0 flex items-center bg-gradient-to-l from-secondary/75 via-secondary/30 to-transparent">
-                <div className="mx-auto w-full max-w-7xl px-6 text-secondary-foreground">
-                  <div className="max-w-lg animate-fade-up">
-                    {m.title && <h2 className="font-display text-4xl font-bold leading-tight md:text-6xl">{m.title}</h2>}
-                    {m.subtitle && <p className="mt-3 text-base opacity-90 md:text-lg">{m.subtitle}</p>}
+              <div className="absolute inset-0 flex items-end bg-gradient-to-t from-secondary/50 via-transparent to-transparent">
+                <div className="mx-auto w-full max-w-7xl px-8 pb-16 text-secondary-foreground md:pb-24">
+                  <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between animate-fade-up">
+                    <div>
+                      {m.subtitle && <p className="text-xl font-light md:text-3xl">{m.subtitle}</p>}
+                      {m.title && <h2 className="text-5xl font-light uppercase leading-none tracking-tight md:text-8xl">{m.title}</h2>}
+                    </div>
                     {m.button_text && (
-                      <a href={m.button_link || "#products"} className="mt-6 inline-block rounded-full bg-brand px-8 py-3 font-bold text-primary-foreground shadow-brand transition hover:opacity-90">
+                      <a href={m.button_link || "#products"} className="inline-block self-start bg-card px-10 py-5 text-sm font-bold uppercase tracking-wider text-card-foreground transition hover:bg-brand hover:text-primary-foreground md:self-auto md:mx-auto">
                         {m.button_text}
                       </a>
                     )}
@@ -58,11 +60,11 @@ export function MediaSlider({ slider }: { slider: Slider }) {
         ))}
         {n > 1 && (
           <>
-            <button onClick={() => setI((i - 1 + n) % n)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-card/80 p-2 shadow" aria-label="السابق"><ChevronRight className="h-5 w-5" /></button>
-            <button onClick={() => setI((i + 1) % n)} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-card/80 p-2 shadow" aria-label="التالي"><ChevronLeft className="h-5 w-5" /></button>
-            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+            <button onClick={() => setI((i - 1 + n) % n)} className="absolute right-0 top-1/2 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="السابق"><ChevronRight className="h-6 w-6" /></button>
+            <button onClick={() => setI((i + 1) % n)} className="absolute left-0 top-1/2 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="التالي"><ChevronLeft className="h-6 w-6" /></button>
+            <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
               {items.map((_, idx) => (
-                <button key={idx} onClick={() => setI(idx)} className={`h-2 rounded-full transition-all ${idx === i ? "w-8 bg-brand" : "w-2 bg-card/70"}`} aria-label={`شريحة ${idx + 1}`} />
+                <button key={idx} onClick={() => setI(idx)} className={`h-3 w-3 rounded-full transition-all ${idx === i ? "bg-card" : "bg-card/40"}`} aria-label={`شريحة ${idx + 1}`} />
               ))}
             </div>
           </>

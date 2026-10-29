@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone } from "lucide-react";
+import { ShoppingBag, Tag, Phone, Search, Headset } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useSettings } from "@/lib/data";
 import { useCart } from "@/lib/cart";
@@ -21,31 +21,41 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
   return (
     <div className="site-root min-h-screen flex flex-col" style={vars}>
       {t.announcement && (
-        <div className="bg-brand px-4 py-2 text-center text-xs font-bold text-primary-foreground sm:text-sm">{t.announcement}</div>
+        <div className="bg-header px-4 py-2.5 text-center text-xs font-bold text-header-foreground sm:text-sm">{t.announcement}</div>
       )}
-      <header className="sticky top-0 z-40 bg-header text-header-foreground shadow-soft">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2">
-            {s?.logo_url ? (
-              <img src={s.logo_url} alt={s.store_name} className="h-10 w-auto object-contain" />
-            ) : (
-              <span className="flex items-center gap-3 font-display text-2xl font-bold tracking-wide"><span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand text-lg text-primary-foreground">{(s?.store_name ?? "د").trim().charAt(0)}</span>
-                {s?.store_name ?? "دار الفوتاي"}<span className="text-brand">.</span>
-              </span>
-            )}
-          </Link>
-          <nav className="flex items-center gap-1 sm:gap-4 text-sm">
-            <Link to="/" className="px-2 py-1 opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 text-brand" }} activeOptions={{ exact: true }}>الرئيسية</Link>
-            <Link to="/offers" className="flex items-center gap-1 px-2 py-1 opacity-80 hover:opacity-100" activeProps={{ className: "opacity-100 text-brand" }}>
-              <Tag className="h-4 w-4" /> العروض
-            </Link>
-            <Link to="/cart" className="relative rounded-full p-2 hover:bg-header-foreground/10" aria-label="السلة">
-              <ShoppingBag className="h-5 w-5" />
-              {count > 0 && (
-                <span className="absolute -top-0.5 -left-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold text-primary-foreground">{count}</span>
+      <header className="sticky top-0 z-40 border-b bg-background text-foreground">
+        <div className="flex h-20 items-stretch">
+          <Link to="/" className="flex items-stretch">
+            <span className="flex w-20 items-center justify-center bg-header text-header-foreground md:w-28">
+              {s?.logo_url ? (
+                <img src={s.logo_url} alt={s.store_name} className="h-12 w-12 object-contain" />
+              ) : (
+                <span className="font-display text-4xl font-bold">{(s?.store_name ?? "د").trim().charAt(0)}</span>
               )}
-            </Link>
+            </span>
+            <span className="hidden flex-col items-center justify-center border-l px-8 sm:flex">
+              <span className="font-display text-2xl font-medium tracking-[0.3em]">{s?.store_name ?? "دار الفوتاي"}</span>
+              <span className="text-[10px] tracking-[0.4em] text-muted-foreground">SOFA DESIGN</span>
+            </span>
+          </Link>
+          <nav className="hidden flex-1 items-center gap-8 px-8 text-sm font-medium uppercase md:flex">
+            <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>الرئيسية</Link>
+            <a href="/#products" className="hover:text-brand">المنتجات</a>
+            <Link to="/offers" className="hover:text-brand" activeProps={{ className: "text-brand" }}>العروض</Link>
           </nav>
+          <div className="mr-auto flex items-center gap-2 px-4 md:mr-0">
+            {s?.whatsapp && (
+              <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="hidden items-center gap-2 bg-muted px-4 py-3 text-sm font-medium uppercase hover:text-brand lg:flex">
+                <Headset className="h-5 w-5" /> تواصل مع مستشار
+              </a>
+            )}
+            <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="العروض"><Tag className="h-5 w-5" /></Link>
+            <a href="/#products" className="p-2 hover:text-brand" aria-label="بحث"><Search className="h-5 w-5" /></a>
+            <Link to="/cart" className="relative p-2 hover:text-brand" aria-label="السلة">
+              <ShoppingBag className="h-6 w-6" />
+              <span className="absolute bottom-0 left-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-header px-1 text-[11px] font-bold text-header-foreground">{count}</span>
+            </Link>
+          </div>
         </div>
       </header>
       <main className="flex-1">{children}</main>
