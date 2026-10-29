@@ -221,9 +221,9 @@ function ProductPage() {
             )}
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="rounded-xl border p-3">💵<br />الدفع عند الاستلام</div>
-            <div className="rounded-xl border p-3">🚚<br />توصيل لجميع المدن</div>
-            <div className="rounded-xl border p-3">✅<br />جودة مضمونة</div>
+            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Banknote className="h-5 w-5" strokeWidth={1.5} />الدفع عند الاستلام</div>
+            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Truck className="h-5 w-5" strokeWidth={1.5} />توصيل لجميع المدن</div>
+            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><ShieldCheck className="h-5 w-5" strokeWidth={1.5} />جودة مضمونة</div>
           </div>
         </div>
       </div>

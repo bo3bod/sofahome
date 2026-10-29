@@ -41,7 +41,7 @@ export function buildWhatsAppMessage(input: {
   total: number;
 }): string {
   const lines = [
-    "طلب جديد 🛋️",
+    "طلب جديد",
     ...input.items.map((i) => {
       const opts = Object.entries(i.options).map(([k, v]) => `${k}: ${v}`).join(" | ");
       return `• ${i.title} × ${i.qty} — ${formatMAD(i.price * i.qty)}${opts ? `\n  (${opts})` : ""}`;

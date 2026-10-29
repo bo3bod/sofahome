@@ -20,7 +20,7 @@ function Dashboard() {
   ];
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-bold">مرحبا 👋</h1>
+      <h1 className="font-display text-3xl font-bold">مرحبا</h1>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border bg-card p-5">
