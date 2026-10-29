@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FEATURE_ICON_KEYS, featureIconLabel } from "@/components/site/FeatureIcons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles } from "lucide-react";
