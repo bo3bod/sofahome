@@ -25,7 +25,7 @@ function Orders() {
     const ch = supabase
       .channel(`orders-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (p) => {
-        if (p.eventType === "INSERT") toast.success(`طلب جديد من ${(p.new as any).customer_name} 🎉`);
+        if (p.eventType === "INSERT") toast.success(`طلب جديد من ${(p.new as any).customer_name}`);
         qc.invalidateQueries({ queryKey: ["orders"] });
       })
       .subscribe();

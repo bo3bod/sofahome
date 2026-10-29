@@ -52,7 +52,7 @@ function OfferEditor({ initial }: { initial: Offer }) {
   const del = async () => { if (!confirm("حذف العرض؟")) return; await db.from("offers").delete().eq("id", o.id); inv("offers"); };
   return (
     <Card
-      title={`${o.title} ${isOfferLive(initial) ? "🟢" : "⚪"}`}
+      title={`${o.title} — ${isOfferLive(initial) ? "مفعل" : "متوقف"}`}
       actions={<div className="flex gap-2"><Button size="sm" onClick={save}><Save className="h-4 w-4" /> حفظ</Button><Button size="sm" variant="ghost" className="text-destructive" onClick={del}><Trash2 className="h-4 w-4" /></Button></div>}
     >
       <div className="grid gap-4 md:grid-cols-2">

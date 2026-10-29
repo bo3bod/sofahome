@@ -47,7 +47,7 @@ function Appearance() {
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="شريط الإعلان (فوق الموقع)">
-          <Input placeholder="مثلا: التوصيل مجاني لجميع المدن 🚚" value={theme.announcement ?? ""} onChange={(e) => setTheme({ ...theme, announcement: e.target.value })} />
+          <Input placeholder="مثلا: التوصيل مجاني لجميع المدن" value={theme.announcement ?? ""} onChange={(e) => setTheme({ ...theme, announcement: e.target.value })} />
           <p className="mt-2 text-xs text-muted-foreground">خليه خاوي باش يختفي.</p>
         </Card>
         <Card title="ألوان الموقع">

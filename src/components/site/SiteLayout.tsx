@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone, Search, Headset } from "lucide-react";
+import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useSettings } from "@/lib/data";
 import { useCart } from "@/lib/cart";
@@ -66,9 +66,9 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <p className="mt-2 text-sm opacity-70">أرائك وفوتايات بجودة عالية. التوصيل لجميع المدن والدفع عند الاستلام.</p>
           </div>
           <div className="text-sm opacity-80 space-y-1">
-            <div>✓ الدفع عند الاستلام</div>
-            <div>✓ توصيل لجميع مدن المغرب</div>
-            <div>✓ ضمان الجودة</div>
+            <div className="flex items-center gap-2"><Banknote className="h-4 w-4" strokeWidth={1.5} /> الدفع عند الاستلام</div>
+            <div className="flex items-center gap-2"><Truck className="h-4 w-4" strokeWidth={1.5} /> توصيل لجميع مدن المغرب</div>
+            <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" strokeWidth={1.5} /> ضمان الجودة</div>
           </div>
           {s?.whatsapp && (
             <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm opacity-80 hover:opacity-100">
