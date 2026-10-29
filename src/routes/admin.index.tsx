@@ -4,7 +4,7 @@ import { ClipboardList, Package, Wallet, Sparkles } from "lucide-react";
 import { db, useProducts, type Order } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { Card } from "@/components/admin/fields";
-import { StatusBadge } from "./admin.orders";
+import { StatusBadge } from "@/components/admin/status";
 
 export const Route = createFileRoute("/admin/")({ component: Dashboard });
 
