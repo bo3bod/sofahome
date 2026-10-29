@@ -157,7 +157,10 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
       <div className="space-y-2">
         {items.map((f, i) => (
           <div key={i} className="grid gap-2 md:grid-cols-[70px_1fr_1fr_auto]">
-            <Input value={f.icon} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))} />
+            <select className="h-9 rounded-md border bg-background px-1 text-xs" value={f.icon} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))}>
+              {!FEATURE_ICON_KEYS.includes(f.icon) && <option value={f.icon}>{f.icon}</option>}
+              {FEATURE_ICON_KEYS.map((k) => <option key={k} value={k}>{featureIconLabel(k)}</option>)}
+            </select>
             <Input placeholder="العنوان" value={f.title} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
             <Input placeholder="النص" value={f.text} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
             <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set(items.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
