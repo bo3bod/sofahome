@@ -14,16 +14,282 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      home_sections: {
+        Row: {
+          active: boolean
+          config: Json
+          created_at: string
+          id: string
+          position: number
+          type: string
+        }
+        Insert: {
+          active?: boolean
+          config?: Json
+          created_at?: string
+          id?: string
+          position?: number
+          type: string
+        }
+        Update: {
+          active?: boolean
+          config?: Json
+          created_at?: string
+          id?: string
+          position?: number
+          type?: string
+        }
+        Relationships: []
+      }
+      offers: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          ends_at: string
+          id: string
+          images: Json
+          old_price: number | null
+          price: number
+          product_id: string | null
+          show_popup: boolean
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          ends_at?: string
+          id?: string
+          images?: Json
+          old_price?: number | null
+          price?: number
+          product_id?: string | null
+          show_popup?: boolean
+          starts_at?: string
+          title: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          ends_at?: string
+          id?: string
+          images?: Json
+          old_price?: number | null
+          price?: number
+          product_id?: string | null
+          show_popup?: boolean
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          customer_name: string
+          id: string
+          items: Json
+          notes: string | null
+          phone: string
+          source: string
+          status: string
+          total: number
+        }
+        Insert: {
+          address: string
+          city: string
+          created_at?: string
+          customer_name: string
+          id?: string
+          items?: Json
+          notes?: string | null
+          phone: string
+          source?: string
+          status?: string
+          total?: number
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          customer_name?: string
+          id?: string
+          items?: Json
+          notes?: string | null
+          phone?: string
+          source?: string
+          status?: string
+          total?: number
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          active: boolean
+          compare_price: number | null
+          created_at: string
+          description: string
+          has_direction: boolean
+          id: string
+          media: Json
+          model_url: string | null
+          position: number
+          price: number
+          slug: string
+          spin_images: Json
+          title: string
+          variant_groups: Json
+        }
+        Insert: {
+          active?: boolean
+          compare_price?: number | null
+          created_at?: string
+          description?: string
+          has_direction?: boolean
+          id?: string
+          media?: Json
+          model_url?: string | null
+          position?: number
+          price?: number
+          slug: string
+          spin_images?: Json
+          title: string
+          variant_groups?: Json
+        }
+        Update: {
+          active?: boolean
+          compare_price?: number | null
+          created_at?: string
+          description?: string
+          has_direction?: boolean
+          id?: string
+          media?: Json
+          model_url?: string | null
+          position?: number
+          price?: number
+          slug?: string
+          spin_images?: Json
+          title?: string
+          variant_groups?: Json
+        }
+        Relationships: []
+      }
+      settings: {
+        Row: {
+          buttons: Json
+          id: number
+          logo_url: string | null
+          notify_email: string | null
+          store_name: string
+          theme: Json
+          updated_at: string
+          whatsapp: string
+        }
+        Insert: {
+          buttons?: Json
+          id?: number
+          logo_url?: string | null
+          notify_email?: string | null
+          store_name?: string
+          theme?: Json
+          updated_at?: string
+          whatsapp?: string
+        }
+        Update: {
+          buttons?: Json
+          id?: number
+          logo_url?: string | null
+          notify_email?: string | null
+          store_name?: string
+          theme?: Json
+          updated_at?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      sliders: {
+        Row: {
+          autoplay: boolean
+          created_at: string
+          height: number
+          id: string
+          interval_ms: number
+          items: Json
+          max_width: number
+          mobile_height: number
+          name: string
+        }
+        Insert: {
+          autoplay?: boolean
+          created_at?: string
+          height?: number
+          id?: string
+          interval_ms?: number
+          items?: Json
+          max_width?: number
+          mobile_height?: number
+          name?: string
+        }
+        Update: {
+          autoplay?: boolean
+          created_at?: string
+          height?: number
+          id?: string
+          interval_ms?: number
+          items?: Json
+          max_width?: number
+          mobile_height?: number
+          name?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_exists: { Args: never; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +416,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
