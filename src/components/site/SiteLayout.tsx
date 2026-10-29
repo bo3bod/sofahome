@@ -128,3 +128,13 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
     </div>
   );
 }
+
+function FooterCol({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="font-bold">{title}</h3>
+      <span className="mt-2 block h-0.5 w-6 bg-brand" />
+      <div className="mt-5 flex flex-col gap-3 text-sm opacity-75">{children}</div>
+    </div>
+  );
+}
