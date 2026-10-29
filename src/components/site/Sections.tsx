@@ -67,7 +67,7 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
             {c.body && <p className="mt-4 whitespace-pre-line opacity-80">{c.body}</p>}
             {c.button_text && <a href={c.button_link || "#products"} className="mt-8 inline-block rounded-full bg-brand px-8 py-3 font-bold text-primary-foreground shadow-brand">{c.button_text}</a>}
           </div>
-          {c.image && <img src={c.image} alt="" loading="lazy" className="mx-auto max-h-[420px] w-full object-contain drop-shadow-2xl" />}
+          {c.image && <img src={c.image} alt="" loading="lazy" className="mx-auto max-h-[420px] w-full rounded-2xl object-cover shadow-brand" />}
         </div>
       </section>
     );
