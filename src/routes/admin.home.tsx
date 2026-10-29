@@ -1,0 +1,157 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus } from "lucide-react";
+import { db, useSections, useSliders, useProducts, useInvalidate, type Section, type CustomButton } from "@/lib/data";
+import { Card, Field, BulkButtonColors } from "@/components/admin/fields";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+export const Route = createFileRoute("/admin/home")({ component: HomeBuilder });
+
+const TYPES = [
+  { type: "slider", label: "سلايدر", icon: Images, config: { slider_id: "" } },
+  { type: "products", label: "منتجات", icon: Package, config: { title: "منتجاتنا", columns: 3, product_ids: [] } },
+  { type: "buttons", label: "أزرار", icon: MousePointerClick, config: { align: "center", buttons: [{ text: "تسوق الآن", link: "#products", bg: "#d90429", fg: "#ffffff" }] } },
+  { type: "text", label: "نص", icon: Type, config: { title: "عنوان", body: "" } },
+] as const;
+
+function HomeBuilder() {
+  const { data: remote } = useSections();
+  const [list, setList] = useState<Section[]>([]);
+  const inv = useInvalidate();
+  useEffect(() => { if (remote) setList(remote); }, [remote]);
+
+  const add = async (t: (typeof TYPES)[number]) => {
+    const { error } = await db.from("home_sections").insert({ type: t.type, config: t.config, position: (list.at(-1)?.position ?? 0) + 1 });
+    if (error) return toast.error(error.message);
+    inv("sections");
+  };
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= list.length) return;
+    const n = [...list];
+    [n[i], n[j]] = [n[j], n[i]];
+    setList(n.map((s, k) => ({ ...s, position: k + 1 })));
+  };
+  const saveAll = async () => {
+    for (const s of list) {
+      const { error } = await db.from("home_sections").update({ position: s.position, active: s.active, config: s.config }).eq("id", s.id);
+      if (error) return toast.error(error.message);
+    }
+    toast.success("تم حفظ الصفحة الرئيسية");
+    inv("sections");
+  };
+  const del = async (id: string) => {
+    if (!confirm("حذف هذا القسم؟")) return;
+    await db.from("home_sections").delete().eq("id", id);
+    inv("sections");
+  };
+  const upd = (id: string, patch: Partial<Section>) => setList(list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-3xl font-bold">تصميم الصفحة الرئيسية</h1>
+        <Button onClick={saveAll}><Save className="h-4 w-4" /> حفظ الترتيب والتعديلات</Button>
+      </div>
+      <Card title="إضافة قسم">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {TYPES.map((t) => (
+            <button key={t.type} onClick={() => add(t)} className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-4 transition hover:border-primary hover:bg-accent">
+              <t.icon className="h-6 w-6 text-primary" /><span className="text-sm font-semibold"><Plus className="inline h-3 w-3" /> {t.label}</span>
+            </button>
+          ))}
+        </div>
+      </Card>
+      {list.map((s, i) => (
+        <Card
+          key={s.id}
+          title={`${i + 1}. ${TYPES.find((t) => t.type === s.type)?.label}`}
+          actions={
+            <div className="flex items-center gap-1">
+              <label className="ml-2 flex items-center gap-2 text-xs"><Switch checked={s.active} onCheckedChange={(v) => upd(s.id, { active: v })} /> ظاهر</label>
+              <Button size="icon" variant="ghost" onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
+              <Button size="icon" variant="ghost" className="text-destructive" onClick={() => del(s.id)}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          }
+        >
+          <SectionConfig s={s} onChange={(config) => upd(s.id, { config })} />
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void }) {
+  const { data: sliders = [] } = useSliders();
+  const { data: products = [] } = useProducts();
+  const c = s.config ?? {};
+  if (s.type === "slider")
+    return (
+      <Field label="اختر السلايدر">
+        <Select value={c.slider_id || undefined} onValueChange={(v) => onChange({ ...c, slider_id: v })}>
+          <SelectTrigger><SelectValue placeholder="اختر..." /></SelectTrigger>
+          <SelectContent>{sliders.map((x) => <SelectItem key={x.id} value={x.id}>{x.name}</SelectItem>)}</SelectContent>
+        </Select>
+      </Field>
+    );
+  if (s.type === "products") {
+    const ids: string[] = c.product_ids ?? [];
+    return (
+      <div className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="العنوان"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+          <Field label="عدد الأعمدة (حاسوب)"><Input type="number" min={1} max={6} value={c.columns ?? 3} onChange={(e) => onChange({ ...c, columns: Number(e.target.value) })} /></Field>
+        </div>
+        <Field label="المنتجات المعروضة" hint="إلا ما اخترتي والو كيتعرضو جميع المنتجات">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((p) => (
+              <label key={p.id} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
+                <Checkbox checked={ids.includes(p.id)} onCheckedChange={(v) => onChange({ ...c, product_ids: v ? [...ids, p.id] : ids.filter((x) => x !== p.id) })} />
+                {p.media[0]?.type === "image" && <img src={p.media[0].url} alt="" className="h-8 w-8 rounded object-cover" />}
+                {p.title}
+              </label>
+            ))}
+          </div>
+        </Field>
+      </div>
+    );
+  }
+  if (s.type === "buttons") {
+    const btns: CustomButton[] = c.buttons ?? [];
+    const set = (b: CustomButton[]) => onChange({ ...c, buttons: b });
+    return (
+      <div className="space-y-4">
+        <Field label="المحاذاة">
+          <Select value={c.align ?? "center"} onValueChange={(v) => onChange({ ...c, align: v })}>
+            <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="start">يمين</SelectItem><SelectItem value="center">وسط</SelectItem><SelectItem value="end">يسار</SelectItem></SelectContent>
+          </Select>
+        </Field>
+        <div className="space-y-2">
+          {btns.map((b, i) => (
+            <div key={i} className="flex gap-2">
+              <Input placeholder="نص الزر" value={b.text} onChange={(e) => set(btns.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+              <Input placeholder="الرابط" dir="ltr" value={b.link} onChange={(e) => set(btns.map((x, j) => (j === i ? { ...x, link: e.target.value } : x)))} />
+              <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set(btns.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          ))}
+          <Button size="sm" variant="outline" onClick={() => set([...btns, { text: "زر جديد", link: "/", bg: "#0a0a0a", fg: "#ffffff" }])}><Plus className="h-4 w-4" /> زر</Button>
+        </div>
+        {btns.length > 0 && <BulkButtonColors items={btns} onChange={set} renderLabel={(b) => b.text} />}
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      <Field label="العنوان"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+      <Field label="النص"><Textarea rows={4} value={c.body ?? ""} onChange={(e) => onChange({ ...c, body: e.target.value })} /></Field>
+    </div>
+  );
+}
