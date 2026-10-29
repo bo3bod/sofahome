@@ -1,0 +1,223 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Camera, Box, ShoppingCart, MessageCircle, Zap, Check } from "lucide-react";
+import { toast } from "sonner";
+import { SiteLayout } from "@/components/site/SiteLayout";
+import { useProduct, useSettings, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
+import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
+import { useCart } from "@/lib/cart";
+import { Spin360 } from "@/components/site/Spin360";
+import { ModelViewer } from "@/components/site/ModelViewer";
+import { ARCamera } from "@/components/site/ARCamera";
+import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { createOrder } from "@/lib/orders.functions";
+
+export const Route = createFileRoute("/product/$slug")({
+  head: () => ({
+    meta: [
+      { title: "تفاصيل المنتج — دار الفوتاي" },
+      { name: "description", content: "شاهد صور المنتج، المتغيرات، وجربه في بيتك بالكاميرا." },
+      { property: "og:title", content: "تفاصيل المنتج — دار الفوتاي" },
+      { property: "og:description", content: "أريكة أو فوتاي بجودة عالية، الدفع عند الاستلام." },
+      { property: "og:type", content: "product" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ProductPage,
+});
+
+const DIRECTION = "الاتجاه";
+
+function ProductPage() {
+  const { slug } = Route.useParams();
+  const { data: p, isLoading } = useProduct(slug);
+  const { data: s } = useSettings();
+  const cart = useCart();
+  const nav = useNavigate();
+  const [active, setActive] = useState(0);
+  const [view, setView] = useState<"media" | "3d">("media");
+  const [sel, setSel] = useState<Record<string, string>>({});
+  const [qty, setQty] = useState(1);
+  const [ar, setAr] = useState(false);
+  const [wa, setWa] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!p) return;
+    const init: Record<string, string> = {};
+    p.variant_groups.forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
+    if (p.has_direction) init[DIRECTION] = "يمين";
+    setSel(init);
+  }, [p?.id]);
+
+  const price = useMemo(() => (p ? computePrice(p.price, p.variant_groups, sel) : 0), [p, sel]);
+  if (isLoading) return <SiteLayout popup={false}><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><Skeleton className="h-96" /></div></SiteLayout>;
+  if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">المنتج غير موجود. <Link to="/" className="text-brand">الرئيسية</Link></div></SiteLayout>;
+
+  const media = p.media;
+  const cur = media[active];
+  const has3d = !!p.model_url || p.spin_images.length > 1;
+  const arImage = (() => {
+    for (const g of p.variant_groups) {
+      const v = g.values.find((x) => x.label === sel[g.name]);
+      if (v?.image) return v.image;
+    }
+    return media.find((m) => m.type === "image")?.url;
+  })();
+
+  const pick = (g: string, label: string, image?: string) => {
+    setSel({ ...sel, [g]: label });
+    if (image) {
+      const idx = media.findIndex((m) => m.url === image);
+      if (idx >= 0) { setActive(idx); setView("media"); }
+    }
+  };
+
+  const item = { product_id: p.id, slug: p.slug, title: p.title, image: arImage, price, qty, options: sel };
+  const addToCart = () => { cart.add(item); toast.success("تمت الإضافة إلى السلة"); };
+
+  const orderWhatsApp = async (c: Customer) => {
+    setBusy(true);
+    try {
+      const r = await createOrder({ data: { ...c, source: "whatsapp", items: [{ product_id: p.id, qty, options: sel }] } });
+      const msg = buildWhatsAppMessage({ name: c.customer_name, city: c.city, address: c.address, phone: c.phone, items: [{ title: p.title, qty, price, options: sel }], total: r.total });
+      window.open(`https://wa.me/${s?.whatsapp ?? ""}?text=${encodeURIComponent(msg)}`, "_blank");
+      setWa(false);
+      nav({ to: "/thank-you", search: { id: r.id } });
+    } catch (e: any) {
+      toast.error(e.message ?? "خطأ");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <SiteLayout popup={false}>
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8 md:grid-cols-2 md:py-12">
+        {/* Gallery */}
+        <div className="md:sticky md:top-24 md:self-start">
+          <div className="relative aspect-square overflow-hidden rounded-2xl border bg-muted">
+            {view === "3d" ? (
+              p.model_url ? <ModelViewer src={p.model_url} poster={media[0]?.url} alt={p.title} /> : <Spin360 images={p.spin_images} />
+            ) : cur?.type === "video" ? (
+              <video key={cur.url} src={cur.url} controls autoPlay muted playsInline className="h-full w-full object-contain bg-secondary" />
+            ) : cur ? (
+              <img src={cur.url} alt={p.title} className="h-full w-full object-contain" />
+            ) : null}
+            <div className="absolute bottom-3 right-3 flex gap-2">
+              {has3d && (
+                <button onClick={() => setView(view === "3d" ? "media" : "3d")} className="flex items-center gap-1 rounded-full bg-secondary/90 px-3 py-2 text-xs font-bold text-secondary-foreground shadow">
+                  <Box className="h-4 w-4" /> {view === "3d" ? "الصور" : "عرض 3D"}
+                </button>
+              )}
+              {arImage && (
+                <button onClick={() => setAr(true)} className="flex items-center gap-1 rounded-full bg-brand px-3 py-2 text-xs font-bold text-primary-foreground shadow-brand" aria-label="جرب بالكاميرا">
+                  <Camera className="h-4 w-4" /> جربها في بيتك
+                </button>
+              )}
+            </div>
+          </div>
+          {media.length > 1 && (
+            <div className="mt-3 grid grid-cols-5 gap-2">
+              {media.map((m, idx) => (
+                <button key={idx} onClick={() => { setActive(idx); setView("media"); }} className={`relative aspect-square overflow-hidden rounded-lg border-2 bg-muted transition ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
+                  {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
+                  {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Info */}
+        <div>
+          <h1 className="font-display text-3xl font-bold md:text-4xl">{p.title}</h1>
+          <div className="mt-4 flex items-baseline gap-3">
+            <span className="text-3xl font-extrabold text-price">{formatMAD(price)}</span>
+            {p.compare_price && p.compare_price > price && <span className="text-lg text-muted-foreground line-through">{formatMAD(p.compare_price)}</span>}
+          </div>
+
+          <div className="mt-6 space-y-5">
+            {p.variant_groups.map((g) => (
+              <div key={g.name}>
+                <div className="mb-2 text-sm font-bold">{g.name}: <span className="font-normal text-muted-foreground">{sel[g.name]}</span></div>
+                <div className="flex flex-wrap gap-2">
+                  {g.values.map((v) => {
+                    const on = sel[g.name] === v.label;
+                    return (
+                      <button key={v.label} onClick={() => pick(g.name, v.label, v.image)} className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm transition ${on ? "border-brand bg-accent" : "border-border hover:border-foreground/30"}`}>
+                        {v.image ? <img src={v.image} alt="" className="h-9 w-9 rounded-md object-cover" /> : v.color ? <span className="h-6 w-6 rounded-full border" style={{ backgroundColor: v.color }} /> : null}
+                        <span className="text-start">
+                          <span className="block font-medium">{v.label}</span>
+                          {(v.size || v.price != null) && (
+                            <span className="block text-[11px] text-muted-foreground">{[v.size, v.price != null ? formatMAD(v.price) : ""].filter(Boolean).join(" · ")}</span>
+                          )}
+                        </span>
+                        {on && <Check className="h-4 w-4 text-brand" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            {p.has_direction && (
+              <div>
+                <div className="mb-2 text-sm font-bold">{DIRECTION}</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {["يمين", "يسار"].map((d) => (
+                    <button key={d} onClick={() => setSel({ ...sel, [DIRECTION]: d })} className={`rounded-xl border-2 py-3 text-sm font-medium ${sel[DIRECTION] === d ? "border-brand bg-accent" : "border-border"}`}>
+                      {d === "يمين" ? "← الزاوية على اليمين" : "الزاوية على اليسار →"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-bold">الكمية</span>
+              <div className="flex items-center rounded-xl border">
+                <button className="px-4 py-2" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+                <span className="w-8 text-center tabular-nums">{qty}</span>
+                <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-3">
+            <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="flex items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
+              <Zap className="h-5 w-5" /> {DEFAULT_BUTTONS.order.label}
+            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => setWa(true)} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "whatsapp")}>
+                <MessageCircle className="h-5 w-5" /> واتساب
+              </button>
+              <button onClick={addToCart} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "add_to_cart")}>
+                <ShoppingCart className="h-5 w-5" /> السلة
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-8 rounded-2xl bg-muted p-5">
+            <h2 className="mb-2 font-display text-xl font-bold">الوصف</h2>
+            <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{p.description}</p>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="rounded-xl border p-3">💵<br />الدفع عند الاستلام</div>
+            <div className="rounded-xl border p-3">🚚<br />توصيل لجميع المدن</div>
+            <div className="rounded-xl border p-3">✅<br />جودة مضمونة</div>
+          </div>
+        </div>
+      </div>
+
+      {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
+      <Dialog open={wa} onOpenChange={setWa}>
+        <DialogContent dir="rtl">
+          <DialogHeader><DialogTitle>الطلب عبر واتساب</DialogTitle></DialogHeader>
+          <div className="mb-2 text-sm text-muted-foreground">{p.title} × {qty} — <b className="text-price">{formatMAD(price * qty)}</b></div>
+          <CustomerForm onSubmit={orderWhatsApp} busy={busy} submitLabel="إرسال الطلب على واتساب" submitStyle={btnStyle(s, "whatsapp")} />
+        </DialogContent>
+      </Dialog>
+    </SiteLayout>
+  );
+}

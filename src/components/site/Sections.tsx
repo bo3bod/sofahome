@@ -20,9 +20,7 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
             <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-brand" />
           </div>
         )}
-        <div className="grid grid-cols-2 gap-4 md:gap-6" style={{ gridTemplateColumns: undefined }}>
-          <style>{`@media(min-width:768px){#sec-${s.id}{grid-template-columns:repeat(${cols},minmax(0,1fr))}}`}</style>
-        </div>
+        <style>{`@media(min-width:768px){#sec-${s.id}{grid-template-columns:repeat(${cols},minmax(0,1fr))}}`}</style>
         <div id={`sec-${s.id}`} className="grid grid-cols-2 gap-4 md:gap-6">
           {list.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
