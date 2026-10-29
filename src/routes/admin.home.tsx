@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles } from "lucide-react";
 import { db, useSections, useSliders, useProducts, useInvalidate, type Section, type CustomButton } from "@/lib/data";
-import { Card, Field, BulkButtonColors } from "@/components/admin/fields";
+import { Card, Field, BulkButtonColors, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,8 @@ const TYPES = [
   { type: "products", label: "منتجات", icon: Package, config: { title: "منتجاتنا", columns: 3, product_ids: [] } },
   { type: "buttons", label: "أزرار", icon: MousePointerClick, config: { align: "center", buttons: [{ text: "تسوق الآن", link: "#products", bg: "#d90429", fg: "#ffffff" }] } },
   { type: "text", label: "نص", icon: Type, config: { title: "عنوان", body: "" } },
+  { type: "features", label: "مميزات", icon: BadgeCheck, config: { items: [{ icon: "🛋️", title: "جودة عالية", text: "مواد متينة" }, { icon: "🚚", title: "توصيل لجميع المدن", text: "" }, { icon: "💵", title: "الدفع عند الاستلام", text: "" }, { icon: "📞", title: "خدمة الزبناء", text: "" }] } },
+  { type: "promo", label: "بانر ترويجي", icon: Sparkles, config: { title: "جرب الأريكة فبيتك قبل ما تشريها", body: "", image: "", button_text: "اكتشف", button_link: "#products" } },
 ] as const;
 
 function HomeBuilder() {
@@ -60,7 +62,7 @@ function HomeBuilder() {
         <Button onClick={saveAll}><Save className="h-4 w-4" /> حفظ الترتيب والتعديلات</Button>
       </div>
       <Card title="إضافة قسم">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
           {TYPES.map((t) => (
             <button key={t.type} onClick={() => add(t)} className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-4 transition hover:border-primary hover:bg-accent">
               <t.icon className="h-6 w-6 text-primary" /><span className="text-sm font-semibold"><Plus className="inline h-3 w-3" /> {t.label}</span>
@@ -145,6 +147,36 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
           <Button size="sm" variant="outline" onClick={() => set([...btns, { text: "زر جديد", link: "/", bg: "#0a0a0a", fg: "#ffffff" }])}><Plus className="h-4 w-4" /> زر</Button>
         </div>
         {btns.length > 0 && <BulkButtonColors items={btns} onChange={set} renderLabel={(b) => b.text} />}
+      </div>
+    );
+  }
+  if (s.type === "features") {
+    const items: { icon: string; title: string; text: string }[] = c.items ?? [];
+    const set = (it: typeof items) => onChange({ ...c, items: it });
+    return (
+      <div className="space-y-2">
+        {items.map((f, i) => (
+          <div key={i} className="grid gap-2 md:grid-cols-[70px_1fr_1fr_auto]">
+            <Input value={f.icon} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))} />
+            <Input placeholder="العنوان" value={f.title} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+            <Input placeholder="النص" value={f.text} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+            <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set(items.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+          </div>
+        ))}
+        <Button size="sm" variant="outline" onClick={() => set([...items, { icon: "⭐", title: "", text: "" }])}><Plus className="h-4 w-4" /> ميزة</Button>
+      </div>
+    );
+  }
+  if (s.type === "promo") {
+    return (
+      <div className="space-y-3">
+        <Field label="العنوان"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+        <Field label="النص"><Textarea value={c.body ?? ""} onChange={(e) => onChange({ ...c, body: e.target.value })} /></Field>
+        <div className="grid gap-3 md:grid-cols-2">
+          <Field label="نص الزر"><Input value={c.button_text ?? ""} onChange={(e) => onChange({ ...c, button_text: e.target.value })} /></Field>
+          <Field label="رابط الزر"><Input dir="ltr" value={c.button_link ?? ""} onChange={(e) => onChange({ ...c, button_link: e.target.value })} /></Field>
+        </div>
+        <Field label="الصورة"><MediaUploader accept="image/*" multiple={false} value={c.image ? [{ url: c.image, type: "image" }] : []} onChange={(m) => onChange({ ...c, image: m[0]?.url ?? "" })} label="رفع صورة" /></Field>
       </div>
     );
   }

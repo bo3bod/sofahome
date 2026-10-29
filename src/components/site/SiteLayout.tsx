@@ -20,13 +20,16 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
 
   return (
     <div className="site-root min-h-screen flex flex-col" style={vars}>
+      {t.announcement && (
+        <div className="bg-brand px-4 py-2 text-center text-xs font-bold text-primary-foreground sm:text-sm">{t.announcement}</div>
+      )}
       <header className="sticky top-0 z-40 bg-header text-header-foreground shadow-soft">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
             {s?.logo_url ? (
               <img src={s.logo_url} alt={s.store_name} className="h-10 w-auto object-contain" />
             ) : (
-              <span className="font-display text-2xl font-bold tracking-wide">
+              <span className="flex items-center gap-3 font-display text-2xl font-bold tracking-wide"><span className="flex h-10 w-10 items-center justify-center rounded-md bg-brand text-lg text-primary-foreground">{(s?.store_name ?? "د").trim().charAt(0)}</span>
                 {s?.store_name ?? "دار الفوتاي"}<span className="text-brand">.</span>
               </span>
             )}

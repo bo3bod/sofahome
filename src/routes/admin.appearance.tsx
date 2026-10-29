@@ -5,6 +5,7 @@ import { Save } from "lucide-react";
 import { db, useSettings, useInvalidate, DEFAULT_BUTTONS, type Settings } from "@/lib/data";
 import { Card, ColorField, BulkButtonColors } from "@/components/admin/fields";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { formatMAD } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/appearance")({ component: Appearance });
@@ -45,6 +46,10 @@ function Appearance() {
         <Button onClick={save}><Save className="h-4 w-4" /> حفظ</Button>
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
+        <Card title="شريط الإعلان (فوق الموقع)">
+          <Input placeholder="مثلا: التوصيل مجاني لجميع المدن 🚚" value={theme.announcement ?? ""} onChange={(e) => setTheme({ ...theme, announcement: e.target.value })} />
+          <p className="mt-2 text-xs text-muted-foreground">خليه خاوي باش يختفي.</p>
+        </Card>
         <Card title="ألوان الموقع">
           <div className="grid gap-4 sm:grid-cols-2">
             {THEME_FIELDS.map((f) => <ColorField key={f.k} label={f.label} value={theme[f.k] ?? f.def} onChange={(v) => setTheme({ ...theme, [f.k]: v })} />)}

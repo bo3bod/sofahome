@@ -13,7 +13,7 @@ export type Settings = {
   logo_url: string | null;
   whatsapp: string;
   notify_email: string | null;
-  theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string };
+  theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string; announcement?: string };
   buttons: Record<string, ButtonStyle>;
 };
 export type Product = {
@@ -28,12 +28,13 @@ export type Product = {
   model_url: string | null;
   variant_groups: VariantGroup[];
   has_direction: boolean;
+  specs: { label: string; value: string }[];
   active: boolean;
   position: number;
 };
 export type Slider = { id: string; name: string; height: number; mobile_height: number; max_width: number; autoplay: boolean; interval_ms: number; items: Media[] };
 export type CustomButton = { text: string; link: string; bg: string; fg: string };
-export type Section = { id: string; type: "slider" | "products" | "buttons" | "text"; position: number; active: boolean; config: any };
+export type Section = { id: string; type: "slider" | "products" | "buttons" | "text" | "features" | "promo"; position: number; active: boolean; config: any };
 export type Offer = { id: string; title: string; description: string; product_id: string | null; images: Media[]; price: number; old_price: number | null; starts_at: string; ends_at: string; active: boolean; show_popup: boolean };
 export type Order = { id: string; customer_name: string; phone: string; city: string; address: string; items: any[]; total: number; source: string; status: string; notes: string | null; created_at: string };
 
