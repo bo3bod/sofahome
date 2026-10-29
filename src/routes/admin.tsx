@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Moon, Sun, LogOut, ExternalLink, Menu } from "lucide-react";
+import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Moon, Sun, LogOut, ExternalLink, Menu } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,7 @@ const NAV = [
   { to: "/admin", label: "الرئيسية", icon: LayoutDashboard, exact: true },
   { to: "/admin/orders", label: "الطلبات", icon: ClipboardList },
   { to: "/admin/products", label: "المنتجات", icon: Package },
+  { to: "/admin/categories", label: "التصنيفات", icon: Tags },
   { to: "/admin/sliders", label: "السلايدرات", icon: Images },
   { to: "/admin/home", label: "تصميم الصفحة الرئيسية", icon: LayoutTemplate },
   { to: "/admin/appearance", label: "الألوان والأزرار", icon: Palette },
@@ -61,9 +62,9 @@ function AdminLayout() {
     <div className="flex min-h-screen">
       <aside className={`fixed inset-y-0 right-0 z-40 w-64 transform bg-sidebar text-sidebar-foreground transition md:static md:translate-x-0 ${open ? "translate-x-0" : "translate-x-full"}`}>
         <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
-          <span className="h-8 w-8 rounded-lg bg-sidebar-primary" />
+          
           <div>
-            <div className="font-display text-lg font-bold leading-none">سوبر أدمن</div>
+            <div className="font-display text-lg font-bold tracking-[0.2em] leading-none">SOFAMAROC</div>
             <div className="text-[11px] opacity-60">لوحة التحكم</div>
           </div>
         </div>

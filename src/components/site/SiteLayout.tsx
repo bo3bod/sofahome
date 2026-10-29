@@ -42,17 +42,12 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <Menu className="h-6 w-6" strokeWidth={1.5} />
           </button>
           <Link to="/" className="flex items-stretch">
-            <span className="flex items-center px-2 font-display text-xl font-bold sm:hidden">{s?.store_name ?? "دار الفوتاي"}</span>
-            <span className="hidden w-20 sm:flex items-center justify-center bg-header text-header-foreground md:w-28">
-              {s?.logo_url ? (
+            {s?.logo_url && (
+              <span className="hidden w-20 sm:flex items-center justify-center bg-header md:w-28">
                 <img src={s.logo_url} alt={s.store_name} className="h-12 w-12 object-contain" />
-              ) : (
-                <span className="font-display text-4xl font-bold">{(s?.store_name ?? "د").trim().charAt(0)}</span>
-              )}
-            </span>
-            <span className="hidden flex-col items-center justify-center border-l px-8 sm:flex">
-              <span className="font-display text-2xl font-medium tracking-[0.3em]">{s?.store_name ?? "دار الفوتاي"}</span>
-            </span>
+              </span>
+            )}
+            <span className="flex items-center px-2 font-display text-xl font-bold tracking-[0.15em] sm:px-8 sm:text-2xl sm:tracking-[0.3em]">{s?.store_name ?? "SOFAMAROC"}</span>
           </Link>
           <nav className="hidden flex-1 items-center gap-8 px-8 text-sm font-medium uppercase md:flex">
             <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>الرئيسية</Link>
@@ -76,23 +71,35 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
       </header>
       <main className="flex-1">{children}</main>
       <footer className="bg-header text-header-foreground">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:grid-cols-3">
-          <div>
-            <div className="font-display text-xl font-bold">{s?.store_name}</div>
-            <p className="mt-2 text-sm opacity-70">أرائك وفوتايات بجودة عالية. التوصيل لجميع المدن والدفع عند الاستلام.</p>
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col items-center text-center">
+            {s?.logo_url && <img src={s.logo_url} alt={s.store_name} className="mb-4 h-16 w-16 object-contain" />}
+            <div className="font-display text-3xl font-light tracking-[0.3em]">{s?.store_name ?? "SOFAMAROC"}</div>
+            <div className="mt-2 text-xs tracking-[0.4em] opacity-70">SOFA DESIGNS</div>
+            {s?.whatsapp && (
+              <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="واتساب">
+                <Phone className="h-4 w-4" strokeWidth={1.5} />
+              </a>
+            )}
           </div>
-          <div className="text-sm opacity-80 space-y-1">
-            <div className="flex items-center gap-2"><Banknote className="h-4 w-4" strokeWidth={1.5} /> الدفع عند الاستلام</div>
-            <div className="flex items-center gap-2"><Truck className="h-4 w-4" strokeWidth={1.5} /> توصيل لجميع مدن المغرب</div>
-            <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" strokeWidth={1.5} /> ضمان الجودة</div>
-          </div>
-          {s?.whatsapp && (
-            <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm opacity-80 hover:opacity-100">
-              <Phone className="h-4 w-4" /> <span dir="ltr">+{s.whatsapp}</span>
-            </a>
-          )}
+          <FooterCol title="روابط مفيدة">
+            <Link to="/" className="hover:text-brand">الرئيسية</Link>
+            <a href="/#products" className="hover:text-brand">المنتجات</a>
+            <Link to="/offers" className="hover:text-brand">العروض</Link>
+            {cats.slice(0, 3).map((c) => <Link key={c} to="/category/$name" params={{ name: c }} className="hover:text-brand">{c}</Link>)}
+          </FooterCol>
+          <FooterCol title="معلومات عامة">
+            <span className="flex items-center gap-2"><Banknote className="h-4 w-4" strokeWidth={1.5} /> الدفع عند الاستلام</span>
+            <span className="flex items-center gap-2"><Truck className="h-4 w-4" strokeWidth={1.5} /> توصيل لجميع مدن المغرب</span>
+            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" strokeWidth={1.5} /> ضمان الجودة</span>
+          </FooterCol>
+          <FooterCol title="خدمة العملاء">
+            <Link to="/cart" className="hover:text-brand">السلة</Link>
+            {s?.whatsapp && <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="hover:text-brand">تواصل معنا</a>}
+            {s?.whatsapp && <span className="font-bold">اتصل بنا: <span dir="ltr">+{s.whatsapp}</span></span>}
+          </FooterCol>
         </div>
-        <div className="border-t border-header-foreground/10 py-4 text-center text-xs opacity-60">© {new Date().getFullYear()} {s?.store_name}</div>
+        <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name ?? "SOFAMAROC"}، جميع الحقوق محفوظة</div>
       </footer>
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="right" className="w-72 p-0">
@@ -118,6 +125,16 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         </button>
       )}
       {popup && <OfferPopup />}
+    </div>
+  );
+}
+
+function FooterCol({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="font-bold">{title}</h3>
+      <span className="mt-2 block h-0.5 w-6 bg-brand" />
+      <div className="mt-5 flex flex-col gap-3 text-sm opacity-75">{children}</div>
     </div>
   );
 }
