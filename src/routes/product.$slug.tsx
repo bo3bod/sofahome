@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Box, ShoppingCart, MessageCircle, Zap, Check, Banknote, Truck, ShieldCheck } from "lucide-react";
+import { Camera, Box, ShoppingCart, Zap, Check, Banknote, Truck, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
 import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
+import { WhatsAppIcon, CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
 import { ModelViewer } from "@/components/site/ModelViewer";
 import { ARCamera } from "@/components/site/ARCamera";
@@ -168,13 +169,16 @@ function ProductPage() {
             ))}
             {p.has_direction && (
               <div>
-                <div className="mb-2 text-sm font-bold">{DIRECTION}</div>
-                <div className="grid grid-cols-2 gap-2">
-                  {["يمين", "يسار"].map((d) => (
-                    <button key={d} onClick={() => setSel({ ...sel, [DIRECTION]: d })} className={`rounded-xl border-2 py-3 text-sm font-medium ${sel[DIRECTION] === d ? "border-brand bg-accent" : "border-border"}`}>
-                      {d === "يمين" ? "← الزاوية على اليمين" : "الزاوية على اليسار →"}
-                    </button>
-                  ))}
+                <div className="mb-2 text-sm font-bold">{DIRECTION}: <span className="font-normal text-muted-foreground">{sel[DIRECTION] === "يسار" ? "الزاوية على اليسار" : "الزاوية على اليمين"}</span></div>
+                <div className="flex gap-2">
+                  {(["يمين", "يسار"] as const).map((d) => {
+                    const on = sel[DIRECTION] === d;
+                    return (
+                      <button key={d} onClick={() => setSel({ ...sel, [DIRECTION]: d })} aria-label={d === "يمين" ? "الزاوية على اليمين" : "الزاوية على اليسار"} className={`flex h-14 w-20 items-center justify-center border-2 transition ${on ? "border-header bg-header text-header-foreground" : "border-border bg-background text-foreground hover:border-foreground/40"}`}>
+                        <CornerSofaIcon side={d === "يمين" ? "right" : "left"} />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -194,7 +198,7 @@ function ProductPage() {
             </button>
             <div className="grid grid-cols-2 gap-3">
               <button onClick={() => setWa(true)} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "whatsapp")}>
-                <MessageCircle className="h-5 w-5" /> واتساب
+                <WhatsAppIcon className="h-5 w-5" /> واتساب
               </button>
               <button onClick={addToCart} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "add_to_cart")}>
                 <ShoppingCart className="h-5 w-5" /> السلة
