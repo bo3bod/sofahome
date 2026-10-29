@@ -37,10 +37,13 @@ export const createOrder = createServerFn({ method: "POST" })
     const ids = [...new Set(data.items.map((i) => i.product_id))];
     const { data: products, error } = await sb.from("products").select("id,title,price,variant_groups,media").in("id", ids);
     if (error) throw new Error(error.message);
+    const nowIso = new Date().toISOString();
+    const { data: offers } = await sb.from("offers").select("product_id,price").eq("active", true).lte("starts_at", nowIso).gt("ends_at", nowIso).in("product_id", ids);
     const items = data.items.map((i) => {
       const p = products.find((x: any) => x.id === i.product_id);
       if (!p) throw new Error("منتج غير موجود");
-      const price = computePrice(p.price, p.variant_groups ?? [], i.options);
+      const offer = (offers ?? []).find((o: any) => o.product_id === p.id);
+      const price = computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], i.options);
       return { product_id: p.id, title: p.title, qty: i.qty, price, options: i.options, image: p.media?.[0]?.url };
     });
     const total = items.reduce((s: number, x: any) => s + x.price * x.qty, 0);

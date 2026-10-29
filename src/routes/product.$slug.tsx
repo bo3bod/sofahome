@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Camera, Box, ShoppingCart, MessageCircle, Zap, Check } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { useProduct, useSettings, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
+import { useProduct, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
 import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
 import { Spin360 } from "@/components/site/Spin360";
@@ -34,6 +34,7 @@ function ProductPage() {
   const { slug } = Route.useParams();
   const { data: p, isLoading } = useProduct(slug);
   const { data: s } = useSettings();
+  const { data: offers } = useOffers();
   const cart = useCart();
   const nav = useNavigate();
   const [active, setActive] = useState(0);
@@ -52,7 +53,8 @@ function ProductPage() {
     setSel(init);
   }, [p?.id]);
 
-  const price = useMemo(() => (p ? computePrice(p.price, p.variant_groups, sel) : 0), [p, sel]);
+  const offer = p ? offers?.find((o) => o.product_id === p.id && isOfferLive(o)) : undefined;
+  const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, p.variant_groups, sel) : 0), [p, sel, offer]);
   if (isLoading) return <SiteLayout popup={false}><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><Skeleton className="h-96" /></div></SiteLayout>;
   if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">المنتج غير موجود. <Link to="/" className="text-brand">الرئيسية</Link></div></SiteLayout>;
 
@@ -136,6 +138,7 @@ function ProductPage() {
           <h1 className="font-display text-3xl font-bold md:text-4xl">{p.title}</h1>
           <div className="mt-4 flex items-baseline gap-3">
             <span className="text-3xl font-extrabold text-price">{formatMAD(price)}</span>
+            {offer && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">عرض محدود</span>}
             {p.compare_price && p.compare_price > price && <span className="text-lg text-muted-foreground line-through">{formatMAD(p.compare_price)}</span>}
           </div>
 
