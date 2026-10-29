@@ -1,0 +1,125 @@
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Moon, Sun, LogOut, ExternalLink, Menu } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/admin/fields";
+
+export const Route = createFileRoute("/admin")({
+  ssr: false,
+  head: () => ({ meta: [{ title: "لوحة التحكم" }, { name: "robots", content: "noindex, nofollow" }] }),
+  component: AdminLayout,
+});
+
+const NAV = [
+  { to: "/admin", label: "الرئيسية", icon: LayoutDashboard, exact: true },
+  { to: "/admin/orders", label: "الطلبات", icon: ClipboardList },
+  { to: "/admin/products", label: "المنتجات", icon: Package },
+  { to: "/admin/sliders", label: "السلايدرات", icon: Images },
+  { to: "/admin/home", label: "تصميم الصفحة الرئيسية", icon: LayoutTemplate },
+  { to: "/admin/appearance", label: "الألوان والأزرار", icon: Palette },
+  { to: "/admin/offers", label: "العروض", icon: Flame },
+  { to: "/admin/settings", label: "الإعدادات وواتساب", icon: Settings },
+] as const;
+
+function AdminLayout() {
+  const [state, setState] = useState<"loading" | "out" | "denied" | "ok">("loading");
+  const [dark, setDark] = useState(false);
+  const [open, setOpen] = useState(false);
+  const nav = useNavigate();
+
+  const check = async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return setState("out");
+    const { data: ok } = await (supabase as any).rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+    setState(ok ? "ok" : "denied");
+  };
+  useEffect(() => {
+    setDark(localStorage.getItem("admin-dark") === "1");
+    check();
+    const { data } = supabase.auth.onAuthStateChange((e) => {
+      if (e === "SIGNED_IN" || e === "SIGNED_OUT") check();
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+  const toggleDark = () => { localStorage.setItem("admin-dark", dark ? "0" : "1"); setDark(!dark); };
+
+  const wrap = (c: React.ReactNode) => <div className={`${dark ? "dark" : ""}`}><div className="min-h-screen bg-background text-foreground">{c}</div></div>;
+  if (state === "loading") return wrap(<div className="flex min-h-screen items-center justify-center text-muted-foreground">...</div>);
+  if (state === "out") return wrap(<Login />);
+  if (state === "denied")
+    return wrap(
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+        <p>هذا الحساب ليس لديه صلاحية الدخول.</p>
+        <Button onClick={() => supabase.auth.signOut()}>تسجيل الخروج</Button>
+      </div>,
+    );
+
+  return wrap(
+    <div className="flex min-h-screen">
+      <aside className={`fixed inset-y-0 right-0 z-40 w-64 transform bg-sidebar text-sidebar-foreground transition md:static md:translate-x-0 ${open ? "translate-x-0" : "translate-x-full"}`}>
+        <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
+          <span className="h-8 w-8 rounded-lg bg-sidebar-primary" />
+          <div>
+            <div className="font-display text-lg font-bold leading-none">سوبر أدمن</div>
+            <div className="text-[11px] opacity-60">لوحة التحكم</div>
+          </div>
+        </div>
+        <nav className="space-y-1 p-3">
+          {NAV.map((n) => (
+            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: "exact" in n }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm opacity-75 transition hover:bg-sidebar-accent hover:opacity-100" activeProps={{ className: "!opacity-100 bg-sidebar-primary text-sidebar-primary-foreground hover:!bg-sidebar-primary" }}>
+              <n.icon className="h-4 w-4" /> {n.label}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+      {open && <div className="fixed inset-0 z-30 bg-secondary/50 md:hidden" onClick={() => setOpen(false)} />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur">
+          <button className="md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
+          <div className="flex-1" />
+          <div className="flex items-center gap-2">
+            <a href="/" target="_blank" className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm hover:bg-muted"><ExternalLink className="h-4 w-4" /> الموقع</a>
+            <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="الوضع">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
+            <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); nav({ to: "/admin", replace: true }); }} aria-label="خروج"><LogOut className="h-4 w-4" /></Button>
+          </div>
+        </header>
+        <main className="flex-1 p-4 md:p-8"><Outlet /></main>
+      </div>
+    </div>,
+  );
+}
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [first, setFirst] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { (supabase as any).rpc("admin_exists").then(({ data }: any) => setFirst(!data)); }, []);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const r = first
+      ? await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${window.location.origin}/admin` } })
+      : await supabase.auth.signInWithPassword({ email, password: pw });
+    setBusy(false);
+    if (r.error) return toast.error(r.error.message);
+    if (first && !r.data.session) toast.success("تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول.");
+  };
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-secondary p-4">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-card p-8 text-card-foreground shadow-brand">
+        <div className="text-center">
+          <div className="mx-auto mb-3 h-12 w-12 rounded-xl bg-primary" />
+          <h1 className="font-display text-2xl font-bold">{first ? "إنشاء حساب المدير" : "دخول لوحة التحكم"}</h1>
+          {first && <p className="mt-1 text-xs text-muted-foreground">أول حساب يتسجل كيولي هو المدير.</p>}
+        </div>
+        <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+        <Field label="كلمة السر"><Input type="password" dir="ltr" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+        <Button className="w-full" disabled={busy}>{first ? "إنشاء الحساب" : "دخول"}</Button>
+      </form>
+    </div>
+  );
+}
