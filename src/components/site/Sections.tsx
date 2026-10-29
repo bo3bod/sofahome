@@ -1,6 +1,7 @@
 import type { Section, Slider, Product, CustomButton } from "@/lib/data";
 import { MediaSlider } from "./MediaSlider";
 import { ProductCard } from "./ProductCard";
+import { FeatureIcon } from "./FeatureIcons";
 
 export function SectionView({ s, sliders, products }: { s: Section; sliders: Slider[]; products: Product[] }) {
   const c = s.config ?? {};
@@ -43,14 +44,14 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
   if (s.type === "features") {
     const items: { icon: string; title: string; text: string }[] = c.items ?? [];
     return (
-      <section className="border-y bg-muted">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4">
+      <section className="bg-muted">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 md:grid-cols-4">
           {items.map((f, i) => (
-            <div key={i} className="text-center">
-              <div className="text-3xl">{f.icon}</div>
-              <div className="mt-2 text-sm font-bold">{f.title}</div>
-              <div className="mx-auto mt-1 h-0.5 w-6 bg-brand" />
-              <div className="mt-2 text-xs text-muted-foreground">{f.text}</div>
+            <div key={i} className="flex flex-col items-center text-center">
+              <FeatureIcon name={f.icon} className="h-16 w-16 text-foreground" />
+              <div className="mt-4 h-0.5 w-8 bg-brand" />
+              <div className="mt-3 text-base font-bold uppercase tracking-wide">{f.title}</div>
+              <div className="mt-1 max-w-xs text-sm text-muted-foreground">{f.text}</div>
             </div>
           ))}
         </div>

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FEATURE_ICON_KEYS, featureIconLabel } from "@/components/site/FeatureIcons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles } from "lucide-react";
@@ -18,7 +19,7 @@ const TYPES = [
   { type: "products", label: "منتجات", icon: Package, config: { title: "منتجاتنا", columns: 3, product_ids: [] } },
   { type: "buttons", label: "أزرار", icon: MousePointerClick, config: { align: "center", buttons: [{ text: "تسوق الآن", link: "#products", bg: "#d90429", fg: "#ffffff" }] } },
   { type: "text", label: "نص", icon: Type, config: { title: "عنوان", body: "" } },
-  { type: "features", label: "مميزات", icon: BadgeCheck, config: { items: [{ icon: "🛋️", title: "جودة عالية", text: "مواد متينة" }, { icon: "🚚", title: "توصيل لجميع المدن", text: "" }, { icon: "💵", title: "الدفع عند الاستلام", text: "" }, { icon: "📞", title: "خدمة الزبناء", text: "" }] } },
+  { type: "features", label: "مميزات", icon: BadgeCheck, config: { items: [{ icon: "durable", title: "جودة عالية", text: "مواد متينة" }, { icon: "delivery", title: "توصيل لجميع المدن", text: "" }, { icon: "custom", title: "الدفع عند الاستلام", text: "" }, { icon: "support", title: "خدمة الزبناء", text: "" }] } },
   { type: "promo", label: "بانر ترويجي", icon: Sparkles, config: { title: "جرب الأريكة فبيتك قبل ما تشريها", body: "", image: "", button_text: "اكتشف", button_link: "#products" } },
 ] as const;
 
@@ -157,7 +158,10 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
       <div className="space-y-2">
         {items.map((f, i) => (
           <div key={i} className="grid gap-2 md:grid-cols-[70px_1fr_1fr_auto]">
-            <Input value={f.icon} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))} />
+            <select className="h-9 rounded-md border bg-background px-1 text-xs" value={f.icon} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, icon: e.target.value } : x)))}>
+              {!FEATURE_ICON_KEYS.includes(f.icon) && <option value={f.icon}>{f.icon}</option>}
+              {FEATURE_ICON_KEYS.map((k) => <option key={k} value={k}>{featureIconLabel(k)}</option>)}
+            </select>
             <Input placeholder="العنوان" value={f.title} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
             <Input placeholder="النص" value={f.text} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
             <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set(items.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
