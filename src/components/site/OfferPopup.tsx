@@ -1,0 +1,66 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { X, Flame } from "lucide-react";
+import { useOffers, useProducts, isOfferLive, type Offer } from "@/lib/data";
+import { formatMAD } from "@/lib/pricing";
+import { Countdown } from "./Countdown";
+
+export function OfferPopup() {
+  const { data: offers } = useOffers();
+  const { data: products } = useProducts();
+  const [open, setOpen] = useState(false);
+  const [offer, setOffer] = useState<Offer | null>(null);
+
+  useEffect(() => {
+    if (!offers) return;
+    const live = offers.find((o) => o.show_popup && isOfferLive(o));
+    if (!live) return;
+    if (sessionStorage.getItem("offer-seen") === live.id) return;
+    const t = setTimeout(() => {
+      setOffer(live);
+      setOpen(true);
+      sessionStorage.setItem("offer-seen", live.id);
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [offers]);
+
+  if (!open || !offer) return null;
+  const product = products?.find((p) => p.id === offer.product_id);
+  const img = offer.images[0]?.url ?? product?.media[0]?.url;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-secondary/70 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
+      <div className="animate-pop relative w-full max-w-3xl overflow-hidden rounded-2xl bg-card shadow-brand md:grid md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
+        <button onClick={() => setOpen(false)} className="absolute left-3 top-3 z-10 rounded-full bg-card/90 p-2 shadow" aria-label="إغلاق">
+          <X className="h-4 w-4" />
+        </button>
+        <div className="relative bg-muted">
+          {img && <img src={img} alt={offer.title} className="h-60 w-full object-cover md:h-full" />}
+          <div className="absolute right-0 top-4 flex items-center gap-1 rounded-l-full bg-brand px-4 py-1.5 text-sm font-bold text-primary-foreground">
+            <Flame className="h-4 w-4" /> عرض محدود
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 bg-secondary p-6 text-secondary-foreground">
+          <h3 className="font-display text-3xl font-bold">{offer.title}</h3>
+          <p className="text-sm opacity-80">{offer.description}</p>
+          <div className="flex items-baseline gap-3">
+            <span className="text-4xl font-extrabold text-brand">{formatMAD(offer.price)}</span>
+            {offer.old_price && <span className="text-lg line-through opacity-60">{formatMAD(offer.old_price)}</span>}
+          </div>
+          <div>
+            <div className="mb-2 text-xs opacity-70">ينتهي العرض خلال</div>
+            <Countdown to={offer.ends_at} compact />
+          </div>
+          <Link
+            to={product ? "/product/$slug" : "/offers"}
+            params={product ? { slug: product.slug } : (undefined as any)}
+            onClick={() => setOpen(false)}
+            className="mt-auto rounded-xl bg-brand py-3 text-center font-bold text-primary-foreground transition hover:opacity-90"
+          >
+            استفد من العرض الآن
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

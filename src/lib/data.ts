@@ -1,0 +1,94 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { VariantGroup } from "./pricing";
+
+// Loose client: jsonb columns are app-shaped, typed below.
+export const db = supabase as any;
+
+export type Media = { url: string; type: "image" | "video"; title?: string; subtitle?: string; button_text?: string; button_link?: string };
+export type ButtonStyle = { bg: string; fg: string };
+export type Settings = {
+  id: number;
+  store_name: string;
+  logo_url: string | null;
+  whatsapp: string;
+  notify_email: string | null;
+  theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string };
+  buttons: Record<string, ButtonStyle>;
+};
+export type Product = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  price: number;
+  compare_price: number | null;
+  media: Media[];
+  spin_images: string[];
+  model_url: string | null;
+  variant_groups: VariantGroup[];
+  has_direction: boolean;
+  active: boolean;
+  position: number;
+};
+export type Slider = { id: string; name: string; height: number; mobile_height: number; max_width: number; autoplay: boolean; interval_ms: number; items: Media[] };
+export type CustomButton = { text: string; link: string; bg: string; fg: string };
+export type Section = { id: string; type: "slider" | "products" | "buttons" | "text"; position: number; active: boolean; config: any };
+export type Offer = { id: string; title: string; description: string; product_id: string | null; images: Media[]; price: number; old_price: number | null; starts_at: string; ends_at: string; active: boolean; show_popup: boolean };
+export type Order = { id: string; customer_name: string; phone: string; city: string; address: string; items: any[]; total: number; source: string; status: string; notes: string | null; created_at: string };
+
+export const DEFAULT_BUTTONS: Record<string, ButtonStyle & { label: string }> = {
+  add_to_cart: { label: "أضف إلى السلة", bg: "#0a0a0a", fg: "#ffffff" },
+  whatsapp: { label: "اشتري عبر واتساب", bg: "#1fa855", fg: "#ffffff" },
+  order: { label: "اطلب عبر الموقع", bg: "#d90429", fg: "#ffffff" },
+  checkout: { label: "تأكيد الطلب", bg: "#d90429", fg: "#ffffff" },
+};
+
+export function btnStyle(s: Settings | undefined, key: string) {
+  const b = s?.buttons?.[key] ?? DEFAULT_BUTTONS[key];
+  return b ? { backgroundColor: b.bg, color: b.fg } : undefined;
+}
+
+async function q<T>(p: PromiseLike<{ data: T; error: any }>): Promise<T> {
+  const { data, error } = await p;
+  if (error) throw error;
+  return data;
+}
+
+export const useSettings = () =>
+  useQuery({ queryKey: ["settings"], queryFn: () => q<Settings>(db.from("settings").select("*").eq("id", 1).single()) });
+export const useProducts = () =>
+  useQuery({ queryKey: ["products"], queryFn: () => q<Product[]>(db.from("products").select("*").order("position").order("created_at")) });
+export const useProduct = (slug: string) =>
+  useQuery({ queryKey: ["product", slug], queryFn: () => q<Product | null>(db.from("products").select("*").eq("slug", slug).maybeSingle()) });
+export const useSliders = () =>
+  useQuery({ queryKey: ["sliders"], queryFn: () => q<Slider[]>(db.from("sliders").select("*").order("created_at")) });
+export const useSections = () =>
+  useQuery({ queryKey: ["sections"], queryFn: () => q<Section[]>(db.from("home_sections").select("*").order("position")) });
+export const useOffers = () =>
+  useQuery({ queryKey: ["offers"], queryFn: () => q<Offer[]>(db.from("offers").select("*").order("created_at", { ascending: false })) });
+
+export function useInvalidate() {
+  const qc = useQueryClient();
+  return (...keys: string[]) => keys.forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+}
+
+export function isOfferLive(o: Offer, now = Date.now()) {
+  return o.active && new Date(o.starts_at).getTime() <= now && new Date(o.ends_at).getTime() > now;
+}
+
+export async function uploadMedia(file: File): Promise<Media> {
+  const ext = file.name.split(".").pop() || "bin";
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  const { data, error: e2 } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 365 * 20);
+  if (e2 || !data) throw e2;
+  return { url: data.signedUrl, type: file.type.startsWith("video") ? "video" : "image" };
+}
+
+export function slugify(s: string) {
+  return (
+    s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "p"
+  ) + "-" + Math.random().toString(36).slice(2, 6);
+}

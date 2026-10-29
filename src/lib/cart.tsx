@@ -1,0 +1,59 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+export type CartItem = {
+  key: string;
+  product_id: string;
+  slug: string;
+  title: string;
+  image?: string;
+  price: number;
+  qty: number;
+  options: Record<string, string>;
+};
+
+type Ctx = {
+  items: CartItem[];
+  add: (i: Omit<CartItem, "key">) => void;
+  setQty: (key: string, qty: number) => void;
+  remove: (key: string) => void;
+  clear: () => void;
+  total: number;
+  count: number;
+};
+
+const CartCtx = createContext<Ctx | null>(null);
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("cart");
+      if (raw) setItems(JSON.parse(raw));
+    } catch {}
+  }, []);
+  const save = (next: CartItem[]) => {
+    setItems(next);
+    localStorage.setItem("cart", JSON.stringify(next));
+  };
+  const add: Ctx["add"] = (i) => {
+    const key = i.product_id + JSON.stringify(i.options);
+    const ex = items.find((x) => x.key === key);
+    save(ex ? items.map((x) => (x.key === key ? { ...x, qty: x.qty + i.qty } : x)) : [...items, { ...i, key }]);
+  };
+  const value: Ctx = {
+    items,
+    add,
+    setQty: (key, qty) => save(items.map((x) => (x.key === key ? { ...x, qty: Math.max(1, qty) } : x))),
+    remove: (key) => save(items.filter((x) => x.key !== key)),
+    clear: () => save([]),
+    total: items.reduce((s, x) => s + x.price * x.qty, 0),
+    count: items.reduce((s, x) => s + x.qty, 0),
+  };
+  return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
+}
+
+export function useCart() {
+  const c = useContext(CartCtx);
+  if (!c) throw new Error("CartProvider missing");
+  return c;
+}

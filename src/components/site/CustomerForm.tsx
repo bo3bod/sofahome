@@ -1,0 +1,38 @@
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export type Customer = { customer_name: string; phone: string; city: string; address: string };
+
+export function CustomerForm({
+  onSubmit,
+  submitLabel,
+  submitStyle,
+  busy,
+}: {
+  onSubmit: (c: Customer) => void;
+  submitLabel: string;
+  submitStyle?: React.CSSProperties;
+  busy?: boolean;
+}) {
+  const [c, setC] = useState<Customer>({ customer_name: "", phone: "", city: "", address: "" });
+  const f = (k: keyof Customer) => (e: React.ChangeEvent<HTMLInputElement>) => setC({ ...c, [k]: e.target.value });
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit(c);
+      }}
+    >
+      <div className="space-y-1.5"><Label>الاسم الكامل</Label><Input required value={c.customer_name} onChange={f("customer_name")} maxLength={120} /></div>
+      <div className="space-y-1.5"><Label>رقم الهاتف</Label><Input required type="tel" dir="ltr" className="text-right" value={c.phone} onChange={f("phone")} maxLength={30} /></div>
+      <div className="space-y-1.5"><Label>المدينة</Label><Input required value={c.city} onChange={f("city")} maxLength={80} /></div>
+      <div className="space-y-1.5"><Label>العنوان</Label><Input required value={c.address} onChange={f("address")} maxLength={300} /></div>
+      <div className="rounded-lg bg-muted p-3 text-sm">💵 الدفع عند الاستلام</div>
+      <button type="submit" disabled={busy} className="w-full rounded-xl py-3.5 text-base font-bold shadow-soft transition hover:opacity-90 disabled:opacity-60" style={submitStyle}>
+        {busy ? "جاري الإرسال..." : submitLabel}
+      </button>
+    </form>
+  );
+}
