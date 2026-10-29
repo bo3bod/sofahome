@@ -17,6 +17,7 @@ import { Route as OffersRouteImport } from './routes/offers'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAppearanceRouteImport } from './routes/admin.appearance'
+import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminHomeRouteImport } from './routes/admin.home'
 import { Route as AdminOffersRouteImport } from './routes/admin.offers'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
@@ -65,6 +66,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAppearanceRoute = AdminAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminHomeRoute = AdminHomeRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/offers': typeof OffersRoute
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/categories': typeof AdminCategoriesRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/offers': typeof OffersRoute
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/categories': typeof AdminCategoriesRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/offers': typeof OffersRoute
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
+  '/admin/categories': typeof AdminCategoriesRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/thank-you'
     | '/admin/appearance'
+    | '/admin/categories'
     | '/admin/home'
     | '/admin/offers'
     | '/admin/orders'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/thank-you'
     | '/admin/appearance'
+    | '/admin/categories'
     | '/admin/home'
     | '/admin/offers'
     | '/admin/orders'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/offers'
     | '/thank-you'
     | '/admin/appearance'
+    | '/admin/categories'
     | '/admin/home'
     | '/admin/offers'
     | '/admin/orders'
@@ -298,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAppearanceRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/categories': {
+      id: '/admin/categories'
+      path: '/categories'
+      fullPath: '/admin/categories'
+      preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/home': {
       id: '/admin/home'
       path: '/home'
@@ -366,6 +385,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAppearanceRoute: typeof AdminAppearanceRoute
+  AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminHomeRoute: typeof AdminHomeRoute
   AdminOffersRoute: typeof AdminOffersRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
@@ -378,6 +398,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAppearanceRoute: AdminAppearanceRoute,
+  AdminCategoriesRoute: AdminCategoriesRoute,
   AdminHomeRoute: AdminHomeRoute,
   AdminOffersRoute: AdminOffersRoute,
   AdminOrdersRoute: AdminOrdersRoute,
