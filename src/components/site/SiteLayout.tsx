@@ -2,8 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronLeft } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { useProducts } from "@/lib/data";
-import { useSettings } from "@/lib/data";
+import { useSettings, useProducts } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { OfferPopup } from "./OfferPopup";
 
