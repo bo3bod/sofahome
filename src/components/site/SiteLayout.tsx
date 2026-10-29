@@ -18,8 +18,8 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
     return () => window.removeEventListener("scroll", on);
   }, []);
   const cats = Array.from(new Set((products ?? []).filter((p) => p.active).map((p) => ((p as any).category ?? "").trim()).filter(Boolean))) as string[];
-  const announcement = (t.announcement ?? "").replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").trim();
   const t = s?.theme ?? {};
+  const announcement = (t.announcement ?? "").replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").trim();
   const vars = {
     "--site-header-bg": t.header_bg,
     "--site-header-fg": t.header_fg,
