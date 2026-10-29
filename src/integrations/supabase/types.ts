@@ -149,6 +149,7 @@ export type Database = {
           position: number
           price: number
           slug: string
+          specs: Json
           spin_images: Json
           title: string
           variant_groups: Json
@@ -165,6 +166,7 @@ export type Database = {
           position?: number
           price?: number
           slug: string
+          specs?: Json
           spin_images?: Json
           title: string
           variant_groups?: Json
@@ -181,6 +183,7 @@ export type Database = {
           position?: number
           price?: number
           slug?: string
+          specs?: Json
           spin_images?: Json
           title?: string
           variant_groups?: Json
