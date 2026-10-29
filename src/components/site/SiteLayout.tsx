@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone, Search, Headset } from "lucide-react";
+import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useSettings } from "@/lib/data";
 import { useCart } from "@/lib/cart";

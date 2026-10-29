@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Box, ShoppingCart, MessageCircle, Zap, Check } from "lucide-react";
+import { Camera, Box, ShoppingCart, MessageCircle, Zap, Check, Banknote, Truck, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
