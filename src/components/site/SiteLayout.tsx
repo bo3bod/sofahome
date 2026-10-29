@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronLeft } from "lucide-react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { useProducts } from "@/lib/data";
 import { useSettings } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { OfferPopup } from "./OfferPopup";
@@ -8,6 +10,16 @@ import { OfferPopup } from "./OfferPopup";
 export function SiteLayout({ children, popup = true }: { children: ReactNode; popup?: boolean }) {
   const { data: s } = useSettings();
   const { count } = useCart();
+  const { data: products } = useProducts();
+  const [menu, setMenu] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => {
+    const on = () => setShowTop(window.scrollY > 400);
+    on(); window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  const cats = Array.from(new Set((products ?? []).filter((p) => p.active).map((p) => ((p as any).category ?? "").trim()).filter(Boolean))) as string[];
+  const announcement = (t.announcement ?? "").replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").trim();
   const t = s?.theme ?? {};
   const vars = {
     "--site-header-bg": t.header_bg,
@@ -20,13 +32,19 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
 
   return (
     <div className="site-root min-h-screen flex flex-col" style={vars}>
-      {t.announcement && (
-        <div className="bg-header px-4 py-2.5 text-center text-xs font-bold text-header-foreground sm:text-sm">{t.announcement}</div>
+      {announcement && (
+        <div className="flex items-center justify-center gap-2 bg-header px-4 py-2.5 text-center text-xs font-bold text-header-foreground sm:text-sm">
+          <Truck className="h-4 w-4 shrink-0" strokeWidth={1.5} /> {announcement}
+        </div>
       )}
       <header className="sticky top-0 z-40 border-b bg-background text-foreground">
         <div className="flex h-20 items-stretch">
+          <button onClick={() => setMenu(true)} className="flex items-center px-4 hover:text-brand" aria-label="التصنيفات">
+            <Menu className="h-6 w-6" strokeWidth={1.5} />
+          </button>
           <Link to="/" className="flex items-stretch">
-            <span className="flex w-20 items-center justify-center bg-header text-header-foreground md:w-28">
+            <span className="flex items-center px-2 font-display text-xl font-bold sm:hidden">{s?.store_name ?? "دار الفوتاي"}</span>
+            <span className="hidden w-20 sm:flex items-center justify-center bg-header text-header-foreground md:w-28">
               {s?.logo_url ? (
                 <img src={s.logo_url} alt={s.store_name} className="h-12 w-12 object-contain" />
               ) : (
@@ -35,7 +53,6 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             </span>
             <span className="hidden flex-col items-center justify-center border-l px-8 sm:flex">
               <span className="font-display text-2xl font-medium tracking-[0.3em]">{s?.store_name ?? "دار الفوتاي"}</span>
-              <span className="text-[10px] tracking-[0.4em] text-muted-foreground">SOFA DESIGN</span>
             </span>
           </Link>
           <nav className="hidden flex-1 items-center gap-8 px-8 text-sm font-medium uppercase md:flex">
@@ -78,6 +95,29 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         </div>
         <div className="border-t border-header-foreground/10 py-4 text-center text-xs opacity-60">© {new Date().getFullYear()} {s?.store_name}</div>
       </footer>
+      <Sheet open={menu} onOpenChange={setMenu}>
+        <SheetContent side="right" className="w-72 p-0">
+          <SheetHeader className="bg-header p-5 text-header-foreground">
+            <SheetTitle className="font-display text-xl text-header-foreground">التصنيفات</SheetTitle>
+          </SheetHeader>
+          <nav className="flex flex-col py-2">
+            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">الرئيسية <ChevronLeft className="h-4 w-4" /></Link>
+            {cats.map((c) => (
+              <Link key={c} to="/category/$name" params={{ name: c }} onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }}>
+                {c} <ChevronLeft className="h-4 w-4" />
+              </Link>
+            ))}
+            <Link to="/offers" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">العروض <ChevronLeft className="h-4 w-4" /></Link>
+            {cats.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">زيد التصنيف لكل منتج من لوحة التحكم.</p>}
+          </nav>
+        </SheetContent>
+      </Sheet>
+      {showTop && (
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="الصعود للأعلى"
+          className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-primary-foreground shadow-brand transition hover:-translate-y-1">
+          <ArrowUp className="h-5 w-5" strokeWidth={1.75} />
+        </button>
+      )}
       {popup && <OfferPopup />}
     </div>
   );
