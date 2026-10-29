@@ -139,6 +139,7 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          category: string
           compare_price: number | null
           created_at: string
           description: string
@@ -156,6 +157,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          category?: string
           compare_price?: number | null
           created_at?: string
           description?: string
@@ -173,6 +175,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          category?: string
           compare_price?: number | null
           created_at?: string
           description?: string

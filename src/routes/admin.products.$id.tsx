@@ -62,6 +62,7 @@ function EditProduct() {
           <Field label="السعر (MAD)"><Input type="number" value={p.price} onChange={(e) => set("price", e.target.value as any)} /></Field>
           <Field label="السعر قبل التخفيض (MAD)"><Input type="number" value={p.compare_price ?? ""} onChange={(e) => set("compare_price", (e.target.value || null) as any)} /></Field>
           <Field label="الترتيب"><Input type="number" value={p.position} onChange={(e) => set("position", Number(e.target.value))} /></Field>
+          <Field label="التصنيف" hint="مثلا: فوتايات، أرائك زاوية، كراسي"><Input value={(p as any).category ?? ""} onChange={(e) => set("category" as any, e.target.value as any)} /></Field>
           <div className="flex items-center gap-6 pt-6">
             <label className="flex items-center gap-2 text-sm"><Switch checked={p.active} onCheckedChange={(v) => set("active", v)} /> ظاهر في الموقع</label>
             <label className="flex items-center gap-2 text-sm"><Switch checked={p.has_direction} onCheckedChange={(v) => set("has_direction", v)} /> اختيار الاتجاه (يمين/يسار)</label>
