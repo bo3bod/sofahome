@@ -40,6 +40,38 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
       </section>
     );
   }
+  if (s.type === "features") {
+    const items: { icon: string; title: string; text: string }[] = c.items ?? [];
+    return (
+      <section className="border-y bg-muted">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 md:grid-cols-4">
+          {items.map((f, i) => (
+            <div key={i} className="text-center">
+              <div className="text-3xl">{f.icon}</div>
+              <div className="mt-2 text-sm font-bold">{f.title}</div>
+              <div className="mx-auto mt-1 h-0.5 w-6 bg-brand" />
+              <div className="mt-2 text-xs text-muted-foreground">{f.text}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+  if (s.type === "promo") {
+    return (
+      <section className="relative overflow-hidden bg-header text-header-foreground">
+        <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-brand/40" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-16 md:grid-cols-2">
+          <div className="animate-fade-up">
+            <h2 className="font-display text-3xl font-bold md:text-5xl">{c.title}</h2>
+            {c.body && <p className="mt-4 whitespace-pre-line opacity-80">{c.body}</p>}
+            {c.button_text && <a href={c.button_link || "#products"} className="mt-8 inline-block rounded-full bg-brand px-8 py-3 font-bold text-primary-foreground shadow-brand">{c.button_text}</a>}
+          </div>
+          {c.image && <img src={c.image} alt="" loading="lazy" className="mx-auto max-h-[420px] w-full rounded-2xl object-cover shadow-brand" />}
+        </div>
+      </section>
+    );
+  }
   if (s.type === "text") {
     return (
       <section className="mx-auto max-w-3xl px-4 py-10 text-center">

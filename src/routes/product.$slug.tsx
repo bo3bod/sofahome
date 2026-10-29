@@ -44,6 +44,7 @@ function ProductPage() {
   const [ar, setAr] = useState(false);
   const [wa, setWa] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<"specs" | "desc">("specs");
 
   useEffect(() => {
     if (!p) return;
@@ -201,9 +202,23 @@ function ProductPage() {
             </div>
           </div>
 
-          <div className="mt-8 rounded-2xl bg-muted p-5">
-            <h2 className="mb-2 font-display text-xl font-bold">الوصف</h2>
-            <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{p.description}</p>
+          <div className="mt-8 rounded-2xl border p-5">
+            <div className="mb-4 flex gap-6 border-b">
+              {(p.specs?.length ? ["specs", "desc"] : ["desc"]).map((t) => (
+                <button key={t} onClick={() => setTab(t as any)} className={`-mb-px border-b-2 pb-2 text-sm font-bold ${tab === t || (!p.specs?.length && t === "desc") ? "border-brand text-brand" : "border-transparent text-muted-foreground"}`}>
+                  {t === "specs" ? "الخصائص" : "الوصف"}
+                </button>
+              ))}
+            </div>
+            {tab === "specs" && p.specs?.length ? (
+              <dl className="divide-y text-sm">
+                {p.specs.map((x, i) => (
+                  <div key={i} className="grid grid-cols-3 gap-3 py-2.5"><dt className="font-bold">{x.label}</dt><dd className="col-span-2 text-muted-foreground">{x.value}</dd></div>
+                ))}
+              </dl>
+            ) : (
+              <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{p.description}</p>
+            )}
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
             <div className="rounded-xl border p-3">💵<br />الدفع عند الاستلام</div>

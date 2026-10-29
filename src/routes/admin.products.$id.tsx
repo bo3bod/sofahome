@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin/products/$id")({ component: EditPro
 
 const empty: Omit<Product, "id"> = {
   title: "", slug: "", description: "", price: 0, compare_price: null, media: [], spin_images: [], model_url: null,
-  variant_groups: [], has_direction: false, active: true, position: 0,
+  variant_groups: [], specs: [], has_direction: false, active: true, position: 0,
 };
 
 function EditProduct() {
@@ -68,6 +68,19 @@ function EditProduct() {
           </div>
         </div>
         <div className="mt-4"><Field label="الوصف"><Textarea rows={6} value={p.description} onChange={(e) => set("description", e.target.value)} /></Field></div>
+      </Card>
+
+      <Card title="الخصائص (جدول المواصفات)" actions={<Button size="sm" variant="outline" onClick={() => set("specs", [...(p.specs ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> سطر</Button>}>
+        <div className="space-y-2">
+          {(p.specs ?? []).map((x, i) => (
+            <div key={i} className="grid gap-2 md:grid-cols-[200px_1fr_auto]">
+              <Input placeholder="مثلا: الثوب" value={x.label} onChange={(e) => set("specs", p.specs.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
+              <Input placeholder="مثلا: مخمل مقاوم للبقع" value={x.value} onChange={(e) => set("specs", p.specs.map((y, j) => (j === i ? { ...y, value: e.target.value } : y)))} />
+              <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set("specs", p.specs.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          ))}
+          {!p.specs?.length && <p className="text-xs text-muted-foreground">زيد سطور بحال: الثوب، الحشوة، الراحة، مدة التوصيل...</p>}
+        </div>
       </Card>
 
       <Card title="الصور والفيديوهات">
