@@ -18,7 +18,7 @@ const TYPES = [
   { type: "products", label: "منتجات", icon: Package, config: { title: "منتجاتنا", columns: 3, product_ids: [] } },
   { type: "buttons", label: "أزرار", icon: MousePointerClick, config: { align: "center", buttons: [{ text: "تسوق الآن", link: "#products", bg: "#d90429", fg: "#ffffff" }] } },
   { type: "text", label: "نص", icon: Type, config: { title: "عنوان", body: "" } },
-  { type: "features", label: "مميزات", icon: BadgeCheck, config: { items: [{ icon: "🛋️", title: "جودة عالية", text: "مواد متينة" }, { icon: "🚚", title: "توصيل لجميع المدن", text: "" }, { icon: "💵", title: "الدفع عند الاستلام", text: "" }, { icon: "📞", title: "خدمة الزبناء", text: "" }] } },
+  { type: "features", label: "مميزات", icon: BadgeCheck, config: { items: [{ icon: "durable", title: "جودة عالية", text: "مواد متينة" }, { icon: "delivery", title: "توصيل لجميع المدن", text: "" }, { icon: "custom", title: "الدفع عند الاستلام", text: "" }, { icon: "support", title: "خدمة الزبناء", text: "" }] } },
   { type: "promo", label: "بانر ترويجي", icon: Sparkles, config: { title: "جرب الأريكة فبيتك قبل ما تشريها", body: "", image: "", button_text: "اكتشف", button_link: "#products" } },
 ] as const;
 
