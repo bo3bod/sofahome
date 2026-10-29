@@ -25,10 +25,10 @@ export function CustomerForm({
         onSubmit(c);
       }}
     >
-      <div className="space-y-1.5"><Label>الاسم الكامل</Label><Input required value={c.customer_name} onChange={f("customer_name")} maxLength={120} /></div>
-      <div className="space-y-1.5"><Label>رقم الهاتف</Label><Input required type="tel" dir="ltr" className="text-right" value={c.phone} onChange={f("phone")} maxLength={30} /></div>
-      <div className="space-y-1.5"><Label>المدينة</Label><Input required value={c.city} onChange={f("city")} maxLength={80} /></div>
-      <div className="space-y-1.5"><Label>العنوان</Label><Input required value={c.address} onChange={f("address")} maxLength={300} /></div>
+      <div className="space-y-1.5"><Label htmlFor="cf-customer_name">الاسم الكامل</Label><Input id="cf-customer_name" required value={c.customer_name} onChange={f("customer_name")} maxLength={120} /></div>
+      <div className="space-y-1.5"><Label htmlFor="cf-phone">رقم الهاتف</Label><Input id="cf-phone" required type="tel" dir="ltr" className="text-right" value={c.phone} onChange={f("phone")} maxLength={30} /></div>
+      <div className="space-y-1.5"><Label htmlFor="cf-city">المدينة</Label><Input id="cf-city" required value={c.city} onChange={f("city")} maxLength={80} /></div>
+      <div className="space-y-1.5"><Label htmlFor="cf-address">العنوان</Label><Input id="cf-address" required value={c.address} onChange={f("address")} maxLength={300} /></div>
       <div className="rounded-lg bg-muted p-3 text-sm">💵 الدفع عند الاستلام</div>
       <button type="submit" disabled={busy} className="w-full rounded-xl py-3.5 text-base font-bold shadow-soft transition hover:opacity-90 disabled:opacity-60" style={submitStyle}>
         {busy ? "جاري الإرسال..." : submitLabel}
