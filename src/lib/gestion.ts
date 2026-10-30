@@ -1,0 +1,63 @@
+import { formatMAD } from "./pricing";
+
+export type DocKind = "devis" | "commande" | "livraison" | "facture" | "avoir" | "retour";
+export type DocItem = { title: string; qty: number; price: number; product_id?: string | null };
+export type Doc = {
+  id: string; kind: DocKind; number: string; customer_name: string; phone: string; city: string; address: string;
+  items: DocItem[]; total: number; status: string; doc_date: string; due_date: string | null; notes: string; source_id: string | null; created_at: string;
+};
+export type Payment = { id: string; invoice_id: string | null; customer_name: string; amount: number; method: string; paid_at: string; notes: string };
+
+export const KINDS: Record<DocKind, { label: string; title: string; prefix: string; statuses: string[]; convert: DocKind[] }> = {
+  devis: { label: "Devis", title: "Devis", prefix: "DV", statuses: ["brouillon", "envoyé", "accepté", "refusé"], convert: ["commande", "facture"] },
+  commande: { label: "Commandes clients", title: "Commande client", prefix: "BC", statuses: ["brouillon", "confirmée", "livrée", "annulée"], convert: ["livraison", "facture"] },
+  livraison: { label: "Bons de livraison", title: "Bon de livraison", prefix: "BL", statuses: ["brouillon", "expédié", "livré"], convert: ["facture", "retour"] },
+  facture: { label: "Factures clients", title: "Facture", prefix: "FA", statuses: ["brouillon", "validée", "annulée"], convert: ["avoir"] },
+  avoir: { label: "Avoirs clients", title: "Avoir", prefix: "AV", statuses: ["brouillon", "validé"], convert: [] },
+  retour: { label: "Retours clients", title: "Retour client", prefix: "RT", statuses: ["en attente", "reçu", "remboursé"], convert: ["avoir"] },
+};
+
+export const docTotal = (items: DocItem[]) => items.reduce((s, i) => s + (Number(i.qty) || 0) * (Number(i.price) || 0), 0);
+
+export function nextNumber(kind: DocKind, existing: { number: string }[]) {
+  const y = new Date().getFullYear();
+  const p = `${KINDS[kind].prefix}-${y}-`;
+  const max = existing.filter((d) => d.number.startsWith(p)).reduce((m, d) => Math.max(m, Number(d.number.slice(p.length)) || 0), 0);
+  return p + String(max + 1).padStart(4, "0");
+}
+
+/** Amount still owed on an invoice after payments. */
+export const invoiceDue = (inv: Doc, pays: Payment[]) =>
+  Number(inv.total) - pays.filter((p) => p.invoice_id === inv.id).reduce((s, p) => s + Number(p.amount), 0);
+
+/** Aged-balance bucket by days past due date. */
+export function ageBucket(due: string | null, today = new Date()): 0 | 1 | 2 | 3 | 4 {
+  if (!due) return 0;
+  const d = Math.floor((today.getTime() - new Date(due).getTime()) / 86400000);
+  if (d <= 0) return 0;
+  if (d <= 30) return 1;
+  if (d <= 60) return 2;
+  if (d <= 90) return 3;
+  return 4;
+}
+
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+export function printDocument(o: {
+  title: string; number: string; date: string; store: string; customer: { name: string; phone: string; city: string; address: string };
+  items: { title: string; qty: number; price: number; detail?: string }[]; total: number; extra?: string;
+}) {
+  const w = window.open("", "_blank", "width=800,height=900");
+  if (!w) return;
+  const rows = o.items.map((i) => `<tr><td>${esc(i.title)}${i.detail ? `<div class=d>${esc(i.detail)}</div>` : ""}</td><td>${i.qty}</td><td>${formatMAD(i.price)}</td><td>${formatMAD(i.qty * i.price)}</td></tr>`).join("");
+  w.document.write(`<!doctype html><html lang=fr><head><meta charset=utf-8><title>${esc(o.title)} ${esc(o.number)}</title><style>
+body{font-family:Arial,sans-serif;color:#111;padding:32px}h1{margin:0;letter-spacing:.2em}.top{display:flex;justify-content:space-between;border-bottom:3px solid #d90429;padding-bottom:16px}
+.box{background:#f4f4f4;padding:12px;margin:20px 0;border-radius:6px}table{width:100%;border-collapse:collapse}th{background:#0a0a0a;color:#fff;text-align:left;padding:8px}td{padding:8px;border-bottom:1px solid #ddd}.d{font-size:11px;color:#666}
+.t{text-align:right;font-size:20px;font-weight:bold;margin-top:16px}.t span{color:#d90429}.f{margin-top:40px;font-size:12px;color:#666}</style></head><body>
+<div class=top><div><h1>${esc(o.store)}</h1><div>Paiement à la livraison</div></div><div style="text-align:right"><b>${esc(o.title)}</b><br>N° ${esc(o.number)}<br>${esc(o.date)}</div></div>
+<div class=box><b>Client :</b> ${esc(o.customer.name)}<br><b>Téléphone :</b> ${esc(o.customer.phone)}<br><b>Ville :</b> ${esc(o.customer.city)}<br><b>Adresse :</b> ${esc(o.customer.address)}</div>
+<table><thead><tr><th>Désignation</th><th>Qté</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
+<div class=t>Total : <span>${formatMAD(o.total)}</span></div>${o.extra ? `<div class=f>${esc(o.extra)}</div>` : ""}
+<script>window.onload=()=>{window.print()}</script></body></html>`);
+  w.document.close();
+}
