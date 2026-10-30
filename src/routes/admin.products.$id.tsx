@@ -120,7 +120,7 @@ function EditProduct() {
         })()}
       </Card>
 
-      <Card title="Caractéristiques (tableau des spécifications)" actions={<Button size="sm" variant="outline" onClick={() => set("specs", [...(p.specs ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> Ligne</Button>}>
+      <Card title="Caractéristiques (tableau des spécifications)" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => set("specs", [...(p.specs ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> Ligne</Button>}>
         <div className="space-y-2">
           {(p.specs ?? []).map((x, i) => (
             <div key={i} className="grid gap-2 md:grid-cols-[200px_1fr_auto]">
@@ -137,7 +137,7 @@ function EditProduct() {
         <MediaUploader value={p.media} onChange={(m) => set("media", m)} />
       </Card>
 
-      <Card title="Variantes" actions={<Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button>}>
+      <Card title="Variantes" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button>}>
         <p className="mb-4 text-xs text-muted-foreground">Ex. : couleur, forme, tissu, taille. Chaque option peut avoir son prix, son image, sa taille et sa couleur. Si le prix est vide, le prix de base s'applique.</p>
         <div className="space-y-4">
           {p.variant_groups.map((g, gi) => (
