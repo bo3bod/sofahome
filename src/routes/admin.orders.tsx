@@ -78,7 +78,7 @@ function Orders() {
       <div className="overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted text-muted-foreground">
-            <tr>{["#", "Client", "Téléphone", "Ville", "Source", "Total", "Statut", "Date", "Actions"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}</tr>
+            <tr>{["N° de suivi", "Client", "Téléphone", "Ville", "Source", "Total", "Statut", "Date", "Actions"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {list.map((o) => (
