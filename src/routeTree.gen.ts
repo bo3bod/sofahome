@@ -25,6 +25,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSlidersRouteImport } from './routes/admin.sliders'
 import { Route as CategoryNameRouteImport } from './routes/category.$name'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as AdminDocsKindRouteImport } from './routes/admin.docs.$kind'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsIdRouteImport } from './routes/admin.products.$id'
 
@@ -108,6 +109,11 @@ const ProductSlugRoute = ProductSlugRouteImport.update({
   path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDocsKindRoute = AdminDocsKindRouteImport.update({
+  id: '/docs/$kind',
+  path: '/docs/$kind',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminProductsIndexRoute = AdminProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products': typeof AdminProductsIndexRoute
 }
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/category/$name'
     | '/product/$slug'
     | '/admin/'
+    | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products/'
   fileRoutesByTo: FileRoutesByTo
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
     | '/category/$name'
     | '/product/$slug'
     | '/admin'
+    | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products'
   id:
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/category/$name'
     | '/product/$slug'
     | '/admin/'
+    | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products/'
   fileRoutesById: FileRoutesById
@@ -366,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/docs/$kind': {
+      id: '/admin/docs/$kind'
+      path: '/docs/$kind'
+      fullPath: '/admin/docs/$kind'
+      preLoaderRoute: typeof AdminDocsKindRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/products/': {
       id: '/admin/products/'
       path: '/products'
@@ -392,6 +411,7 @@ interface AdminRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSlidersRoute: typeof AdminSlidersRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminDocsKindRoute: typeof AdminDocsKindRoute
   AdminProductsIdRoute: typeof AdminProductsIdRoute
   AdminProductsIndexRoute: typeof AdminProductsIndexRoute
 }
@@ -405,6 +425,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSlidersRoute: AdminSlidersRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminDocsKindRoute: AdminDocsKindRoute,
   AdminProductsIdRoute: AdminProductsIdRoute,
   AdminProductsIndexRoute: AdminProductsIndexRoute,
 }
