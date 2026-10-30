@@ -86,11 +86,11 @@ function AdminLayout() {
   const toggleDark = () => { localStorage.setItem("admin-dark", dark ? "0" : "1"); setDark(!dark); };
 
   const splash = (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-secondary md:hidden">
-      <div className="absolute h-56 w-56 animate-pulse rounded-full bg-brand/25 blur-3xl" />
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black md:hidden">
+      <div className="absolute h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
       <img src={logoAsset.url} alt="SOFAMAROC" className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
-      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-secondary-foreground animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
-      <div className="relative mt-4 h-0.5 w-16 animate-pulse rounded-full bg-brand" />
+      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-white animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
+      <div className="relative mt-4 h-0.5 w-16 rounded-full bg-brand" />
     </div>
   );
   const wrap = (c: React.ReactNode) => <div className={`${dark ? "dark" : ""}`}>{hold && splash}<div className="min-h-screen bg-background text-foreground">{c}</div></div>;
