@@ -15,12 +15,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export const Route = createFileRoute("/admin/home")({ component: HomeBuilder });
 
 const TYPES = [
-  { type: "slider", label: "سلايدر", icon: Images, config: { slider_id: "" } },
-  { type: "products", label: "منتجات", icon: Package, config: { title: "منتجاتنا", columns: 3, product_ids: [] } },
-  { type: "buttons", label: "أزرار", icon: MousePointerClick, config: { align: "center", buttons: [{ text: "تسوق الآن", link: "#products", bg: "#d90429", fg: "#ffffff" }] } },
-  { type: "text", label: "نص", icon: Type, config: { title: "عنوان", body: "" } },
-  { type: "features", label: "مميزات", icon: BadgeCheck, config: { items: [{ icon: "durable", title: "جودة عالية", text: "مواد متينة" }, { icon: "delivery", title: "توصيل لجميع المدن", text: "" }, { icon: "custom", title: "الدفع عند الاستلام", text: "" }, { icon: "support", title: "خدمة الزبناء", text: "" }] } },
-  { type: "promo", label: "بانر ترويجي", icon: Sparkles, config: { title: "جرب الأريكة فبيتك قبل ما تشريها", body: "", image: "", button_text: "اكتشف", button_link: "#products" } },
+  { type: "slider", label: "Slider", icon: Images, config: { slider_id: "" } },
+  { type: "products", label: "Produits", icon: Package, config: { title: "Nos produits", columns: 3, product_ids: [] } },
+  { type: "buttons", label: "Boutons", icon: MousePointerClick, config: { align: "center", buttons: [{ text: "Acheter maintenant", link: "#products", bg: "#d90429", fg: "#ffffff" }] } },
+  { type: "text", label: "Texte", icon: Type, config: { title: "Titre", body: "" } },
+  { type: "features", label: "Avantages", icon: BadgeCheck, config: { items: [{ icon: "durable", title: "Haute qualité", text: "Matériaux durables" }, { icon: "delivery", title: "Livraison dans toutes les villes", text: "" }, { icon: "custom", title: "Paiement à la livraison", text: "" }, { icon: "support", title: "Service client", text: "" }] } },
+  { type: "promo", label: "Bannière promotionnelle", icon: Sparkles, config: { title: "Essayez le canapé chez vous avant de l'acheter", body: "", image: "", button_text: "Découvrir", button_link: "#products" } },
 ] as const;
 
 function HomeBuilder() {
@@ -46,11 +46,11 @@ function HomeBuilder() {
       const { error } = await db.from("home_sections").update({ position: s.position, active: s.active, config: s.config }).eq("id", s.id);
       if (error) return toast.error(error.message);
     }
-    toast.success("تم حفظ الصفحة الرئيسية");
+    toast.success("Page d'accueil enregistrée");
     inv("sections");
   };
   const del = async (id: string) => {
-    if (!confirm("حذف هذا القسم؟")) return;
+    if (!confirm("Supprimer cette section ?")) return;
     await db.from("home_sections").delete().eq("id", id);
     inv("sections");
   };
@@ -59,10 +59,10 @@ function HomeBuilder() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">تصميم الصفحة الرئيسية</h1>
-        <Button onClick={saveAll}><Save className="h-4 w-4" /> حفظ الترتيب والتعديلات</Button>
+        <h1 className="font-display text-3xl font-bold">Design de la page d'accueil</h1>
+        <Button onClick={saveAll}><Save className="h-4 w-4" /> Enregistrer l'ordre et les modifications</Button>
       </div>
-      <Card title="إضافة قسم">
+      <Card title="Ajouter une section">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
           {TYPES.map((t) => (
             <button key={t.type} onClick={() => add(t)} className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-4 transition hover:border-primary hover:bg-accent">
@@ -77,7 +77,7 @@ function HomeBuilder() {
           title={`${i + 1}. ${TYPES.find((t) => t.type === s.type)?.label}`}
           actions={
             <div className="flex items-center gap-1">
-              <label className="ml-2 flex items-center gap-2 text-xs"><Switch checked={s.active} onCheckedChange={(v) => upd(s.id, { active: v })} /> ظاهر</label>
+              <label className="ml-2 flex items-center gap-2 text-xs"><Switch checked={s.active} onCheckedChange={(v) => upd(s.id, { active: v })} /> Visible</label>
               <Button size="icon" variant="ghost" onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></Button>
               <Button size="icon" variant="ghost" onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></Button>
               <Button size="icon" variant="ghost" className="text-destructive" onClick={() => del(s.id)}><Trash2 className="h-4 w-4" /></Button>
@@ -97,9 +97,9 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
   const c = s.config ?? {};
   if (s.type === "slider")
     return (
-      <Field label="اختر السلايدر">
+      <Field label="Choisir le slider">
         <Select value={c.slider_id || undefined} onValueChange={(v) => onChange({ ...c, slider_id: v })}>
-          <SelectTrigger><SelectValue placeholder="اختر..." /></SelectTrigger>
+          <SelectTrigger><SelectValue placeholder="Choisir..." /></SelectTrigger>
           <SelectContent>{sliders.map((x) => <SelectItem key={x.id} value={x.id}>{x.name}</SelectItem>)}</SelectContent>
         </Select>
       </Field>
@@ -109,10 +109,10 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
     return (
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="العنوان"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
-          <Field label="عدد الأعمدة (حاسوب)"><Input type="number" min={1} max={6} value={c.columns ?? 3} onChange={(e) => onChange({ ...c, columns: Number(e.target.value) })} /></Field>
+          <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+          <Field label="Nombre de colonnes (ordinateur)"><Input type="number" min={1} max={6} value={c.columns ?? 3} onChange={(e) => onChange({ ...c, columns: Number(e.target.value) })} /></Field>
         </div>
-        <Field label="المنتجات المعروضة" hint="إلا ما اخترتي والو كيتعرضو جميع المنتجات">
+        <Field label="Produits affichés" hint="Si rien n'est sélectionné, tous les produits sont affichés">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((p) => (
               <label key={p.id} className="flex items-center gap-2 rounded-lg border p-2 text-sm">
@@ -131,21 +131,21 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
     const set = (b: CustomButton[]) => onChange({ ...c, buttons: b });
     return (
       <div className="space-y-4">
-        <Field label="المحاذاة">
+        <Field label="Alignement">
           <Select value={c.align ?? "center"} onValueChange={(v) => onChange({ ...c, align: v })}>
             <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="start">يمين</SelectItem><SelectItem value="center">وسط</SelectItem><SelectItem value="end">يسار</SelectItem></SelectContent>
+            <SelectContent><SelectItem value="start">Droite</SelectItem><SelectItem value="center">Centre</SelectItem><SelectItem value="end">Gauche</SelectItem></SelectContent>
           </Select>
         </Field>
         <div className="space-y-2">
           {btns.map((b, i) => (
             <div key={i} className="flex gap-2">
-              <Input placeholder="نص الزر" value={b.text} onChange={(e) => set(btns.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
-              <Input placeholder="الرابط" dir="ltr" value={b.link} onChange={(e) => set(btns.map((x, j) => (j === i ? { ...x, link: e.target.value } : x)))} />
+              <Input placeholder="Texte du bouton" value={b.text} onChange={(e) => set(btns.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+              <Input placeholder="Lien" dir="ltr" value={b.link} onChange={(e) => set(btns.map((x, j) => (j === i ? { ...x, link: e.target.value } : x)))} />
               <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set(btns.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
             </div>
           ))}
-          <Button size="sm" variant="outline" onClick={() => set([...btns, { text: "زر جديد", link: "/", bg: "#0a0a0a", fg: "#ffffff" }])}><Plus className="h-4 w-4" /> زر</Button>
+          <Button size="sm" variant="outline" onClick={() => set([...btns, { text: "Nouveau bouton", link: "/", bg: "#0a0a0a", fg: "#ffffff" }])}><Plus className="h-4 w-4" /> Bouton</Button>
         </div>
         {btns.length > 0 && <BulkButtonColors items={btns} onChange={set} renderLabel={(b) => b.text} />}
       </div>
@@ -162,32 +162,32 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
               {!FEATURE_ICON_KEYS.includes(f.icon) && <option value={f.icon}>{f.icon}</option>}
               {FEATURE_ICON_KEYS.map((k) => <option key={k} value={k}>{featureIconLabel(k)}</option>)}
             </select>
-            <Input placeholder="العنوان" value={f.title} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
-            <Input placeholder="النص" value={f.text} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+            <Input placeholder="Titre" value={f.title} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+            <Input placeholder="Texte" value={f.text} onChange={(e) => set(items.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
             <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set(items.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
           </div>
         ))}
-        <Button size="sm" variant="outline" onClick={() => set([...items, { icon: "⭐", title: "", text: "" }])}><Plus className="h-4 w-4" /> ميزة</Button>
+        <Button size="sm" variant="outline" onClick={() => set([...items, { icon: "⭐", title: "", text: "" }])}><Plus className="h-4 w-4" /> Avantage</Button>
       </div>
     );
   }
   if (s.type === "promo") {
     return (
       <div className="space-y-3">
-        <Field label="العنوان"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
-        <Field label="النص"><Textarea value={c.body ?? ""} onChange={(e) => onChange({ ...c, body: e.target.value })} /></Field>
+        <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+        <Field label="Texte"><Textarea value={c.body ?? ""} onChange={(e) => onChange({ ...c, body: e.target.value })} /></Field>
         <div className="grid gap-3 md:grid-cols-2">
-          <Field label="نص الزر"><Input value={c.button_text ?? ""} onChange={(e) => onChange({ ...c, button_text: e.target.value })} /></Field>
-          <Field label="رابط الزر"><Input dir="ltr" value={c.button_link ?? ""} onChange={(e) => onChange({ ...c, button_link: e.target.value })} /></Field>
+          <Field label="Texte du bouton"><Input value={c.button_text ?? ""} onChange={(e) => onChange({ ...c, button_text: e.target.value })} /></Field>
+          <Field label="Lien du bouton"><Input dir="ltr" value={c.button_link ?? ""} onChange={(e) => onChange({ ...c, button_link: e.target.value })} /></Field>
         </div>
-        <Field label="الصورة"><MediaUploader accept="image/*" multiple={false} value={c.image ? [{ url: c.image, type: "image" }] : []} onChange={(m) => onChange({ ...c, image: m[0]?.url ?? "" })} label="رفع صورة" /></Field>
+        <Field label="Image"><MediaUploader accept="image/*" multiple={false} value={c.image ? [{ url: c.image, type: "image" }] : []} onChange={(m) => onChange({ ...c, image: m[0]?.url ?? "" })} label="Téléverser une image" /></Field>
       </div>
     );
   }
   return (
     <div className="space-y-3">
-      <Field label="العنوان"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
-      <Field label="النص"><Textarea rows={4} value={c.body ?? ""} onChange={(e) => onChange({ ...c, body: e.target.value })} /></Field>
+      <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+      <Field label="Texte"><Textarea rows={4} value={c.body ?? ""} onChange={(e) => onChange({ ...c, body: e.target.value })} /></Field>
     </div>
   );
 }

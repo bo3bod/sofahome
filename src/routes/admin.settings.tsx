@@ -19,35 +19,35 @@ function SettingsPage() {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
     const { error } = await db.from("settings").update({ ...f, whatsapp, updated_at: new Date().toISOString() }).eq("id", 1);
     if (error) return toast.error(error.message);
-    toast.success("تم الحفظ");
+    toast.success("Enregistré");
     inv("settings");
   };
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-bold">الإعدادات</h1>
-        <Button onClick={save}><Save className="h-4 w-4" /> حفظ</Button>
+        <h1 className="font-display text-3xl font-bold">Paramètres</h1>
+        <Button onClick={save}><Save className="h-4 w-4" /> Enregistrer</Button>
       </div>
-      <Card title="رقم الواتساب">
+      <Card title="Numéro WhatsApp">
         <div className="flex items-start gap-3">
           <MessageCircle className="mt-7 h-6 w-6 text-primary" />
-          <div className="flex-1"><Field label="الرقم مع رمز البلد بلا +" hint="مثال: 212612345678 — هنا كتوصل طلبات الواتساب"><Input dir="ltr" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} /></Field></div>
+          <div className="flex-1"><Field label="Numéro avec indicatif pays, sans +" hint="Exemple : 212612345678 — les commandes WhatsApp arrivent ici"><Input dir="ltr" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} /></Field></div>
         </div>
       </Card>
-      <Card title="إشعارات الطلبات بالإيميل">
+      <Card title="Notifications de commandes par e-mail">
         <div className="flex items-start gap-3">
           <Mail className="mt-7 h-6 w-6 text-primary" />
-          <div className="flex-1"><Field label="الإيميل لي توصل ليه الطلبات الجديدة"><Input type="email" dir="ltr" value={f.notify_email ?? ""} onChange={(e) => setF({ ...f, notify_email: e.target.value || null })} /></Field></div>
+          <div className="flex-1"><Field label="E-mail qui reçoit les nouvelles commandes"><Input type="email" dir="ltr" value={f.notify_email ?? ""} onChange={(e) => setF({ ...f, notify_email: e.target.value || null })} /></Field></div>
         </div>
       </Card>
-      <Card title="المتجر">
+      <Card title="Boutique">
         <div className="space-y-4">
           <div className="flex items-start gap-3">
             <Store className="mt-7 h-6 w-6 text-primary" />
-            <div className="flex-1"><Field label="اسم المتجر"><Input value={f.store_name} onChange={(e) => setF({ ...f, store_name: e.target.value })} /></Field></div>
+            <div className="flex-1"><Field label="Nom de la boutique"><Input value={f.store_name} onChange={(e) => setF({ ...f, store_name: e.target.value })} /></Field></div>
           </div>
-          <Field label="اللوغو">
-            <MediaUploader accept="image/*" multiple={false} value={f.logo_url ? [{ url: f.logo_url, type: "image" }] : []} onChange={(m) => setF({ ...f, logo_url: m[0]?.url ?? null })} label="رفع اللوغو" />
+          <Field label="Logo">
+            <MediaUploader accept="image/*" multiple={false} value={f.logo_url ? [{ url: f.logo_url, type: "image" }] : []} onChange={(m) => setF({ ...f, logo_url: m[0]?.url ?? null })} label="Téléverser le logo" />
           </Field>
         </div>
       </Card>
@@ -68,28 +68,28 @@ function AccountCard() {
     const upd: { email?: string; password?: string; current_password?: string } = {};
     if (email && email !== data.user?.email) upd.email = email;
     if (pw) {
-      if (pw.length < 8) { setBusy(false); return toast.error("كلمة السر خاصها 8 حروف على الأقل"); }
+      if (pw.length < 8) { setBusy(false); return toast.error("Le mot de passe doit contenir au moins 8 caractères"); }
       upd.password = pw; upd.current_password = current;
     }
-    if (!upd.email && !upd.password) { setBusy(false); return toast.info("ما تبدل والو"); }
+    if (!upd.email && !upd.password) { setBusy(false); return toast.info("Aucune modification"); }
     const { error } = await supabase.auth.updateUser(upd);
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success(upd.email ? "تم الحفظ. أكد الإيميل الجديد من الرسالة لي وصلاتك" : "تم تبديل كلمة السر");
+    toast.success(upd.email ? "Enregistré. Confirmez le nouvel e-mail via le message reçu" : "Mot de passe modifié");
     setPw(""); setCurrent("");
   };
   return (
-    <Card title="حساب الدخول للوحة التحكم">
+    <Card title="Compte d'accès au tableau de bord">
       <div className="space-y-4">
         <div className="flex items-start gap-3">
           <KeyRound className="mt-7 h-6 w-6 text-primary" />
           <div className="flex-1 space-y-4">
-            <Field label="إيميل الدخول"><Input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-            <Field label="كلمة السر الحالية" hint="خاصها غير إلا بغيتي تبدل كلمة السر"><Input type="password" dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
-            <Field label="كلمة السر الجديدة"><Input type="password" dir="ltr" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+            <Field label="E-mail de connexion"><Input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+            <Field label="Mot de passe actuel" hint="Requis uniquement pour changer le mot de passe"><Input type="password" dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
+            <Field label="Nouveau mot de passe"><Input type="password" dir="ltr" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
           </div>
         </div>
-        <Button onClick={save} disabled={busy}><Save className="h-4 w-4" /> حفظ الحساب</Button>
+        <Button onClick={save} disabled={busy}><Save className="h-4 w-4" /> Enregistrer le compte</Button>
       </div>
     </Card>
   );

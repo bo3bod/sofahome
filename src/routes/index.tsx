@@ -7,10 +7,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "دار الفوتاي — أرائك وفوتايات فاخرة بالمغرب" },
-      { name: "description", content: "اكتشف تشكيلة الأرائك والفوتايات الفاخرة، شاهدها في بيتك بالكاميرا، والدفع عند الاستلام." },
-      { property: "og:title", content: "دار الفوتاي — أرائك وفوتايات فاخرة" },
-      { property: "og:description", content: "أرائك وفوتايات بجودة عالية، توصيل لجميع المدن والدفع عند الاستلام." },
+      { title: "SOFAMAROC — Canapés et fauteuils de luxe au Maroc" },
+      { name: "description", content: "Découvrez notre collection de canapés et fauteuils de luxe, visualisez-les chez vous avec la caméra, paiement à la livraison." },
+      { property: "og:title", content: "SOFAMAROC — Canapés et fauteuils de luxe" },
+      { property: "og:description", content: "Canapés et fauteuils de haute qualité, livraison dans toutes les villes et paiement à la livraison." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

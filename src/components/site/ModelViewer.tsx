@@ -20,7 +20,7 @@ function loadModelViewer() {
 export function ModelViewer({ src, poster, alt }: { src: string; poster?: string; alt: string }) {
   const [ready, setReady] = useState(false);
   useEffect(() => { loadModelViewer().then(() => setReady(true)); }, []);
-  if (!ready) return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">جاري تحميل العرض ثلاثي الأبعاد...</div>;
+  if (!ready) return <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Chargement de la vue 3D...</div>;
   return createElement("model-viewer", {
     src,
     poster,

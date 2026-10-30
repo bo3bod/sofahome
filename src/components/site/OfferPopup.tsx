@@ -31,13 +31,13 @@ export function OfferPopup() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-secondary/70 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
       <div className="animate-pop relative w-full max-w-3xl overflow-hidden rounded-2xl bg-card shadow-brand md:grid md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
-        <button onClick={() => setOpen(false)} className="absolute left-3 top-3 z-10 rounded-full bg-card/90 p-2 shadow" aria-label="إغلاق">
+        <button onClick={() => setOpen(false)} className="absolute left-3 top-3 z-10 rounded-full bg-card/90 p-2 shadow" aria-label="Fermer">
           <X className="h-4 w-4" />
         </button>
         <div className="relative bg-muted">
           {img && <img src={img} alt={offer.title} className="h-60 w-full object-cover md:h-full" />}
           <div className="absolute right-0 top-4 flex items-center gap-1 rounded-l-full bg-brand px-4 py-1.5 text-sm font-bold text-primary-foreground">
-            <Flame className="h-4 w-4" /> عرض محدود
+            <Flame className="h-4 w-4" /> Offre limitée
           </div>
         </div>
         <div className="flex flex-col gap-4 bg-secondary p-6 text-secondary-foreground">
@@ -48,7 +48,7 @@ export function OfferPopup() {
             {offer.old_price && <span className="text-lg line-through opacity-60">{formatMAD(offer.old_price)}</span>}
           </div>
           <div>
-            <div className="mb-2 text-xs opacity-70">ينتهي العرض خلال</div>
+            <div className="mb-2 text-xs opacity-70">L'offre se termine dans</div>
             <Countdown to={offer.ends_at} compact />
           </div>
           <Link
@@ -57,7 +57,7 @@ export function OfferPopup() {
             onClick={() => setOpen(false)}
             className="mt-auto rounded-xl bg-brand py-3 text-center font-bold text-primary-foreground transition hover:opacity-90"
           >
-            استفد من العرض الآن
+            Profitez de l'offre maintenant
           </Link>
         </div>
       </div>

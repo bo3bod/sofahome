@@ -48,7 +48,7 @@ export function MediaUploader({
   onChange,
   accept = "image/*,video/*",
   multiple = true,
-  label = "إضافة صور / فيديو",
+  label = "Ajouter images / vidéo",
 }: {
   value: Media[];
   onChange: (m: Media[]) => void;
@@ -70,7 +70,7 @@ export function MediaUploader({
       try {
         out.push(await uploadMedia(f));
       } catch (e: any) {
-        toast.error(`فشل رفع ${f.name}: ${e.message ?? ""}`);
+        toast.error(`Échec du téléversement de ${f.name}: ${e.message ?? ""}`);
       }
       setBusy((b) => b - 1);
     }
@@ -88,15 +88,15 @@ export function MediaUploader({
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" onClick={() => ref.current?.click()} disabled={busy > 0}>
-          {busy > 0 ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {busy > 0 ? `جاري الرفع (${busy})` : label}
+          {busy > 0 ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} {busy > 0 ? `Téléversement (${busy})` : label}
         </Button>
         {accept.includes("video") && (
           <Button type="button" variant="outline" onClick={() => vref.current?.click()} disabled={busy > 0}>
-            <Film className="h-4 w-4" /> تحميل فيديو
+            <Film className="h-4 w-4" /> Télécharger une vidéo
           </Button>
         )}
         <div className="flex flex-1 gap-1 min-w-48">
-          <Input dir="ltr" placeholder="أو رابط https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
+          <Input dir="ltr" placeholder="ou lien https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
           <Button type="button" variant="ghost" size="icon" onClick={() => { if (!url) return; const t = /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image"; onChange(multiple ? [...value, { url, type: t }] : [{ url, type: t }]); setUrl(""); }}>
             <Link2 className="h-4 w-4" />
           </Button>
@@ -109,9 +109,9 @@ export function MediaUploader({
           {value.map((m, i) => (
             <div key={m.url + i} className="group relative aspect-square overflow-hidden rounded-lg border bg-muted">
               {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
-              {i === 0 && <span className="absolute right-1 top-1 rounded bg-primary px-1.5 text-[10px] text-primary-foreground">رئيسية</span>}
-              {m.type === "video" && <span className="absolute left-1 top-1 rounded bg-secondary px-1.5 text-[10px] text-secondary-foreground">فيديو</span>}
-              <button type="button" aria-label="حذف" onClick={() => onChange(value.filter((_, x) => x !== i))} className="absolute left-1 bottom-8 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"><Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} /></button>
+              {i === 0 && <span className="absolute right-1 top-1 rounded bg-primary px-1.5 text-[10px] text-primary-foreground">Principal</span>}
+              {m.type === "video" && <span className="absolute left-1 top-1 rounded bg-secondary px-1.5 text-[10px] text-secondary-foreground">Vidéo</span>}
+              <button type="button" aria-label="Supprimer" onClick={() => onChange(value.filter((_, x) => x !== i))} className="absolute left-1 bottom-8 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"><Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} /></button>
               <div className="absolute inset-x-0 bottom-0 flex justify-between bg-secondary/80 p-1">
                 <button type="button" onClick={() => move(i, -1)} className="text-secondary-foreground"><ArrowRight className="h-4 w-4" /></button>
                 <button type="button" onClick={() => onChange(value.filter((_, x) => x !== i))} className="text-destructive"><X className="h-4 w-4" /></button>
@@ -144,25 +144,25 @@ export function BulkButtonColors<T extends { bg: string; fg: string }>({
     <div className="space-y-4">
       <div className="rounded-xl border border-dashed p-3">
         <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
-          <Checkbox checked={all} onCheckedChange={(v) => setSel(v ? items.map((_, i) => i) : [])} /> تحديد الكل ({sel.length})
+          <Checkbox checked={all} onCheckedChange={(v) => setSel(v ? items.map((_, i) => i) : [])} /> Tout sélectionner ({sel.length})
         </div>
         <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <ColorField label="لون الخلفية للمحدد" value={bulk.bg} onChange={(bg) => setBulk({ ...bulk, bg })} />
-          <ColorField label="لون النص للمحدد" value={bulk.fg} onChange={(fg) => setBulk({ ...bulk, fg })} />
-          <Button type="button" disabled={!sel.length} onClick={() => apply("both")}>تطبيق على المحدد</Button>
+          <ColorField label="Couleur de fond de la sélection" value={bulk.bg} onChange={(bg) => setBulk({ ...bulk, bg })} />
+          <ColorField label="Couleur du texte de la sélection" value={bulk.fg} onChange={(fg) => setBulk({ ...bulk, fg })} />
+          <Button type="button" disabled={!sel.length} onClick={() => apply("both")}>Appliquer à la sélection</Button>
         </div>
       </div>
       {items.map((it, i) => (
         <div key={i} className="grid items-end gap-3 rounded-xl border p-3 sm:grid-cols-[auto_1fr_1fr_1fr]">
           <Checkbox checked={sel.includes(i)} onCheckedChange={(v) => setSel(v ? [...sel, i] : sel.filter((x) => x !== i))} className="mb-3" />
           <div>
-            <div className="mb-1 text-xs text-muted-foreground">معاينة</div>
+            <div className="mb-1 text-xs text-muted-foreground">Aperçu</div>
             <div className="flex items-center gap-2">
               <span className="rounded-lg px-4 py-2 text-sm font-bold" style={{ backgroundColor: it.bg, color: it.fg }}>{renderLabel(it, i)}</span>
             </div>
           </div>
-          <ColorField label="الخلفية" value={it.bg} onChange={(bg) => onChange(items.map((x, j) => (j === i ? { ...x, bg } : x)))} />
-          <ColorField label="النص" value={it.fg} onChange={(fg) => onChange(items.map((x, j) => (j === i ? { ...x, fg } : x)))} />
+          <ColorField label="Fond" value={it.bg} onChange={(bg) => onChange(items.map((x, j) => (j === i ? { ...x, bg } : x)))} />
+          <ColorField label="Texte" value={it.fg} onChange={(fg) => onChange(items.map((x, j) => (j === i ? { ...x, fg } : x)))} />
         </div>
       ))}
     </div>

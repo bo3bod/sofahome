@@ -9,20 +9,20 @@ import { Field } from "@/components/admin/fields";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  head: () => ({ meta: [{ title: "لوحة التحكم" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Tableau de bord" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: AdminLayout,
 });
 
 const NAV = [
-  { to: "/admin", label: "الرئيسية", icon: LayoutDashboard, exact: true },
-  { to: "/admin/orders", label: "الطلبات", icon: ClipboardList },
-  { to: "/admin/products", label: "المنتجات", icon: Package },
-  { to: "/admin/categories", label: "التصنيفات", icon: Tags },
-  { to: "/admin/sliders", label: "السلايدرات", icon: Images },
-  { to: "/admin/home", label: "تصميم الصفحة الرئيسية", icon: LayoutTemplate },
-  { to: "/admin/appearance", label: "الألوان والأزرار", icon: Palette },
-  { to: "/admin/offers", label: "العروض", icon: Flame },
-  { to: "/admin/settings", label: "الإعدادات وواتساب", icon: Settings },
+  { to: "/admin", label: "Accueil", icon: LayoutDashboard, exact: true },
+  { to: "/admin/orders", label: "Commandes", icon: ClipboardList },
+  { to: "/admin/products", label: "Produits", icon: Package },
+  { to: "/admin/categories", label: "Catégories", icon: Tags },
+  { to: "/admin/sliders", label: "Sliders", icon: Images },
+  { to: "/admin/home", label: "Design de la page d'accueil", icon: LayoutTemplate },
+  { to: "/admin/appearance", label: "Couleurs et boutons", icon: Palette },
+  { to: "/admin/offers", label: "Offres", icon: Flame },
+  { to: "/admin/settings", label: "Paramètres et WhatsApp", icon: Settings },
 ] as const;
 
 function AdminLayout() {
@@ -53,8 +53,8 @@ function AdminLayout() {
   if (state === "denied")
     return wrap(
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-        <p>هذا الحساب ليس لديه صلاحية الدخول.</p>
-        <Button onClick={() => supabase.auth.signOut()}>تسجيل الخروج</Button>
+        <p>Ce compte n'a pas l'autorisation d'accès.</p>
+        <Button onClick={() => supabase.auth.signOut()}>Se déconnecter</Button>
       </div>,
     );
 
@@ -65,7 +65,7 @@ function AdminLayout() {
           
           <div>
             <div className="font-display text-lg font-bold tracking-[0.2em] leading-none">SOFAMAROC</div>
-            <div className="text-[11px] opacity-60">لوحة التحكم</div>
+            <div className="text-[11px] opacity-60">Tableau de bord</div>
           </div>
         </div>
         <nav className="space-y-1 p-3">
@@ -82,9 +82,9 @@ function AdminLayout() {
           <button className="md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <div className="flex-1" />
           <div className="flex items-center gap-2">
-            <a href="/" target="_blank" className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm hover:bg-muted"><ExternalLink className="h-4 w-4" /> الموقع</a>
-            <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="الوضع">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
-            <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); nav({ to: "/admin", replace: true }); }} aria-label="خروج"><LogOut className="h-4 w-4" /></Button>
+            <a href="/" target="_blank" className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm hover:bg-muted"><ExternalLink className="h-4 w-4" /> Site</a>
+            <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="Mode">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
+            <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); nav({ to: "/admin", replace: true }); }} aria-label="Déconnexion"><LogOut className="h-4 w-4" /></Button>
           </div>
         </header>
         <main className="flex-1 p-4 md:p-8"><Outlet /></main>
@@ -107,19 +107,19 @@ function Login() {
       : await supabase.auth.signInWithPassword({ email, password: pw });
     setBusy(false);
     if (r.error) return toast.error(r.error.message);
-    if (first && !r.data.session) toast.success("تم إنشاء الحساب. أكد بريدك الإلكتروني ثم سجل الدخول.");
+    if (first && !r.data.session) toast.success("Compte créé. Confirmez votre e-mail puis connectez-vous.");
   };
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary p-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-card p-8 text-card-foreground shadow-brand">
         <div className="text-center">
           <div className="mx-auto mb-3 h-12 w-12 rounded-xl bg-primary" />
-          <h1 className="font-display text-2xl font-bold">{first ? "إنشاء حساب المدير" : "دخول لوحة التحكم"}</h1>
-          {first && <p className="mt-1 text-xs text-muted-foreground">أول حساب يتسجل كيولي هو المدير.</p>}
+          <h1 className="font-display text-2xl font-bold">{first ? "Créer le compte administrateur" : "Connexion au tableau de bord"}</h1>
+          {first && <p className="mt-1 text-xs text-muted-foreground">Le premier compte créé devient l'administrateur.</p>}
         </div>
-        <Field label="البريد الإلكتروني"><Input type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field label="كلمة السر"><Input type="password" dir="ltr" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
-        <Button className="w-full" disabled={busy}>{first ? "إنشاء الحساب" : "دخول"}</Button>
+        <Field label="E-mail"><Input type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+        <Field label="Mot de passe"><Input type="password" dir="ltr" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+        <Button className="w-full" disabled={busy}>{first ? "Créer le compte" : "Connexion"}</Button>
       </form>
     </div>
   );

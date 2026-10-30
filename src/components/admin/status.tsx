@@ -1,4 +1,4 @@
-export const STATUSES: Record<string, string> = { new: "جديد", confirmed: "مؤكد", shipped: "تم الشحن", delivered: "تم التسليم", cancelled: "ملغى" };
+export const STATUSES: Record<string, string> = { new: "Nouveau", confirmed: "Confirmée", shipped: "Expédiée", delivered: "Livrée", cancelled: "Annulée" };
 
 export function StatusBadge({ s }: { s: string }) {
   const cls = s === "new" ? "bg-primary text-primary-foreground" : s === "cancelled" ? "bg-muted text-muted-foreground line-through" : s === "delivered" ? "bg-secondary text-secondary-foreground" : "bg-accent text-accent-foreground";

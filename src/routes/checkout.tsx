@@ -11,10 +11,10 @@ import { createOrder } from "@/lib/orders.functions";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "إتمام الطلب — دار الفوتاي" },
-      { name: "description", content: "أدخل معلوماتك لتأكيد الطلب، الدفع عند الاستلام." },
-      { property: "og:title", content: "إتمام الطلب — دار الفوتاي" },
-      { property: "og:description", content: "تأكيد الطلب والدفع عند الاستلام." },
+      { title: "Finaliser la commande — SOFAMAROC" },
+      { name: "description", content: "Saisissez vos informations pour confirmer la commande, paiement à la livraison." },
+      { property: "og:title", content: "Finaliser la commande — SOFAMAROC" },
+      { property: "og:description", content: "Confirmation de commande et paiement à la livraison." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -35,7 +35,7 @@ function Checkout() {
       c.clear();
       nav({ to: "/thank-you", search: { id: r.id } });
     } catch (e: any) {
-      toast.error(e.message ?? "خطأ");
+      toast.error(e.message ?? "Erreur");
     } finally {
       setBusy(false);
     }
@@ -45,15 +45,15 @@ function Checkout() {
     <SiteLayout popup={false}>
       <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 md:grid-cols-5">
         <div className="md:col-span-3">
-          <h1 className="mb-6 font-display text-3xl font-bold">معلومات التوصيل</h1>
+          <h1 className="mb-6 font-display text-3xl font-bold">Informations de livraison</h1>
           {c.items.length === 0 ? (
-            <div className="text-muted-foreground">السلة فارغة. <Link to="/" className="text-brand">تسوق الآن</Link></div>
+            <div className="text-muted-foreground">Le panier est vide. <Link to="/" className="text-brand">Acheter maintenant</Link></div>
           ) : (
-            <CustomerForm onSubmit={submit} busy={busy} submitLabel="تأكيد الطلب" submitStyle={btnStyle(s, "checkout")} />
+            <CustomerForm onSubmit={submit} busy={busy} submitLabel="Confirmer la commande" submitStyle={btnStyle(s, "checkout")} />
           )}
         </div>
         <aside className="h-fit rounded-2xl border p-5 md:col-span-2">
-          <h2 className="mb-4 font-bold">ملخص الطلب</h2>
+          <h2 className="mb-4 font-bold">Récapitulatif de la commande</h2>
           <div className="space-y-3">
             {c.items.map((i) => (
               <div key={i.key} className="flex gap-3 text-sm">
@@ -67,7 +67,7 @@ function Checkout() {
             ))}
           </div>
           <div className="mt-4 flex justify-between border-t pt-4 font-bold">
-            <span>المجموع</span><span className="text-price text-xl">{formatMAD(c.total)}</span>
+            <span>Total</span><span className="text-price text-xl">{formatMAD(c.total)}</span>
           </div>
         </aside>
       </div>

@@ -25,7 +25,7 @@ function Orders() {
     const ch = supabase
       .channel(`orders-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (p) => {
-        if (p.eventType === "INSERT") toast.success(`طلب جديد من ${(p.new as any).customer_name}`);
+        if (p.eventType === "INSERT") toast.success(`Nouvelle commande de ${(p.new as any).customer_name}`);
         qc.invalidateQueries({ queryKey: ["orders"] });
       })
       .subscribe();
@@ -39,7 +39,7 @@ function Orders() {
     if (open?.id === id) setOpen({ ...open, status });
   };
   const del = async (id: string) => {
-    if (!confirm("حذف الطلب؟")) return;
+    if (!confirm("Supprimer la commande ?")) return;
     await db.from("orders").delete().eq("id", id);
     setOpen(null);
     qc.invalidateQueries({ queryKey: ["orders"] });
@@ -50,13 +50,13 @@ function Orders() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold">الطلبات</h1>
+        <h1 className="font-display text-3xl font-bold">Commandes</h1>
         <div className="flex gap-2">
-          <Input placeholder="بحث..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48" />
+          <Input placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48" />
           <Select value={filter} onValueChange={setFilter}>
             <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">الكل</SelectItem>
+              <SelectItem value="all">Tout</SelectItem>
               {Object.entries(STATUSES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
             </SelectContent>
           </Select>
@@ -65,7 +65,7 @@ function Orders() {
       <div className="overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted text-muted-foreground">
-            <tr>{["#", "الزبون", "الهاتف", "المدينة", "المصدر", "المجموع", "الحالة", "التاريخ"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}</tr>
+            <tr>{["#", "Client", "Téléphone", "Ville", "Source", "Total", "Statut", "Date"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {list.map((o) => (
@@ -74,13 +74,13 @@ function Orders() {
                 <td className="p-3 font-semibold">{o.customer_name}</td>
                 <td className="p-3" dir="ltr">{o.phone}</td>
                 <td className="p-3">{o.city}</td>
-                <td className="p-3">{o.source === "whatsapp" ? "واتساب" : "الموقع"}</td>
+                <td className="p-3">{o.source === "whatsapp" ? "WhatsApp" : "Site"}</td>
                 <td className="p-3 font-bold">{formatMAD(o.total)}</td>
                 <td className="p-3"><StatusBadge s={o.status} /></td>
                 <td className="p-3 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("ar-MA")}</td>
               </tr>
             ))}
-            {!list.length && <tr><td colSpan={8} className="p-10 text-center text-muted-foreground">لا توجد طلبات</td></tr>}
+            {!list.length && <tr><td colSpan={8} className="p-10 text-center text-muted-foreground">Aucune commande</td></tr>}
           </tbody>
         </table>
       </div>
@@ -89,18 +89,18 @@ function Orders() {
         <SheetContent side="left" dir="rtl" className="w-full overflow-y-auto sm:max-w-md">
           {open && (
             <>
-              <SheetHeader><SheetTitle>طلب #{open.id.slice(0, 8).toUpperCase()}</SheetTitle></SheetHeader>
+              <SheetHeader><SheetTitle>Commande #{open.id.slice(0, 8).toUpperCase()}</SheetTitle></SheetHeader>
               <div className="mt-4 space-y-4 text-sm">
                 <div className="space-y-1 rounded-xl bg-muted p-4">
-                  <div><b>الاسم:</b> {open.customer_name}</div>
-                  <div><b>الهاتف:</b> <span dir="ltr">{open.phone}</span></div>
-                  <div><b>المدينة:</b> {open.city}</div>
-                  <div><b>العنوان:</b> {open.address}</div>
-                  <div><b>المصدر:</b> {open.source === "whatsapp" ? "واتساب" : "الموقع"}</div>
+                  <div><b>Nom :</b> {open.customer_name}</div>
+                  <div><b>Téléphone :</b> <span dir="ltr">{open.phone}</span></div>
+                  <div><b>Ville :</b> {open.city}</div>
+                  <div><b>Adresse :</b> {open.address}</div>
+                  <div><b>Source :</b> {open.source === "whatsapp" ? "WhatsApp" : "Site"}</div>
                 </div>
                 <div className="flex gap-2">
-                  <a className="flex-1" href={`tel:${open.phone}`}><Button variant="outline" className="w-full"><Phone className="h-4 w-4" /> اتصال</Button></a>
-                  <a className="flex-1" target="_blank" rel="noreferrer" href={`https://wa.me/${open.phone.replace(/\D/g, "").replace(/^0/, "212")}`}><Button variant="outline" className="w-full"><MessageCircle className="h-4 w-4" /> واتساب</Button></a>
+                  <a className="flex-1" href={`tel:${open.phone}`}><Button variant="outline" className="w-full"><Phone className="h-4 w-4" /> Contact</Button></a>
+                  <a className="flex-1" target="_blank" rel="noreferrer" href={`https://wa.me/${open.phone.replace(/\D/g, "").replace(/^0/, "212")}`}><Button variant="outline" className="w-full"><MessageCircle className="h-4 w-4" /> WhatsApp</Button></a>
                 </div>
                 <div className="divide-y rounded-xl border">
                   {open.items.map((i: any, k: number) => (
@@ -111,14 +111,14 @@ function Orders() {
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-between text-lg font-bold"><span>المجموع</span><span className="text-primary">{formatMAD(open.total)}</span></div>
+                <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="text-primary">{formatMAD(open.total)}</span></div>
                 <div className="space-y-2">
-                  <div className="font-semibold">تغيير الحالة</div>
+                  <div className="font-semibold">Changer le statut</div>
                   <div className="flex flex-wrap gap-2">
                     {Object.entries(STATUSES).map(([k, v]) => <Button key={k} size="sm" variant={open.status === k ? "default" : "outline"} onClick={() => setStatus(open.id, k)}>{v}</Button>)}
                   </div>
                 </div>
-                <Button variant="ghost" className="text-destructive" onClick={() => del(open.id)}><Trash2 className="h-4 w-4" /> حذف الطلب</Button>
+                <Button variant="ghost" className="text-destructive" onClick={() => del(open.id)}><Trash2 className="h-4 w-4" /> Supprimer la commande</Button>
               </div>
             </>
           )}

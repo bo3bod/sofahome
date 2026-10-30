@@ -18,10 +18,10 @@ import { createOrder } from "@/lib/orders.functions";
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
     meta: [
-      { title: "تفاصيل المنتج — دار الفوتاي" },
-      { name: "description", content: "شاهد صور المنتج، المتغيرات، وجربه في بيتك بالكاميرا." },
-      { property: "og:title", content: "تفاصيل المنتج — دار الفوتاي" },
-      { property: "og:description", content: "أريكة أو فوتاي بجودة عالية، الدفع عند الاستلام." },
+      { title: "Détails du produit — SOFAMAROC" },
+      { name: "description", content: "Découvrez les images du produit, ses variantes, et essayez-le chez vous avec la caméra." },
+      { property: "og:title", content: "Détails du produit — SOFAMAROC" },
+      { property: "og:description", content: "Canapé ou fauteuil de haute qualité, paiement à la livraison." },
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/product/$slug")({
   component: ProductPage,
 });
 
-const DIRECTION = "الاتجاه";
+const DIRECTION = "Orientation";
 
 function ProductPage() {
   const { slug } = Route.useParams();
@@ -51,14 +51,14 @@ function ProductPage() {
     if (!p) return;
     const init: Record<string, string> = {};
     p.variant_groups.forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
-    if (p.has_direction) init[DIRECTION] = "يمين";
+    if (p.has_direction) init[DIRECTION] = "Droite";
     setSel(init);
   }, [p?.id]);
 
   const offer = p ? offers?.find((o) => o.product_id === p.id && isOfferLive(o)) : undefined;
   const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, p.variant_groups, sel) : 0), [p, sel, offer]);
   if (isLoading) return <SiteLayout popup={false}><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><Skeleton className="h-96" /></div></SiteLayout>;
-  if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">المنتج غير موجود. <Link to="/" className="text-brand">الرئيسية</Link></div></SiteLayout>;
+  if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">Produit introuvable. <Link to="/" className="text-brand">Accueil</Link></div></SiteLayout>;
 
   const media = p.media;
   const cur = media[active];
@@ -80,7 +80,7 @@ function ProductPage() {
   };
 
   const item = { product_id: p.id, slug: p.slug, title: p.title, image: arImage, price, qty, options: sel };
-  const addToCart = () => { cart.add(item); toast.success("تمت الإضافة إلى السلة"); };
+  const addToCart = () => { cart.add(item); toast.success("Ajouté au panier"); };
 
   const orderWhatsApp = async (c: Customer) => {
     setBusy(true);
@@ -91,7 +91,7 @@ function ProductPage() {
       setWa(false);
       nav({ to: "/thank-you", search: { id: r.id } });
     } catch (e: any) {
-      toast.error(e.message ?? "خطأ");
+      toast.error(e.message ?? "Erreur");
     } finally {
       setBusy(false);
     }
@@ -113,12 +113,12 @@ function ProductPage() {
             <div className="absolute bottom-3 right-3 flex gap-2">
               {has3d && (
                 <button onClick={() => setView(view === "3d" ? "media" : "3d")} className="flex items-center gap-1 rounded-full bg-secondary/90 px-3 py-2 text-xs font-bold text-secondary-foreground shadow">
-                  <Box className="h-4 w-4" /> {view === "3d" ? "الصور" : "عرض 3D"}
+                  <Box className="h-4 w-4" /> {view === "3d" ? "Images" : "Vue 3D"}
                 </button>
               )}
               {arImage && (
-                <button onClick={() => setAr(true)} className="flex items-center gap-1 rounded-full bg-brand px-3 py-2 text-xs font-bold text-primary-foreground shadow-brand" aria-label="جرب بالكاميرا">
-                  <Camera className="h-4 w-4" /> جربها في بيتك
+                <button onClick={() => setAr(true)} className="flex items-center gap-1 rounded-full bg-brand px-3 py-2 text-xs font-bold text-primary-foreground shadow-brand" aria-label="Essayer avec la caméra">
+                  <Camera className="h-4 w-4" /> Essayez-le chez vous
                 </button>
               )}
             </div>
@@ -140,7 +140,7 @@ function ProductPage() {
           <h1 className="font-display text-3xl font-bold md:text-4xl">{p.title}</h1>
           <div className="mt-4 flex items-baseline gap-3">
             <span className="text-3xl font-extrabold text-price">{formatMAD(price)}</span>
-            {offer && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">عرض محدود</span>}
+            {offer && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">Offre limitée</span>}
             {p.compare_price && p.compare_price > price && <span className="text-lg text-muted-foreground line-through">{formatMAD(p.compare_price)}</span>}
           </div>
 
@@ -169,13 +169,13 @@ function ProductPage() {
             ))}
             {p.has_direction && (
               <div>
-                <div className="mb-2 text-sm font-bold">{DIRECTION}: <span className="font-normal text-muted-foreground">{sel[DIRECTION] === "يسار" ? "الزاوية على اليسار" : "الزاوية على اليمين"}</span></div>
+                <div className="mb-2 text-sm font-bold">{DIRECTION}: <span className="font-normal text-muted-foreground">{sel[DIRECTION] === "Gauche" ? "Angle à gauche" : "Angle à droite"}</span></div>
                 <div className="flex gap-2">
-                  {(["يمين", "يسار"] as const).map((d) => {
+                  {(["Droite", "Gauche"] as const).map((d) => {
                     const on = sel[DIRECTION] === d;
                     return (
-                      <button key={d} onClick={() => setSel({ ...sel, [DIRECTION]: d })} aria-label={d === "يمين" ? "الزاوية على اليمين" : "الزاوية على اليسار"} className={`flex h-14 w-20 items-center justify-center border-2 transition ${on ? "border-header bg-header text-header-foreground" : "border-border bg-background text-foreground hover:border-foreground/40"}`}>
-                        <CornerSofaIcon side={d === "يمين" ? "right" : "left"} />
+                      <button key={d} onClick={() => setSel({ ...sel, [DIRECTION]: d })} aria-label={d === "Droite" ? "Angle à droite" : "Angle à gauche"} className={`flex h-14 w-20 items-center justify-center border-2 transition ${on ? "border-header bg-header text-header-foreground" : "border-border bg-background text-foreground hover:border-foreground/40"}`}>
+                        <CornerSofaIcon side={d === "Droite" ? "right" : "left"} />
                       </button>
                     );
                   })}
@@ -183,7 +183,7 @@ function ProductPage() {
               </div>
             )}
             <div className="flex items-center gap-3">
-              <span className="text-sm font-bold">الكمية</span>
+              <span className="text-sm font-bold">Quantité</span>
               <div className="flex items-center rounded-xl border">
                 <button className="px-4 py-2" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
                 <span className="w-8 text-center tabular-nums">{qty}</span>
@@ -198,10 +198,10 @@ function ProductPage() {
             </button>
             <div className="grid grid-cols-2 gap-3">
               <button onClick={() => setWa(true)} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "whatsapp")}>
-                <WhatsAppIcon className="h-5 w-5" /> واتساب
+                <WhatsAppIcon className="h-5 w-5" /> WhatsApp
               </button>
               <button onClick={addToCart} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "add_to_cart")}>
-                <ShoppingCart className="h-5 w-5" /> السلة
+                <ShoppingCart className="h-5 w-5" /> Panier
               </button>
             </div>
           </div>
@@ -210,7 +210,7 @@ function ProductPage() {
             <div className="mb-4 flex gap-6 border-b">
               {(p.specs?.length ? ["specs", "desc"] : ["desc"]).map((t) => (
                 <button key={t} onClick={() => setTab(t as any)} className={`-mb-px border-b-2 pb-2 text-sm font-bold ${tab === t || (!p.specs?.length && t === "desc") ? "border-brand text-brand" : "border-transparent text-muted-foreground"}`}>
-                  {t === "specs" ? "الخصائص" : "الوصف"}
+                  {t === "specs" ? "Caractéristiques" : "Description"}
                 </button>
               ))}
             </div>
@@ -225,9 +225,9 @@ function ProductPage() {
             )}
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Banknote className="h-5 w-5" strokeWidth={1.5} />الدفع عند الاستلام</div>
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Truck className="h-5 w-5" strokeWidth={1.5} />توصيل لجميع المدن</div>
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><ShieldCheck className="h-5 w-5" strokeWidth={1.5} />جودة مضمونة</div>
+            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Banknote className="h-5 w-5" strokeWidth={1.5} />Paiement à la livraison</div>
+            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Truck className="h-5 w-5" strokeWidth={1.5} />Livraison dans toutes les villes</div>
+            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><ShieldCheck className="h-5 w-5" strokeWidth={1.5} />Qualité garantie</div>
           </div>
         </div>
       </div>
@@ -235,9 +235,9 @@ function ProductPage() {
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
       <Dialog open={wa} onOpenChange={setWa}>
         <DialogContent dir="rtl">
-          <DialogHeader><DialogTitle>الطلب عبر واتساب</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Commande via WhatsApp</DialogTitle></DialogHeader>
           <div className="mb-2 text-sm text-muted-foreground">{p.title} × {qty} — <b className="text-price">{formatMAD(price * qty)}</b></div>
-          <CustomerForm onSubmit={orderWhatsApp} busy={busy} submitLabel="إرسال الطلب على واتساب" submitStyle={btnStyle(s, "whatsapp")} />
+          <CustomerForm onSubmit={orderWhatsApp} busy={busy} submitLabel="Envoyer la commande sur WhatsApp" submitStyle={btnStyle(s, "whatsapp")} />
         </DialogContent>
       </Dialog>
     </SiteLayout>

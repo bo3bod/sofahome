@@ -60,11 +60,11 @@ export function MediaSlider({ slider }: { slider: Slider }) {
         ))}
         {n > 1 && (
           <>
-            <button onClick={() => setI((i - 1 + n) % n)} className="absolute right-0 top-1/2 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="السابق"><ChevronRight className="h-6 w-6" /></button>
-            <button onClick={() => setI((i + 1) % n)} className="absolute left-0 top-1/2 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="التالي"><ChevronLeft className="h-6 w-6" /></button>
+            <button onClick={() => setI((i - 1 + n) % n)} className="absolute right-0 top-1/2 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="Précédent"><ChevronRight className="h-6 w-6" /></button>
+            <button onClick={() => setI((i + 1) % n)} className="absolute left-0 top-1/2 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="Suivant"><ChevronLeft className="h-6 w-6" /></button>
             <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
               {items.map((_, idx) => (
-                <button key={idx} onClick={() => setI(idx)} className={`h-3 w-3 rounded-full transition-all ${idx === i ? "bg-card" : "bg-card/40"}`} aria-label={`شريحة ${idx + 1}`} />
+                <button key={idx} onClick={() => setI(idx)} className={`h-3 w-3 rounded-full transition-all ${idx === i ? "bg-card" : "bg-card/40"}`} aria-label={`Diapositive ${idx + 1}`} />
               ))}
             </div>
           </>

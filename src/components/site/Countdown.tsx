@@ -10,10 +10,10 @@ export function Countdown({ to, compact }: { to: string; compact?: boolean }) {
   if (now === null) return null;
   const diff = Math.max(0, new Date(to).getTime() - now);
   const parts = [
-    { v: Math.floor(diff / 86400000), l: "يوم" },
-    { v: Math.floor((diff / 3600000) % 24), l: "ساعة" },
-    { v: Math.floor((diff / 60000) % 60), l: "دقيقة" },
-    { v: Math.floor((diff / 1000) % 60), l: "ثانية" },
+    { v: Math.floor(diff / 86400000), l: "j" },
+    { v: Math.floor((diff / 3600000) % 24), l: "h" },
+    { v: Math.floor((diff / 60000) % 60), l: "min" },
+    { v: Math.floor((diff / 1000) % 60), l: "s" },
   ];
   return (
     <div className="flex gap-2" dir="rtl">

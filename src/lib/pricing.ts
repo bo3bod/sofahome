@@ -41,18 +41,18 @@ export function buildWhatsAppMessage(input: {
   total: number;
 }): string {
   const lines = [
-    "طلب جديد",
+    "Nouvelle commande",
     ...input.items.map((i) => {
       const opts = Object.entries(i.options).map(([k, v]) => `${k}: ${v}`).join(" | ");
       return `• ${i.title} × ${i.qty} — ${formatMAD(i.price * i.qty)}${opts ? `\n  (${opts})` : ""}`;
     }),
-    `المجموع: ${formatMAD(input.total)}`,
+    `Total : ${formatMAD(input.total)}`,
     "",
-    `الاسم: ${input.name}`,
-    `المدينة: ${input.city}`,
-    `العنوان: ${input.address}`,
-    `الهاتف: ${input.phone}`,
-    "الدفع عند الاستلام",
+    `Nom : ${input.name}`,
+    `Ville : ${input.city}`,
+    `Adresse : ${input.address}`,
+    `Téléphone : ${input.phone}`,
+    "Paiement à la livraison",
   ];
   return lines.join("\n");
 }

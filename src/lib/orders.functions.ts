@@ -26,9 +26,9 @@ export const createOrder = createServerFn({ method: "POST" })
         options: Object.fromEntries(Object.entries(i.options ?? {}).slice(0, 10).map(([k, v]) => [clean(k, 60), clean(v, 120)])),
       })),
     } as Input;
-    if (!out.customer_name || !out.phone || !out.city || !out.address) throw new Error("المرجو ملء جميع الحقول");
-    if (!/^[+\d\s-]{6,30}$/.test(out.phone)) throw new Error("رقم الهاتف غير صحيح");
-    if (!out.items.length) throw new Error("السلة فارغة");
+    if (!out.customer_name || !out.phone || !out.city || !out.address) throw new Error("Veuillez remplir tous les champs");
+    if (!/^[+\d\s-]{6,30}$/.test(out.phone)) throw new Error("Numéro de téléphone invalide");
+    if (!out.items.length) throw new Error("Le panier est vide");
     return out;
   })
   .handler(async ({ data }) => {
@@ -41,7 +41,7 @@ export const createOrder = createServerFn({ method: "POST" })
     const { data: offers } = await sb.from("offers").select("product_id,price").eq("active", true).lte("starts_at", nowIso).gt("ends_at", nowIso).in("product_id", ids);
     const items = data.items.map((i) => {
       const p = products.find((x: any) => x.id === i.product_id);
-      if (!p) throw new Error("منتج غير موجود");
+      if (!p) throw new Error("Produit introuvable");
       const offer = (offers ?? []).find((o: any) => o.product_id === p.id);
       const price = computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], i.options);
       return { product_id: p.id, title: p.title, qty: i.qty, price, options: i.options, image: p.media?.[0]?.url };
