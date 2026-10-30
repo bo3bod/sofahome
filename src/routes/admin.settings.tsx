@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/admin/PasswordInput";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { sendTestPush } from "@/lib/push.functions";
@@ -154,8 +155,8 @@ function AccountCard() {
           <KeyRound className="mt-7 h-6 w-6 text-primary" />
           <div className="flex-1 space-y-4">
             <Field label="E-mail de connexion"><Input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-            <Field label="Mot de passe actuel" hint="Requis uniquement pour changer le mot de passe"><Input type="password" dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
-            <Field label="Nouveau mot de passe"><Input type="password" dir="ltr" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+            <Field label="Mot de passe actuel" hint="Requis uniquement pour changer le mot de passe"><PasswordInput dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
+            <Field label="Nouveau mot de passe"><PasswordInput dir="ltr" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
           </div>
         </div>
         <Button onClick={save} disabled={busy}><Save className="h-4 w-4" /> Enregistrer le compte</Button>

@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/admin/PasswordInput";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { MessageSquareQuote, LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe } from "lucide-react";
@@ -190,7 +191,7 @@ function Login() {
           {first && <p className="mt-1 text-xs text-muted-foreground">Le premier compte créé devient l'administrateur.</p>}
         </div>
         <Field label="E-mail"><Input type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field label="Mot de passe"><Input type="password" dir="ltr" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+        <Field label="Mot de passe"><PasswordInput dir="ltr" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
         <Button className="w-full" disabled={busy}>{first ? "Créer le compte" : "Connexion"}</Button>
       </form>
     </div>
