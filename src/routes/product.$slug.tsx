@@ -291,10 +291,10 @@ function ProductPage() {
               )}
             </div>
           )}
-          <TrustBadges />
-
         </div>
       </div>
+
+      <TrustBadges />
 
       {!!p.specs?.length && (
         <section id="specs" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
