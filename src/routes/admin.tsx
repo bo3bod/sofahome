@@ -10,6 +10,7 @@ import { OrderNotifier, getOrdersSeen } from "@/components/admin/OrderNotifier";
 import { useQuery } from "@tanstack/react-query";
 import { NativePush } from "@/components/admin/NativePush";
 import logoAsset from "@/assets/sofamaroc-logo.png.asset.json";
+import { useSettings, cachedStoreName, cachedLogoUrl } from "@/lib/data";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -66,6 +67,9 @@ function AdminLayout() {
   const [hold, setHold] = useState(true);
   const nav = useNavigate();
   const unseen = useUnseenOrders(state === "ok");
+  const { data: settingsRow } = useSettings();
+  const storeName = settingsRow?.store_name || cachedStoreName();
+  const logoUrl = settingsRow?.logo_url || cachedLogoUrl() || logoAsset.url;
 
   const check = async () => {
     const { data } = await supabase.auth.getUser();
@@ -93,8 +97,8 @@ function AdminLayout() {
   const splash = (
     <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black md:hidden">
       <div className="absolute h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
-      <img src={logoAsset.url} alt="SOFAMAROC" className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
-      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-white animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
+      <img src={logoUrl} alt={storeName} className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
+      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-white animate-in fade-in slide-in-from-bottom-2 duration-1000">{storeName}</div>
       <div className="relative mt-4 h-0.5 w-16 rounded-full bg-brand" />
     </div>
   );
@@ -121,7 +125,7 @@ function AdminLayout() {
         <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
           
           <div>
-            <div className="font-display text-lg font-bold tracking-[0.2em] leading-none">SOFAMAROC</div>
+            <div className="font-display text-lg font-bold tracking-[0.2em] leading-none">{storeName}</div>
             <div className="text-[11px] opacity-60">Tableau de bord</div>
           </div>
         </div>

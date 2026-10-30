@@ -4,7 +4,7 @@ import { WhatsAppIcon, TikTokIcon } from "./BrandIcons";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useSettings, useProducts } from "@/lib/data";
+import { useSettings, useProducts, cachedStoreName } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { OfferPopup } from "./OfferPopup";
 import { StoreMap } from "./StoreMap";
@@ -54,7 +54,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
                 <img src={s.logo_url} alt={s.store_name} className="h-12 w-12 object-contain" />
               </span>
             )}
-            <span className="flex items-center px-2 font-display text-xl font-bold tracking-[0.15em] sm:px-8 sm:text-2xl sm:tracking-[0.3em]">{s?.store_name ?? "SOFAMAROC"}</span>
+            <span className="flex items-center px-2 font-display text-xl font-bold tracking-[0.15em] sm:px-8 sm:text-2xl sm:tracking-[0.3em]">{s?.store_name || cachedStoreName()}</span>
           </Link>
           <nav className="hidden flex-1 items-center gap-8 px-8 text-sm font-medium uppercase md:flex">
             <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>Accueil</Link>
@@ -95,7 +95,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col items-center text-center">
             {s?.logo_url && <img src={s.logo_url} alt={s.store_name} className="mb-4 h-16 w-16 object-contain" />}
-            <div className="font-display text-3xl font-light tracking-[0.3em]">{s?.store_name ?? "SOFAMAROC"}</div>
+            <div className="font-display text-3xl font-light tracking-[0.3em]">{s?.store_name || cachedStoreName()}</div>
             <div className="mt-2 text-xs tracking-[0.4em] opacity-70">SOFA DESIGNS</div>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               {s?.whatsapp && (
@@ -143,7 +143,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             {s?.whatsapp && <span className="font-bold">Appelez-nous : <span dir="ltr">+{s.whatsapp}</span></span>}
           </FooterCol>
         </div>
-        <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name ?? "SOFAMAROC"}, tous droits réservés</div>
+        <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name || cachedStoreName()}, tous droits réservés</div>
       </footer>
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="w-72 p-0 [&>button:first-child]:hidden">
