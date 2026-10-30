@@ -1,0 +1,56 @@
+import { useEffect, useRef } from "react";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useSettings } from "@/lib/data";
+import { formatMAD, orderNo } from "@/lib/pricing";
+
+/** Bip par défaut si aucun son personnalisé n'est choisi. */
+function defaultBeep() {
+  try {
+    const ctx = new AudioContext();
+    [0, 0.25, 0.5].forEach((t) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.3, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.2);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.2);
+    });
+  } catch {}
+}
+
+export function playOrderSound(url?: string | null) {
+  if (!url) return defaultBeep();
+  new Audio(url).play().catch(defaultBeep);
+}
+
+/** Écoute les nouvelles commandes partout dans l'admin : son + notification système + toast. */
+export function OrderNotifier() {
+  const { data: s } = useSettings();
+  const qc = useQueryClient();
+  const sound = useRef<string | null | undefined>(null);
+  sound.current = s?.notify_sound_url;
+
+  useEffect(() => {
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    const ch = supabase
+      .channel(`notify-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (p) => {
+        const o = p.new as any;
+        const title = `Nouvelle commande #${orderNo(o.id)}`;
+        const body = `${o.customer_name} — ${o.city} — ${formatMAD(o.total)}`;
+        playOrderSound(sound.current);
+        toast.success(title, { description: body });
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification(title, { body, tag: o.id }); } catch {}
+        }
+        qc.invalidateQueries({ queryKey: ["orders"] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, []);
+  return null;
+}
