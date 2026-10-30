@@ -81,7 +81,7 @@ function ProductPage() {
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
   const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
-  const pickColor = (label: string) => { setSel({ ...sel, [COLOR]: label }); setActive(0); setView("media"); };
+  const pickColor = (label: string) => { const on = sel[COLOR] === label; setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const cur = media[active];
   const has3d = !!p.model_url || p.spin_images.length > 1;
@@ -168,7 +168,7 @@ function ProductPage() {
                     {(fabric.colors ?? []).map((c) => { const on = sel[COLOR] === c.label; return (
                       <button key={c.label} type="button" onClick={() => pickColor(c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-11 w-11 cursor-pointer overflow-hidden rounded-full border transition sm:h-12 sm:w-12 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
                         {c.swatch && <img src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
-                        {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><Check className="h-5 w-5 text-background drop-shadow" strokeWidth={3} /></span>}
+                        {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-background shadow-sm"><Check className="h-4 w-4 text-brand" strokeWidth={3.5} /></span></span>}
                       </button>); })}
                   </div>
                 </div>
