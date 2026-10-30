@@ -255,17 +255,21 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          bundle_ids: Json
           category: string
           compare_price: number | null
           created_at: string
+          delivery_note: string
           description: string
           direction_images: Json
+          fabrics: Json
           has_direction: boolean
           id: string
           media: Json
           model_url: string | null
           position: number
           price: number
+          related_ids: Json
           sku: string | null
           slug: string
           specs: Json
@@ -277,17 +281,21 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          bundle_ids?: Json
           category?: string
           compare_price?: number | null
           created_at?: string
+          delivery_note?: string
           description?: string
           direction_images?: Json
+          fabrics?: Json
           has_direction?: boolean
           id?: string
           media?: Json
           model_url?: string | null
           position?: number
           price?: number
+          related_ids?: Json
           sku?: string | null
           slug: string
           specs?: Json
@@ -299,17 +307,21 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          bundle_ids?: Json
           category?: string
           compare_price?: number | null
           created_at?: string
+          delivery_note?: string
           description?: string
           direction_images?: Json
+          fabrics?: Json
           has_direction?: boolean
           id?: string
           media?: Json
           model_url?: string | null
           position?: number
           price?: number
+          related_ids?: Json
           sku?: string | null
           slug?: string
           specs?: Json
@@ -321,16 +333,72 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          approved: boolean
+          body: string
+          city: string
+          created_at: string
+          id: string
+          name: string
+          product_id: string
+          quality: number | null
+          rating: number
+          recommend: boolean
+          title: string
+          value: number | null
+        }
+        Insert: {
+          approved?: boolean
+          body?: string
+          city?: string
+          created_at?: string
+          id?: string
+          name: string
+          product_id: string
+          quality?: number | null
+          rating: number
+          recommend?: boolean
+          title?: string
+          value?: number | null
+        }
+        Update: {
+          approved?: boolean
+          body?: string
+          city?: string
+          created_at?: string
+          id?: string
+          name?: string
+          product_id?: string
+          quality?: number | null
+          rating?: number
+          recommend?: boolean
+          title?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       settings: {
         Row: {
           buttons: Json
           contact_email: string | null
           facebook: string | null
+          google_review_url: string | null
           id: number
           instagram: string | null
           logo_url: string | null
+          maps_query: string | null
           notify_email: string | null
           notify_sound_url: string | null
+          store_address: string | null
           store_name: string
           theme: Json
           tiktok: string | null
@@ -342,11 +410,14 @@ export type Database = {
           buttons?: Json
           contact_email?: string | null
           facebook?: string | null
+          google_review_url?: string | null
           id?: number
           instagram?: string | null
           logo_url?: string | null
+          maps_query?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
+          store_address?: string | null
           store_name?: string
           theme?: Json
           tiktok?: string | null
@@ -358,11 +429,14 @@ export type Database = {
           buttons?: Json
           contact_email?: string | null
           facebook?: string | null
+          google_review_url?: string | null
           id?: number
           instagram?: string | null
           logo_url?: string | null
+          maps_query?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
+          store_address?: string | null
           store_name?: string
           theme?: Json
           tiktok?: string | null
