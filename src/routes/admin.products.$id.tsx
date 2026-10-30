@@ -58,7 +58,7 @@ function EditProduct() {
         <h1 className="font-display text-2xl font-bold">{isNew ? "Nouveau produit" : p.title}</h1>
       </div>
 
-      <Card title="Informations principales">
+      <Card title="Informations principales" collapsible>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Titre"><Input value={p.title} onChange={(e) => set("title", e.target.value)} /></Field>
           <Field label="Lien (slug)" hint="Généré automatiquement si laissé vide"><Input dir="ltr" value={p.slug} onChange={(e) => set("slug", e.target.value)} /></Field>
@@ -88,7 +88,7 @@ function EditProduct() {
         <div className="mt-4"><Field label="Description"><Textarea rows={6} value={p.description} onChange={(e) => set("description", e.target.value)} /></Field></div>
       </Card>
 
-      <Card title="Composition (icônes affichées sur la page du produit)">
+      <Card title="Composition (icônes affichées sur la page du produit)" collapsible defaultOpen={false}>
         {(() => {
           const c = p.composition ?? {};
           const setC = (patch: Partial<NonNullable<Product["composition"]>>) => set("composition", { ...c, ...patch });
@@ -120,7 +120,7 @@ function EditProduct() {
         })()}
       </Card>
 
-      <Card title="Caractéristiques (tableau des spécifications)" actions={<Button size="sm" variant="outline" onClick={() => set("specs", [...(p.specs ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> Ligne</Button>}>
+      <Card title="Caractéristiques (tableau des spécifications)" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => set("specs", [...(p.specs ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> Ligne</Button>}>
         <div className="space-y-2">
           {(p.specs ?? []).map((x, i) => (
             <div key={i} className="grid gap-2 md:grid-cols-[200px_1fr_auto]">
@@ -133,11 +133,11 @@ function EditProduct() {
         </div>
       </Card>
 
-      <Card title="Images et vidéos">
+      <Card title="Images et vidéos" collapsible defaultOpen={false}>
         <MediaUploader value={p.media} onChange={(m) => set("media", m)} />
       </Card>
 
-      <Card title="Variantes" actions={<Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button>}>
+      <Card title="Variantes" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button>}>
         <p className="mb-4 text-xs text-muted-foreground">Ex. : couleur, forme, tissu, taille. Chaque option peut avoir son prix, son image, sa taille et sa couleur. Si le prix est vide, le prix de base s'applique.</p>
         <div className="space-y-4">
           {p.variant_groups.map((g, gi) => (
@@ -172,17 +172,17 @@ function EditProduct() {
 
       <FabricsEditor value={p.fabrics ?? []} onChange={(f) => set("fabrics", f)} />
 
-      <Card title="Liste des produits (composition de l'ensemble)">
+      <Card title="Liste des produits (composition de l'ensemble)" collapsible defaultOpen={false}>
         <p className="mb-3 text-xs text-muted-foreground">Pour un ensemble (ex. canapé d'angle modulable) : choisissez les éléments qui le composent, dans l'ordre. Ils s'affichent numérotés sur la page du produit.</p>
         <ProductPicker all={(products ?? []).filter((x) => x.id !== id)} value={p.bundle_ids ?? []} onChange={(v) => set("bundle_ids", v)} ordered />
       </Card>
 
-      <Card title="Produits affichés en dessous (« Vous aimerez aussi »)">
+      <Card title="Produits affichés en dessous (« Vous aimerez aussi »)" collapsible defaultOpen={false}>
         <p className="mb-3 text-xs text-muted-foreground">Choisissez les produits qui apparaîtront sous ce produit.</p>
         <ProductPicker all={(products ?? []).filter((x) => x.id !== id)} value={p.related_ids ?? []} onChange={(v) => set("related_ids", v)} />
       </Card>
 
-      <Card title="Vue 3D et caméra">
+      <Card title="Vue 3D et caméra" collapsible defaultOpen={false}>
         <div className="space-y-4">
           <Field label="Images 360° (images successives de tous les côtés, dans l'ordre)" hint="Le client fait glisser pour faire pivoter le produit">
             <MediaUploader accept="image/*" value={p.spin_images.map((url) => ({ url, type: "image" as const }))} onChange={(m: Media[]) => set("spin_images", m.map((x) => x.url))} label="Ajouter des images 360°" />
