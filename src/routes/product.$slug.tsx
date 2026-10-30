@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { createOrder } from "@/lib/orders.functions";
 import { ProductCard, FavButton } from "@/components/site/ProductCard";
 import { ProductReviews } from "@/components/site/Reviews";
+import { ImageZoom } from "@/components/site/ImageZoom";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -53,6 +54,7 @@ function ProductPage() {
   const [ar, setAr] = useState(false);
   const [wa, setWa] = useState(false);
   const touchX = useRef<number | null>(null);
+  const [zoomSrc, setZoomSrc] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
@@ -351,6 +353,7 @@ function ProductPage() {
       })()}
 
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
+      {zoomSrc && <ImageZoom src={zoomSrc} alt={p.title} onClose={() => setZoomSrc(null)} />}
       <Dialog open={wa} onOpenChange={setWa}>
         <DialogContent>
           <DialogHeader><DialogTitle>Commande via WhatsApp</DialogTitle></DialogHeader>
