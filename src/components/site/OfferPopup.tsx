@@ -31,7 +31,7 @@ export function OfferPopup() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-secondary/70 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
       <div className="animate-pop relative w-full max-w-3xl overflow-hidden rounded-2xl bg-card shadow-brand md:grid md:grid-cols-2" onClick={(e) => e.stopPropagation()}>
-        <button onClick={() => setOpen(false)} className="absolute left-3 top-3 z-10 rounded-full bg-card/90 p-2 shadow" aria-label="Fermer">
+        <button onClick={() => setOpen(false)} className="absolute right-3 top-3 z-10 rounded-full bg-brand p-2 text-primary-foreground shadow transition hover:opacity-90" aria-label="Fermer">
           <X className="h-4 w-4" />
         </button>
         <div className="relative bg-muted">

@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { markOrdersSeen } from "@/components/admin/OrderNotifier";
 import { STATUSES, StatusBadge } from "@/components/admin/status";
 
 export const Route = createFileRoute("/admin/orders")({ component: Orders });
@@ -28,6 +29,7 @@ function Orders() {
     items: o.items.map((i: any) => ({ title: i.title, qty: i.qty, price: i.price, detail: Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ") })), total: Number(o.total), extra: o.notes ?? "" });
   const waOrder = (o: Order) => window.open(waLink(o.phone, `Bonjour ${o.customer_name},\nVotre commande #${orderNo(o.id)} chez ${st?.store_name ?? "SOFAMAROC"} :\n${o.items.map((i: any) => `• ${i.title} × ${i.qty}`).join("\n")}\nTotal : ${formatMAD(Number(o.total))} (paiement à la livraison)`), "_blank");
 
+  useEffect(() => { markOrdersSeen(); qc.invalidateQueries({ queryKey: ["orders", "unseen"] }); }, [orders.length]);
   useEffect(() => {
     const ch = supabase
       .channel(`orders-${Math.random().toString(36).slice(2)}`)
@@ -109,7 +111,7 @@ function Orders() {
           {open && (
             <>
               <SheetHeader><SheetTitle>Commande {orderNo(open.id)}</SheetTitle></SheetHeader>
-              <div className="mt-4 space-y-4 text-sm">
+              <div className="mt-4 min-w-0 space-y-4 overflow-x-hidden text-sm">
                 <div className="space-y-1 rounded-xl bg-muted p-4">
                   <div><b>Nom :</b> {open.customer_name}</div>
                   <div><b>Téléphone :</b> <span dir="ltr">{open.phone}</span></div>
@@ -117,21 +119,21 @@ function Orders() {
                   <div><b>Adresse :</b> {open.address}</div>
                   <div><b>Source :</b> {open.source === "whatsapp" ? "WhatsApp" : "Site"}</div>
                 </div>
-                <div className="flex gap-2">
-                  <a className="flex-1" href={`tel:${open.phone}`}><Button variant="outline" className="w-full"><Phone className="h-4 w-4" /> Contact</Button></a>
-                  <a className="flex-1" target="_blank" rel="noreferrer" href={`https://wa.me/${open.phone.replace(/\D/g, "").replace(/^0/, "212")}`}><Button variant="outline" className="w-full"><MessageCircle className="h-4 w-4" /> WhatsApp</Button></a>
-                  <Button variant="outline" className="flex-1" onClick={() => printOrder(open)}><Printer className="h-4 w-4" /> Imprimer</Button>
+                <div className="grid grid-cols-3 gap-2">
+                  <a className="min-w-0" href={`tel:${open.phone}`}><Button variant="outline" className="w-full px-2"><Phone className="h-4 w-4" /> Contact</Button></a>
+                  <a className="min-w-0" target="_blank" rel="noreferrer" href={`https://wa.me/${open.phone.replace(/\D/g, "").replace(/^0/, "212")}`}><Button variant="outline" className="w-full px-2"><MessageCircle className="h-4 w-4" /> WhatsApp</Button></a>
+                  <Button variant="outline" className="w-full min-w-0 px-2" onClick={() => printOrder(open)}><Printer className="h-4 w-4" /> Imprimer</Button>
                 </div>
                 <div className="divide-y rounded-xl border">
                   {open.items.map((i: any, k: number) => (
-                    <div key={k} className="flex gap-3 p-3">
+                    <div key={k} className="flex min-w-0 gap-3 p-3">
                       {i.image && <img src={i.image} alt="" className="h-14 w-14 rounded-md object-cover" />}
-                      <div className="flex-1"><div className="font-semibold">{i.title} × {i.qty}</div><div className="text-xs text-muted-foreground">{Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ")}</div></div>
-                      <b>{formatMAD(i.price * i.qty)}</b>
+                      <div className="min-w-0 flex-1"><div className="break-words font-semibold">{i.title} × {i.qty}</div><div className="text-xs text-muted-foreground">{Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ")}</div></div>
+                      <b className="shrink-0 whitespace-nowrap">{formatMAD(i.price * i.qty)}</b>
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="text-primary">{formatMAD(open.total)}</span></div>
+                <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="whitespace-nowrap text-primary">{formatMAD(open.total)}</span></div>
                 <div className="space-y-2">
                   <div className="font-semibold">Changer le statut</div>
                   <div className="flex flex-wrap gap-2">
