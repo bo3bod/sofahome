@@ -65,7 +65,7 @@ function Orders() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">Commandes</h1>
         <div className="flex gap-2">
-          <Input placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48" />
+          <Input placeholder="Nom, téléphone ou N° commande..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
           <Select value={filter} onValueChange={setFilter}>
             <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
             <SelectContent>
