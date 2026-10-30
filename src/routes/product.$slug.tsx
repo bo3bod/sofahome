@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Box, ShoppingCart, Zap, Check, Banknote, Truck, ShieldCheck, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
+import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useProducts, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
@@ -8,6 +8,7 @@ import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
 import { WhatsAppIcon, CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
+import { TrustBadges } from "@/components/site/TrustBadges";
 import { ModelViewer } from "@/components/site/ModelViewer";
 import { ARCamera } from "@/components/site/ARCamera";
 import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
