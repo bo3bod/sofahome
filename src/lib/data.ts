@@ -19,6 +19,11 @@ export type Settings = {
   store_name: string;
   logo_url: string | null;
   whatsapp: string;
+  facebook?: string | null;
+  instagram?: string | null;
+  tiktok?: string | null;
+  youtube?: string | null;
+  contact_email?: string | null;
   notify_email: string | null;
   notify_sound_url?: string | null;
   theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string; announcement?: string };

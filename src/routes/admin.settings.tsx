@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload } from "lucide-react";
+import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload, Facebook, Instagram, Youtube } from "lucide-react";
+import { TikTokIcon } from "@/components/site/BrandIcons";
 import { db, useSettings, useInvalidate, uploadMedia } from "@/lib/data";
 import { playOrderSound } from "@/components/admin/OrderNotifier";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,8 +15,8 @@ export const Route = createFileRoute("/admin/settings")({ component: SettingsPag
 function SettingsPage() {
   const { data: s } = useSettings();
   const inv = useInvalidate();
-  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", notify_email: "" as string | null, notify_sound_url: null as string | null });
-  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null }); }, [s]);
+  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null });
+  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null }); }, [s]);
   const save = async () => {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
     const { error } = await db.from("settings").update({ ...f, whatsapp, updated_at: new Date().toISOString() }).eq("id", 1);
