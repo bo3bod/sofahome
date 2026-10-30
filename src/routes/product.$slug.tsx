@@ -60,7 +60,7 @@ function ProductPage() {
   useEffect(() => {
     if (!p) return;
     const init: Record<string, string> = {};
-    p.variant_groups.forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
+    (p.variant_groups ?? []).forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
     if (p.has_direction) init[DIRECTION] = "Droite";
     const f0 = p.fabrics?.[0];
     if (f0) { init[FABRIC] = f0.name; if (f0.colors[0]) init[COLOR] = f0.colors[0].label; }
@@ -68,7 +68,7 @@ function ProductPage() {
   }, [p?.id]);
 
   const offer = p ? offers?.find((o) => o.product_id === p.id && isOfferLive(o)) : undefined;
-  const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, p.variant_groups, sel) : 0), [p, sel, offer]);
+  const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], sel) : 0), [p, sel, offer]);
   if (isLoading) return <SiteLayout popup={false}><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><Skeleton className="h-96" /></div></SiteLayout>;
   if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">Produit introuvable. <Link to="/" className="text-brand">Accueil</Link></div></SiteLayout>;
 
@@ -86,7 +86,7 @@ function ProductPage() {
   const cur = media[active];
   const has3d = !!p.model_url || p.spin_images.length > 1;
   const arImage = (() => {
-    for (const g of p.variant_groups) {
+    for (const g of p.variant_groups ?? []) {
       const v = g.values.find((x) => x.label === sel[g.name]);
       if (v?.image) return v.image;
     }
