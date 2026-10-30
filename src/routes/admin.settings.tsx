@@ -75,6 +75,31 @@ function SettingsPage() {
           </Field>
         </div>
       </Card>
+      <Card title="Réseaux sociaux et e-mail public">
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">Chaque réseau affiché ci-dessous apparaît dans le pied de page du site uniquement si son lien est rempli. Laissez vide pour le cacher.</p>
+          <div className="flex items-start gap-3">
+            <Facebook className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="Facebook" hint="Lien complet, ex. https://facebook.com/votrepage"><Input dir="ltr" value={f.facebook} onChange={(e) => setF({ ...f, facebook: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Instagram className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="Instagram" hint="Lien complet, ex. https://instagram.com/votrecompte"><Input dir="ltr" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <TikTokIcon className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="TikTok" hint="Lien complet, ex. https://tiktok.com/@votrecompte"><Input dir="ltr" value={f.tiktok} onChange={(e) => setF({ ...f, tiktok: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Youtube className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="YouTube" hint="Lien complet, ex. https://youtube.com/@votrechaine"><Input dir="ltr" value={f.youtube} onChange={(e) => setF({ ...f, youtube: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Mail className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="E-mail public (affiché aux clients)" hint="Ex. contact@sofamaroc.ma — visible dans le pied de page"><Input type="email" dir="ltr" value={f.contact_email ?? ""} onChange={(e) => setF({ ...f, contact_email: e.target.value || null })} /></Field></div>
+          </div>
+        </div>
+      </Card>
       <AccountCard />
     </div>
   );
