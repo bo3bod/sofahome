@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, Save, ArrowLeft, ImagePlus } from "lucide-react";
+import { Plus, Trash2, Save, ArrowLeft, ImagePlus, ChevronDown } from "lucide-react";
+import { useSortable, Grip } from "@/components/admin/useSortable";
 import { db, useProducts, useInvalidate, slugify, uploadMedia, type Product, type Media, type Fabric } from "@/lib/data";
 import type { VariantGroup } from "@/lib/pricing";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
@@ -254,36 +255,60 @@ function ProductPicker({ all, value, onChange, ordered }: { all: Product[]; valu
   );
 }
 
+function FabricColors({ f, onColors }: { f: Fabric; onColors: (c: Fabric["colors"]) => void }) {
+  const { rowProps, gripProps } = useSortable(f.colors, onColors);
+  return (
+    <div className="space-y-3">
+      {f.colors.map((c, ci) => {
+        const uc = (patch: any) => onColors(f.colors.map((x, k) => (k === ci ? { ...x, ...patch } : x)));
+        const { className: sc, ...rp } = rowProps(ci);
+        return (
+          <div key={ci} {...rp} className={`${sc} space-y-2 rounded-lg border border-transparent bg-muted/50 p-3`}>
+            <div className="flex flex-wrap items-end gap-2">
+              <Grip {...gripProps(ci)} />
+              <div><div className="mb-1 text-xs">Pastille</div><VariantImage value={c.swatch} onChange={(swatch) => uc({ swatch })} /></div>
+              <div className="min-w-32 flex-1"><Field label="Nom de la couleur"><Input value={c.label} onChange={(e) => uc({ label: e.target.value })} /></Field></div>
+              <Field label="Couleur"><input type="color" value={c.color ?? "#cccccc"} onChange={(e) => uc({ color: e.target.value })} className="h-10 w-16 rounded border" /></Field>
+              <Button size="icon" variant="ghost" className="text-destructive" onClick={() => onColors(f.colors.filter((_, k) => k !== ci))}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+            <MediaUploader accept="image/*" value={c.images.map((url) => ({ url, type: "image" as const }))} onChange={(m: Media[]) => uc({ images: m.map((x) => x.url) })} label="Photos de cette couleur" />
+          </div>
+        );
+      })}
+      <Button size="sm" variant="ghost" onClick={() => onColors([...f.colors, { label: "Couleur", images: [] }])}><Plus className="h-4 w-4" /> Ajouter une couleur</Button>
+    </div>
+  );
+}
+
+function FabricGroup({ f, sort, onName, onColors, onDelete }: { f: Fabric; sort: { row: any; grip: any }; onName: (n: string) => void; onColors: (c: Fabric["colors"]) => void; onDelete: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { className: sc, ...rp } = sort.row;
+  return (
+    <div {...rp} className={`${sc} rounded-xl border bg-card p-3`}>
+      <div className="flex items-center gap-2">
+        <Grip {...sort.grip} />
+        <Button size="icon" variant="ghost" onClick={() => setOpen((o) => !o)} aria-label={open ? "Replier" : "Déplier"}>
+          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "" : "-rotate-90"}`} />
+        </Button>
+        <Input value={f.name} onChange={(e) => onName(e.target.value)} className="max-w-xs font-bold uppercase" />
+        <span className="hidden text-xs text-muted-foreground sm:inline">{f.colors.length} couleur(s)</span>
+        <Button size="icon" variant="ghost" className="ml-auto text-destructive" onClick={onDelete}><Trash2 className="h-4 w-4" /></Button>
+      </div>
+      {open && <div className="mt-3"><FabricColors f={f} onColors={onColors} /></div>}
+    </div>
+  );
+}
+
 function FabricsEditor({ value, onChange }: { value: Fabric[]; onChange: (f: Fabric[]) => void }) {
   const upd = (i: number, patch: Partial<Fabric>) => onChange(value.map((f, j) => (j === i ? { ...f, ...patch } : f)));
+  const { rowProps, gripProps } = useSortable(value, onChange);
   return (
-    <Card title="Tissus et couleurs" actions={<Button size="sm" variant="outline" onClick={() => onChange([...value, { name: "Nouveau tissu", colors: [] }])}><Plus className="h-4 w-4" /> Groupe de tissu</Button>}>
+    <Card title="Tissus et couleurs" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => onChange([...value, { name: "Nouveau tissu", colors: [] }])}><Plus className="h-4 w-4" /> Groupe de tissu</Button>}>
       <p className="mb-4 text-xs text-muted-foreground">Ex. : Bouclette, Toile, Velours côtelé. Chaque groupe a ses couleurs (pastille ronde) et chaque couleur ses propres photos, qui s'affichent quand le client la choisit.</p>
-      <div className="space-y-4">
+      <p className="mb-3 text-xs text-muted-foreground">Glissez un groupe ou une couleur avec la poignée ⋮⋮, ou cliquez dessus puis utilisez les flèches ↑ / ↓ du clavier.</p>
+      <div className="space-y-3">
         {value.map((f, i) => (
-          <div key={i} className="rounded-xl border p-4">
-            <div className="mb-3 flex items-center gap-2">
-              <Input value={f.name} onChange={(e) => upd(i, { name: e.target.value })} className="max-w-xs font-bold uppercase" />
-              <Button size="icon" variant="ghost" className="ml-auto text-destructive" onClick={() => onChange(value.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
-            </div>
-            <div className="space-y-3">
-              {f.colors.map((c, ci) => {
-                const uc = (patch: any) => upd(i, { colors: f.colors.map((x, k) => (k === ci ? { ...x, ...patch } : x)) });
-                return (
-                  <div key={ci} className="space-y-2 rounded-lg bg-muted/50 p-3">
-                    <div className="flex flex-wrap items-end gap-2">
-                      <div><div className="mb-1 text-xs">Pastille</div><VariantImage value={c.swatch} onChange={(swatch) => uc({ swatch })} /></div>
-                      <div className="min-w-32 flex-1"><Field label="Nom de la couleur"><Input value={c.label} onChange={(e) => uc({ label: e.target.value })} /></Field></div>
-                      <Field label="Couleur"><input type="color" value={c.color ?? "#cccccc"} onChange={(e) => uc({ color: e.target.value })} className="h-10 w-16 rounded border" /></Field>
-                      <Button size="icon" variant="ghost" className="text-destructive" onClick={() => upd(i, { colors: f.colors.filter((_, k) => k !== ci) })}><Trash2 className="h-4 w-4" /></Button>
-                    </div>
-                    <MediaUploader accept="image/*" value={c.images.map((url) => ({ url, type: "image" as const }))} onChange={(m: Media[]) => uc({ images: m.map((x) => x.url) })} label="Photos de cette couleur" />
-                  </div>
-                );
-              })}
-              <Button size="sm" variant="ghost" onClick={() => upd(i, { colors: [...f.colors, { label: "Couleur", images: [] }] })}><Plus className="h-4 w-4" /> Ajouter une couleur</Button>
-            </div>
-          </div>
+          <FabricGroup key={i} f={f} sort={{ row: rowProps(i), grip: gripProps(i) }} onName={(name) => upd(i, { name })} onColors={(colors) => upd(i, { colors })} onDelete={() => onChange(value.filter((_, j) => j !== i))} />
         ))}
       </div>
     </Card>
