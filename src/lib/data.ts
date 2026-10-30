@@ -24,6 +24,9 @@ export type Settings = {
   tiktok?: string | null;
   youtube?: string | null;
   contact_email?: string | null;
+  store_address?: string | null;
+  maps_query?: string | null;
+  google_review_url?: string | null;
   notify_email: string | null;
   notify_sound_url?: string | null;
   theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string; announcement?: string };
@@ -43,9 +46,18 @@ export type Product = {
   has_direction: boolean;
   direction_images?: { Droite?: string; Gauche?: string } | null;
   specs: { label: string; value: string }[];
+  fabrics?: Fabric[];
+  bundle_ids?: string[];
+  related_ids?: string[];
+  delivery_note?: string;
+  sku?: string | null;
+  category?: string;
   active: boolean;
   position: number;
 };
+export type FabricColor = { label: string; color?: string; swatch?: string; images: string[] };
+export type Fabric = { name: string; colors: FabricColor[] };
+export type Review = { id: string; product_id: string; name: string; city: string; rating: number; quality: number | null; value: number | null; title: string; body: string; recommend: boolean; approved: boolean; created_at: string };
 export type Slider = { id: string; name: string; height: number; mobile_height: number; max_width: number; autoplay: boolean; interval_ms: number; items: Media[] };
 export type CustomButton = { text: string; link: string; bg: string; fg: string };
 export type Section = { id: string; type: "slider" | "products" | "buttons" | "text" | "features" | "promo" | "categories"; position: number; active: boolean; config: any };
@@ -107,3 +119,15 @@ export function slugify(s: string) {
     s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "p"
   ) + "-" + Math.random().toString(36).slice(2, 6);
 }
+
+export const useReviews = (productId?: string) =>
+  useQuery({ queryKey: ["reviews", productId ?? "all"], queryFn: () => { let r = db.from("reviews").select("*").order("created_at", { ascending: false }); if (productId) r = r.eq("product_id", productId); return q<Review[]>(r); } });
+
+/** Moyenne et nombre d'avis approuvés par produit. */
+export const useReviewStats = () =>
+  useQuery({ queryKey: ["reviews", "stats"], queryFn: async () => {
+    const rows = await q<{ product_id: string; rating: number }[]>(db.from("reviews").select("product_id,rating").eq("approved", true));
+    const m: Record<string, { avg: number; count: number }> = {};
+    for (const r of rows) { const x = (m[r.product_id] ??= { avg: 0, count: 0 }); x.avg = (x.avg * x.count + r.rating) / (x.count + 1); x.count++; }
+    return m;
+  } });
