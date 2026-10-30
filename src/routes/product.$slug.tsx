@@ -223,7 +223,6 @@ function ProductPage() {
               </div>
             </div>
           </div>
-          </div>
           </div>),
           buttons: (<div key="buttons">
           <div className="mt-8 grid gap-3">
