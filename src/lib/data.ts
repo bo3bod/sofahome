@@ -53,6 +53,7 @@ export type Product = {
   related_ids?: string[];
   delivery_note?: string;
   sku?: string | null;
+  composition?: { filling?: "foam" | "wood_foam" | null; springs?: boolean | null };
   category?: string;
   active: boolean;
   position: number;
