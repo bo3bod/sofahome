@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as OffersRouteImport } from './routes/offers'
+import { Route as PrintRouteImport } from './routes/print'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAppearanceRouteImport } from './routes/admin.appearance'
@@ -56,6 +57,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const OffersRoute = OffersRouteImport.update({
   id: '/offers',
   path: '/offers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrintRoute = PrintRouteImport.update({
+  id: '/print',
+  path: '/print',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ThankYouRoute = ThankYouRouteImport.update({
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/offers': typeof OffersRoute
+  '/print': typeof PrintRoute
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/offers': typeof OffersRoute
+  '/print': typeof PrintRoute
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/offers': typeof OffersRoute
+  '/print': typeof PrintRoute
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/categories': typeof AdminCategoriesRoute
@@ -232,6 +241,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/offers'
+    | '/print'
     | '/thank-you'
     | '/admin/appearance'
     | '/admin/categories'
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/offers'
+    | '/print'
     | '/thank-you'
     | '/admin/appearance'
     | '/admin/categories'
@@ -281,6 +292,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/offers'
+    | '/print'
     | '/thank-you'
     | '/admin/appearance'
     | '/admin/categories'
@@ -307,6 +319,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   OffersRoute: typeof OffersRoute
+  PrintRoute: typeof PrintRoute
   ThankYouRoute: typeof ThankYouRoute
   CategoryNameRoute: typeof CategoryNameRoute
   ProductSlugRoute: typeof ProductSlugRoute
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/offers'
       fullPath: '/offers'
       preLoaderRoute: typeof OffersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/print': {
+      id: '/print'
+      path: '/print'
+      fullPath: '/print'
+      preLoaderRoute: typeof PrintRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/thank-you': {
@@ -522,6 +542,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   OffersRoute: OffersRoute,
+  PrintRoute: PrintRoute,
   ThankYouRoute: ThankYouRoute,
   CategoryNameRoute: CategoryNameRoute,
   ProductSlugRoute: ProductSlugRoute,
