@@ -47,12 +47,19 @@ function Orders() {
     qc.invalidateQueries({ queryKey: ["orders"] });
     if (open?.id === id) setOpen({ ...open, status });
   };
-  const del = async (id: string) => {
-    if (!confirm("Supprimer la commande ?")) return;
-    await db.from("orders").delete().eq("id", id);
-    setOpen(null);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const delMany = async (ids: string[]) => {
+    if (!ids.length) return;
+    if (!confirm(ids.length === 1 ? "Supprimer la commande ?" : `Supprimer ${ids.length} commandes ?`)) return;
+    const { error } = await db.from("orders").delete().in("id", ids);
+    if (error) return toast.error(error.message);
+    toast.success(ids.length === 1 ? "Commande supprimée" : `${ids.length} commandes supprimées`);
+    setSel((s) => { const n = new Set(s); ids.forEach((i) => n.delete(i)); return n; });
+    if (open && ids.includes(open.id)) setOpen(null);
     qc.invalidateQueries({ queryKey: ["orders"] });
   };
+  const del = (id: string) => delMany([id]);
 
   const needle = search.trim().toLowerCase().replace(/^#/, "");
   const list = orders.filter(
