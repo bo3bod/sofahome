@@ -280,6 +280,11 @@ function ProductPage() {
             ) : cur ? (
               <img src={cur.url} alt={p.title} className="h-full w-full object-contain" />
             ) : null}
+            {!!p.dimensions?.length && (
+              <button onClick={() => setDims(true)} aria-label="Voir les dimensions" title="Voir les dimensions" className="absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/95 shadow-brand transition hover:bg-accent">
+                <Ruler className="h-5 w-5 text-brand" strokeWidth={2} />
+              </button>
+            )}
             <div className="absolute bottom-3 right-3 flex gap-2">
               {has3d && (
                 <button onClick={() => setView(view === "3d" ? "media" : "3d")} className="flex items-center gap-1 rounded-full bg-secondary/90 px-3 py-2 text-xs font-bold text-secondary-foreground shadow">
