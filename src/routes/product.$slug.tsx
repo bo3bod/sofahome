@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Box, ShoppingCart, Zap, Check, Banknote, Truck, ShieldCheck } from "lucide-react";
+import { Camera, Box, ShoppingCart, Zap, Check, Banknote, Truck, ShieldCheck, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { useProduct, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
+import { useProduct, useProducts, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
 import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
 import { WhatsAppIcon, CornerSofaIcon } from "@/components/site/BrandIcons";
@@ -14,6 +14,8 @@ import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createOrder } from "@/lib/orders.functions";
+import { ProductCard, FavButton } from "@/components/site/ProductCard";
+import { ProductReviews } from "@/components/site/Reviews";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -30,6 +32,8 @@ export const Route = createFileRoute("/product/$slug")({
 });
 
 const DIRECTION = "Orientation";
+const FABRIC = "Tissu";
+const COLOR = "Couleur";
 
 function ProductPage() {
   const { slug } = Route.useParams();
@@ -45,13 +49,16 @@ function ProductPage() {
   const [ar, setAr] = useState(false);
   const [wa, setWa] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<"specs" | "desc">("specs");
+  const { data: all = [] } = useProducts();
+  const [listOpen, setListOpen] = useState(true);
 
   useEffect(() => {
     if (!p) return;
     const init: Record<string, string> = {};
     p.variant_groups.forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
     if (p.has_direction) init[DIRECTION] = "Droite";
+    const f0 = p.fabrics?.[0];
+    if (f0) { init[FABRIC] = f0.name; if (f0.colors[0]) init[COLOR] = f0.colors[0].label; }
     setSel(init);
   }, [p?.id]);
 
@@ -61,7 +68,16 @@ function ProductPage() {
   if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">Produit introuvable. <Link to="/" className="text-brand">Accueil</Link></div></SiteLayout>;
 
   const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !p.media.some((m) => m.url === u)) : [];
-  const media = [...p.media, ...dirImgs.map((url) => ({ url, type: "image" as const }))];
+  const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
+  const color = fabric?.colors.find((c) => c.label === sel[COLOR]);
+  const colorImgs = (color?.images ?? []).map((url) => ({ url, type: "image" as const }));
+  const media = [...colorImgs, ...p.media, ...dirImgs.map((url) => ({ url, type: "image" as const }))];
+  const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
+  const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
+  const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
+  const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
+  const pickColor = (label: string) => { setSel({ ...sel, [COLOR]: label }); setActive(0); setView("media"); };
+  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const cur = media[active];
   const has3d = !!p.model_url || p.spin_images.length > 1;
   const arImage = (() => {
@@ -100,7 +116,14 @@ function ProductPage() {
 
   return (
     <SiteLayout popup={false}>
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8 md:grid-cols-2 md:py-12">
+      <nav className="bg-muted/60">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-1.5 px-4 py-3 text-sm">
+          <Link to="/" className="hover:text-brand">Accueil</Link>
+          {p.category && <><ChevronRight className="h-3.5 w-3.5 text-muted-foreground" /><Link to="/category/$name" params={{ name: p.category }} className="hover:text-brand">{p.category}</Link></>}
+          <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="min-w-0 truncate font-medium uppercase text-brand">{p.title}</span>
+        </div>
+      </nav>
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8 md:grid-cols-[1.2fr_1fr] md:py-12">
         {/* Gallery */}
         <div className="md:sticky md:top-24 md:self-start">
           <div className="relative aspect-square overflow-hidden rounded-2xl border bg-muted">
@@ -138,12 +161,48 @@ function ProductPage() {
 
         {/* Info */}
         <div>
-          <h1 className="font-display text-3xl font-bold md:text-4xl">{p.title}</h1>
-          <div className="mt-4 flex items-baseline gap-3">
-            <span className="text-3xl font-extrabold text-price">{formatMAD(price)}</span>
-            {offer && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">Offre limitée</span>}
-            {p.compare_price && p.compare_price > price && <span className="text-lg text-muted-foreground line-through">{formatMAD(p.compare_price)}</span>}
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="font-display text-2xl font-bold uppercase tracking-wide md:text-3xl">{p.title}</h1>
+            <FavButton id={p.id} className="shrink-0" />
           </div>
+          <div className="mt-5 border-t pt-4">
+            {p.sku && <div className="text-sm"><span className="border-b border-brand">Réf</span> : {p.sku}</div>}
+            <div className="mt-2 flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
+                {offer && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">Offre limitée</span>}
+              </div>
+              {off > 0 && (
+                <div className="shrink-0 text-right">
+                  <span className="inline-block bg-brand px-4 py-1 text-sm font-bold text-primary-foreground">-{off}%</span>
+                  <div className="mt-1 whitespace-nowrap text-sm text-muted-foreground line-through">{formatMAD(p.compare_price!)}</div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {!!p.fabrics?.length && (
+            <div className="mt-5 border-t pt-5">
+              <div className="grid grid-cols-2 gap-1.5">
+                {p.fabrics.map((f) => (
+                  <button key={f.name} onClick={() => pickFabric(f.name)} className={`py-3 text-sm font-bold uppercase transition ${sel[FABRIC] === f.name ? "border-2 border-foreground bg-background text-foreground" : "border-2 border-transparent bg-muted text-muted-foreground hover:text-foreground"}`}>{f.name}</button>
+                ))}
+              </div>
+              {!!fabric?.colors.length && (
+                <div className="mt-5">
+                  <div className="mb-2 text-sm"><span className="font-bold">Couleur :</span> <span className="text-muted-foreground">{sel[COLOR]}</span></div>
+                  <div className="flex flex-wrap gap-3">
+                    {fabric.colors.map((c) => (
+                      <button key={c.label} onClick={() => pickColor(c.label)} title={c.label} aria-label={c.label} className={`h-14 w-14 overflow-hidden rounded-full border transition sm:h-16 sm:w-16 ${sel[COLOR] === c.label ? "ring-2 ring-brand ring-offset-2" : "hover:scale-105"}`} style={{ backgroundColor: c.color }}>
+                        {c.swatch && <img src={c.swatch} alt="" className="h-full w-full object-cover" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          {p.category && <div className="mt-5 border-t pt-4 font-bold">Modèle : <span className="uppercase text-brand">{p.category}</span></div>}
 
           <div className="mt-6 space-y-5">
             {p.variant_groups.map((g) => (
@@ -207,24 +266,30 @@ function ProductPage() {
             </div>
           </div>
 
-          <div className="mt-8 rounded-2xl border p-5">
-            <div className="mb-4 flex gap-6 border-b">
-              {(p.specs?.length ? ["specs", "desc"] : ["desc"]).map((t) => (
-                <button key={t} onClick={() => setTab(t as any)} className={`-mb-px border-b-2 pb-2 text-sm font-bold ${tab === t || (!p.specs?.length && t === "desc") ? "border-brand text-brand" : "border-transparent text-muted-foreground"}`}>
-                  {t === "specs" ? "Caractéristiques" : "Description"}
-                </button>
-              ))}
+          <div className="mt-8 border-t pt-6">
+            {p.delivery_note && <p className="mb-5 font-bold">{p.delivery_note}</p>}
+            <div className="grid grid-cols-2 gap-3">
+              {!!p.specs?.length && <button onClick={() => go("specs")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><ScrollText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Caractéristiques techniques</button>}
+              {p.description && <button onClick={() => go("desc")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><FileText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Descriptif</button>}
             </div>
-            {tab === "specs" && p.specs?.length ? (
-              <dl className="divide-y text-sm">
-                {p.specs.map((x, i) => (
-                  <div key={i} className="grid grid-cols-3 gap-3 py-2.5"><dt className="font-bold">{x.label}</dt><dd className="col-span-2 text-muted-foreground">{x.value}</dd></div>
-                ))}
-              </dl>
-            ) : (
-              <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{p.description}</p>
-            )}
           </div>
+          {bundle.length > 0 && (
+            <div className="mt-6 border">
+              <button onClick={() => setListOpen(!listOpen)} className="flex w-full items-center justify-between px-5 py-4 text-sm font-bold">Liste des produits <ChevronDown className={`h-4 w-4 transition ${listOpen ? "rotate-180" : ""}`} /></button>
+              {listOpen && (
+                <ol className="divide-y bg-muted/60 px-5">
+                  {bundle.map((b, i) => (
+                    <li key={b.id + i}>
+                      <Link to="/product/$slug" params={{ slug: b.slug }} className="flex items-center gap-4 py-3.5 hover:text-brand">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-foreground text-sm font-bold">{i + 1}</span>
+                        <span className="min-w-0"><span className="block truncate text-sm font-bold uppercase">{b.title}</span>{b.category && <span className="block text-xs uppercase text-muted-foreground">{b.category}</span>}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
           <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
             <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Banknote className="h-5 w-5" strokeWidth={1.5} />Paiement à la livraison</div>
             <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Truck className="h-5 w-5" strokeWidth={1.5} />Livraison dans toutes les villes</div>
@@ -232,6 +297,25 @@ function ProductPage() {
           </div>
         </div>
       </div>
+
+      {!!p.specs?.length && (
+        <section id="specs" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
+          <h2 className="mb-5 font-display text-2xl font-bold">Caractéristiques techniques</h2>
+          <dl className="divide-y border-y text-sm">
+            {p.specs.map((x, i) => (
+              <div key={i} className="grid grid-cols-3 gap-3 py-3"><dt className="font-bold">{x.label}</dt><dd className="col-span-2 text-muted-foreground">{x.value}</dd></div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {p.description && (
+        <section id="desc" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
+          <h2 className="mb-5 font-display text-2xl font-bold">Descriptif</h2>
+          <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{p.description}</p>
+        </section>
+      )}
+      {related.length > 0 && <Related items={related} />}
+      <ProductReviews productId={p.id} />
 
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
       <Dialog open={wa} onOpenChange={setWa}>
@@ -242,5 +326,23 @@ function ProductPage() {
         </DialogContent>
       </Dialog>
     </SiteLayout>
+  );
+}
+
+function Related({ items }: { items: ReturnType<typeof useProducts>["data"] & {} }) {
+  const scroll = (d: number) => document.getElementById("related-row")?.scrollBy({ left: d * 320, behavior: "smooth" });
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-10">
+      <div className="mb-5 flex items-center justify-between">
+        <h2 className="font-display text-2xl font-bold">Vous aimerez aussi</h2>
+        <div className="flex gap-2">
+          <button onClick={() => scroll(-1)} aria-label="Précédent" className="flex h-8 w-12 items-center justify-center rounded-full border hover:border-brand hover:text-brand"><ChevronLeft className="h-4 w-4" /></button>
+          <button onClick={() => scroll(1)} aria-label="Suivant" className="flex h-8 w-12 items-center justify-center rounded-full border hover:border-brand hover:text-brand"><ChevronRight className="h-4 w-4" /></button>
+        </div>
+      </div>
+      <div id="related-row" className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
+        {items.map((x) => <div key={x.id} className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[23%]"><ProductCard p={x} thumbs /></div>)}
+      </div>
+    </section>
   );
 }
