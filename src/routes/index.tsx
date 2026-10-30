@@ -7,9 +7,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SOFAMAROC — Canapés et fauteuils de luxe au Maroc" },
+      { title: "SOFAHOME — Canapés et fauteuils de luxe au Maroc" },
       { name: "description", content: "Découvrez notre collection de canapés et fauteuils de luxe, visualisez-les chez vous avec la caméra, paiement à la livraison." },
-      { property: "og:title", content: "SOFAMAROC — Canapés et fauteuils de luxe" },
+      { property: "og:title", content: "SOFAHOME — Canapés et fauteuils de luxe" },
       { property: "og:description", content: "Canapés et fauteuils de haute qualité, livraison dans toutes les villes et paiement à la livraison." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

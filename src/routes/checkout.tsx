@@ -11,9 +11,9 @@ import { createOrder } from "@/lib/orders.functions";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Finaliser la commande — SOFAMAROC" },
+      { title: "Finaliser la commande — SOFAHOME" },
       { name: "description", content: "Saisissez vos informations pour confirmer la commande, paiement à la livraison." },
-      { property: "og:title", content: "Finaliser la commande — SOFAMAROC" },
+      { property: "og:title", content: "Finaliser la commande — SOFAHOME" },
       { property: "og:description", content: "Confirmation de commande et paiement à la livraison." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

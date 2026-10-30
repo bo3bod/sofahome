@@ -6,9 +6,9 @@ import { useProducts } from "@/lib/data";
 export const Route = createFileRoute("/category/$name")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.name} — SOFAMAROC` },
+      { title: `${params.name} — SOFAHOME` },
       { name: "description", content: `Parcourir les produits de la catégorie ${params.name}, paiement à la livraison.` },
-      { property: "og:title", content: `${params.name} — SOFAMAROC` },
+      { property: "og:title", content: `${params.name} — SOFAHOME` },
       { property: "og:description", content: `Produits ${params.name} de haute qualité.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

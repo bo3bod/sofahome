@@ -8,5 +8,5 @@ export const sendTestPush = createServerFn({ method: "POST" })
     if (!isAdmin) throw new Error("Accès refusé");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sendPushToAdmins } = await import("./push.server");
-    return sendPushToAdmins(supabaseAdmin, "Test SOFAMAROC", "Les notifications fonctionnent !", { type: "test" });
+    return sendPushToAdmins(supabaseAdmin, "Test SOFAHOME", "Les notifications fonctionnent !", { type: "test" });
   });

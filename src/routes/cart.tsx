@@ -8,9 +8,9 @@ import { useSettings, btnStyle } from "@/lib/data";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "Panier — SOFAMAROC" },
+      { title: "Panier — SOFAHOME" },
       { name: "description", content: "Vérifiez les produits de votre panier et confirmez votre commande." },
-      { property: "og:title", content: "Panier — SOFAMAROC" },
+      { property: "og:title", content: "Panier — SOFAHOME" },
       { property: "og:description", content: "Vérifiez votre panier et confirmez votre commande, paiement à la livraison." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

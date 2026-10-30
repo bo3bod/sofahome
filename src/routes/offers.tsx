@@ -8,9 +8,9 @@ import { Countdown } from "@/components/site/Countdown";
 export const Route = createFileRoute("/offers")({
   head: () => ({
     meta: [
-      { title: "Offres — SOFAMAROC" },
+      { title: "Offres — SOFAHOME" },
       { name: "description", content: "Offres limitées sur les canapés et fauteuils, profitez-en avant la fin." },
-      { property: "og:title", content: "Offres — SOFAMAROC" },
+      { property: "og:title", content: "Offres — SOFAHOME" },
       { property: "og:description", content: "Offres limitées sur les canapés et fauteuils." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -58,7 +58,7 @@ export const createOrder = createServerFn({ method: "POST" })
       const { sendPushToAdmins } = await import("./push.server");
       const ref = String(order.id).slice(0, 8).toUpperCase();
       const { data: st } = await sb.from("settings").select("store_name").eq("id", 1).maybeSingle();
-      await sendPushToAdmins(sb, `Nouvelle commande ${st?.store_name || "SOFAMAROC"} !`, `Nouvelle commande #${ref} – ${total} DH – ${data.customer_name}`, { order_id: String(order.id) });
+      await sendPushToAdmins(sb, `Nouvelle commande ${st?.store_name || "SOFAHOME"} !`, `Nouvelle commande #${ref} – ${total} DH – ${data.customer_name}`, { order_id: String(order.id) });
     } catch (err) { console.error("push failed", err); }
     return { id: order.id as string, total, items };
   });

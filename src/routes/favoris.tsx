@@ -8,10 +8,10 @@ import { useFavorites } from "@/lib/favorites";
 export const Route = createFileRoute("/favoris")({
   head: () => ({
     meta: [
-      { title: "Mes favoris — SOFAMAROC" },
+      { title: "Mes favoris — SOFAHOME" },
       { name: "description", content: "Retrouvez les canapés et fauteuils que vous avez aimés." },
-      { property: "og:title", content: "Mes favoris — SOFAMAROC" },
-      { property: "og:description", content: "Vos produits préférés SOFAMAROC." },
+      { property: "og:title", content: "Mes favoris — SOFAHOME" },
+      { property: "og:description", content: "Vos produits préférés SOFAHOME." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

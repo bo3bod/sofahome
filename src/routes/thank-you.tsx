@@ -7,9 +7,9 @@ export const Route = createFileRoute("/thank-you")({
   validateSearch: (s: Record<string, unknown>) => ({ id: typeof s.id === "string" ? s.id : undefined }),
   head: () => ({
     meta: [
-      { title: "Merci pour votre commande — SOFAMAROC" },
+      { title: "Merci pour votre commande — SOFAHOME" },
       { name: "description", content: "Votre commande a bien été reçue, nous vous contacterons bientôt." },
-      { property: "og:title", content: "Merci pour votre commande — SOFAMAROC" },
+      { property: "og:title", content: "Merci pour votre commande — SOFAHOME" },
       { property: "og:description", content: "Votre commande a bien été reçue." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

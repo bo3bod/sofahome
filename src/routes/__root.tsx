@@ -58,7 +58,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SOFAMAROC — Canapés et fauteuils de luxe" },
+      { title: "SOFAHOME — Canapés et fauteuils de luxe" },
       { name: "description", content: "Boutique de canapés et fauteuils de luxe au Maroc, paiement à la livraison." },
     ],
     links: [
@@ -101,7 +101,7 @@ if(lg){var i=new Image();i.src=lg;i.onerror=function(){this.src=${JSON.stringify
 else{var i=new Image();i.src=${JSON.stringify(bootLogo.url)};}
 i.style.cssText='position:relative;width:128px;height:128px;animation:bootIn 1s ease-out both';
 d.appendChild(i);
-var n=document.createElement('div');n.textContent=nm||'SOFAMAROC';
+var n=document.createElement('div');n.textContent=nm||'SOFAHOME';
 n.style.cssText='position:relative;margin-top:24px;font-size:18px;font-weight:700;letter-spacing:.35em;color:#fff;animation:bootFade 1s ease-out .15s both';
 d.appendChild(n);
 var b=document.createElement('div');
