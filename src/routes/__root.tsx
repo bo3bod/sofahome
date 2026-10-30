@@ -1,3 +1,4 @@
+import bootLogo from "@/assets/sofamaroc-logo.png.asset.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -81,6 +82,11 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){if(location.pathname.indexOf('/admin')!==0||innerWidth>=768)return;document.documentElement.style.background='#000';var d=document.createElement('div');d.id='boot-splash';d.style.cssText='position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center';var i=new Image();i.src=${JSON.stringify(bootLogo.url)};i.style.cssText='width:128px;height:128px';d.appendChild(i);document.documentElement.appendChild(d);})();`,
+          }}
+        />
         {children}
         <Scripts />
       </body>

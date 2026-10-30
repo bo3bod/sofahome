@@ -62,6 +62,7 @@ function AdminLayout() {
   const [state, setState] = useState<"loading" | "out" | "denied" | "ok">("loading");
   const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
+  const [hold, setHold] = useState(true);
   const nav = useNavigate();
   const unseen = useUnseenOrders(state === "ok");
 
@@ -72,6 +73,9 @@ function AdminLayout() {
     setState(ok ? "ok" : "denied");
   };
   useEffect(() => {
+    document.getElementById("boot-splash")?.remove();
+    document.documentElement.style.background = "";
+    const t = setTimeout(() => setHold(false), 3000);
     setDark(localStorage.getItem("admin-dark") === "1");
     check();
     const { data } = supabase.auth.onAuthStateChange((e) => {
@@ -81,16 +85,19 @@ function AdminLayout() {
   }, []);
   const toggleDark = () => { localStorage.setItem("admin-dark", dark ? "0" : "1"); setDark(!dark); };
 
-  const wrap = (c: React.ReactNode) => <div className={`${dark ? "dark" : ""}`}><div className="min-h-screen bg-background text-foreground">{c}</div></div>;
+  const splash = (
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-secondary md:hidden">
+      <div className="absolute h-56 w-56 animate-pulse rounded-full bg-brand/25 blur-3xl" />
+      <img src={logoAsset.url} alt="SOFAMAROC" className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
+      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-secondary-foreground animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
+      <div className="relative mt-4 h-0.5 w-16 animate-pulse rounded-full bg-brand" />
+    </div>
+  );
+  const wrap = (c: React.ReactNode) => <div className={`${dark ? "dark" : ""}`}>{hold && splash}<div className="min-h-screen bg-background text-foreground">{c}</div></div>;
   if (state === "loading")
     return (
       <>
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-secondary md:hidden">
-          <div className="absolute h-56 w-56 animate-pulse rounded-full bg-brand/25 blur-3xl" />
-          <img src={logoAsset.url} alt="SOFAMAROC" className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
-          <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-secondary-foreground animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
-          <div className="relative mt-4 h-0.5 w-16 animate-pulse rounded-full bg-brand" />
-        </div>
+        {splash}
         <div className="hidden md:block">{wrap(<div className="flex min-h-screen items-center justify-center text-muted-foreground">...</div>)}</div>
       </>
     );
