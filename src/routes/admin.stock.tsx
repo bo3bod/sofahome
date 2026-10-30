@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { Plus, Minus, AlertTriangle, Printer } from "lucide-react";
 import { db, useProducts, useSettings } from "@/lib/data";
 import { cachedStoreName } from "@/lib/data";
-from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { printDocument } from "@/lib/gestion";
 import { Button } from "@/components/ui/button";

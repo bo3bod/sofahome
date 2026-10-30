@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save } from "lucide-react";
 import { db, useProducts, useSettings } from "@/lib/data";
 import { cachedStoreName } from "@/lib/data";
-from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { KINDS, docTotal, nextNumber, printDocument, type Doc, type DocKind, type DocItem, useDocs, waLink } from "@/lib/gestion";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";

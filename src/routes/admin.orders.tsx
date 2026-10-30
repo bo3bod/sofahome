@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { MessageCircle, Phone, Trash2, Printer } from "lucide-react";
 import { db, useSettings, type Order } from "@/lib/data";
 import { cachedStoreName } from "@/lib/data";
-from "@/lib/data";
 import { printDocument, waLink } from "@/lib/gestion";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { supabase } from "@/integrations/supabase/client";

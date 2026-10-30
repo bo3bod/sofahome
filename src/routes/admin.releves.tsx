@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Printer } from "lucide-react";
 import { useSettings } from "@/lib/data";
 import { cachedStoreName } from "@/lib/data";
-from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { ageBucket, invoiceDue, printDocument, useDocs, usePayments } from "@/lib/gestion";
 import { Button } from "@/components/ui/button";
