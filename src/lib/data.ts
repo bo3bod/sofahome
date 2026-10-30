@@ -5,7 +5,14 @@ import type { VariantGroup } from "./pricing";
 // Loose client: jsonb columns are app-shaped, typed below.
 export const db = supabase as any;
 
-export type Media = { url: string; type: "image" | "video"; title?: string; subtitle?: string; button_text?: string; button_link?: string };
+export type SlidePos = { x: number; y: number };
+export type BrandSeg = { text: string; color: string };
+export type SlideKey = "title" | "subtitle" | "button" | "brand";
+export type Media = {
+  url: string; type: "image" | "video"; title?: string; subtitle?: string; button_text?: string; button_link?: string;
+  brand?: BrandSeg[]; brand_size?: number;
+  pos?: Partial<Record<SlideKey, SlidePos>>;
+};
 export type ButtonStyle = { bg: string; fg: string };
 export type Settings = {
   id: number;
