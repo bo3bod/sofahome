@@ -66,10 +66,10 @@ function Orders() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">Commandes</h1>
-        <div className="flex gap-2">
-          <Input placeholder="Nom, téléphone ou N° commande..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-64" />
+        <div className="flex w-full gap-2 sm:w-auto">
+          <Input placeholder="Nom, téléphone ou N° commande..." value={search} onChange={(e) => setSearch(e.target.value)} className="min-w-0 flex-1 sm:w-64 sm:flex-none" />
           <Select value={filter} onValueChange={setFilter}>
-            <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-28 shrink-0 sm:w-36"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tout</SelectItem>
               {Object.entries(STATUSES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
