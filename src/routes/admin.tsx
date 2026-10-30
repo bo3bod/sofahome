@@ -1,6 +1,6 @@
-import { MessageSquareQuote, createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe } from "lucide-react";
+import { MessageSquareQuote, LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";

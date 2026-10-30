@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as PrintRouteImport } from './routes/print'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
@@ -25,6 +26,7 @@ import { Route as AdminHomeRouteImport } from './routes/admin.home'
 import { Route as AdminOffersRouteImport } from './routes/admin.offers'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminRelevesRouteImport } from './routes/admin.releves'
+import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSlidersRouteImport } from './routes/admin.sliders'
 import { Route as AdminStockRouteImport } from './routes/admin.stock'
@@ -52,6 +54,11 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavorisRoute = FavorisRouteImport.update({
+  id: '/favoris',
+  path: '/favoris',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OffersRoute = OffersRouteImport.update({
@@ -114,6 +121,11 @@ const AdminRelevesRoute = AdminRelevesRouteImport.update({
   path: '/releves',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminReviewsRoute = AdminReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -160,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/favoris': typeof FavorisRoute
   '/offers': typeof OffersRoute
   '/print': typeof PrintRoute
   '/thank-you': typeof ThankYouRoute
@@ -171,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/releves': typeof AdminRelevesRoute
+  '/admin/reviews': typeof AdminReviewsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
   '/admin/stock': typeof AdminStockRoute
@@ -185,6 +199,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/favoris': typeof FavorisRoute
   '/offers': typeof OffersRoute
   '/print': typeof PrintRoute
   '/thank-you': typeof ThankYouRoute
@@ -196,6 +211,7 @@ export interface FileRoutesByTo {
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/releves': typeof AdminRelevesRoute
+  '/admin/reviews': typeof AdminReviewsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
   '/admin/stock': typeof AdminStockRoute
@@ -212,6 +228,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/favoris': typeof FavorisRoute
   '/offers': typeof OffersRoute
   '/print': typeof PrintRoute
   '/thank-you': typeof ThankYouRoute
@@ -223,6 +240,7 @@ export interface FileRoutesById {
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/releves': typeof AdminRelevesRoute
+  '/admin/reviews': typeof AdminReviewsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
   '/admin/stock': typeof AdminStockRoute
@@ -240,6 +258,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cart'
     | '/checkout'
+    | '/favoris'
     | '/offers'
     | '/print'
     | '/thank-you'
@@ -251,6 +270,7 @@ export interface FileRouteTypes {
     | '/admin/offers'
     | '/admin/orders'
     | '/admin/releves'
+    | '/admin/reviews'
     | '/admin/settings'
     | '/admin/sliders'
     | '/admin/stock'
@@ -265,6 +285,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/favoris'
     | '/offers'
     | '/print'
     | '/thank-you'
@@ -276,6 +297,7 @@ export interface FileRouteTypes {
     | '/admin/offers'
     | '/admin/orders'
     | '/admin/releves'
+    | '/admin/reviews'
     | '/admin/settings'
     | '/admin/sliders'
     | '/admin/stock'
@@ -291,6 +313,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cart'
     | '/checkout'
+    | '/favoris'
     | '/offers'
     | '/print'
     | '/thank-you'
@@ -302,6 +325,7 @@ export interface FileRouteTypes {
     | '/admin/offers'
     | '/admin/orders'
     | '/admin/releves'
+    | '/admin/reviews'
     | '/admin/settings'
     | '/admin/sliders'
     | '/admin/stock'
@@ -318,6 +342,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  FavorisRoute: typeof FavorisRoute
   OffersRoute: typeof OffersRoute
   PrintRoute: typeof PrintRoute
   ThankYouRoute: typeof ThankYouRoute
@@ -353,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoris': {
+      id: '/favoris'
+      path: '/favoris'
+      fullPath: '/favoris'
+      preLoaderRoute: typeof FavorisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/offers': {
@@ -439,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRelevesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/reviews': {
+      id: '/admin/reviews'
+      path: '/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings': {
       id: '/admin/settings'
       path: '/settings'
@@ -507,6 +546,7 @@ interface AdminRouteChildren {
   AdminOffersRoute: typeof AdminOffersRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminRelevesRoute: typeof AdminRelevesRoute
+  AdminReviewsRoute: typeof AdminReviewsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSlidersRoute: typeof AdminSlidersRoute
   AdminStockRoute: typeof AdminStockRoute
@@ -525,6 +565,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminOffersRoute: AdminOffersRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminRelevesRoute: AdminRelevesRoute,
+  AdminReviewsRoute: AdminReviewsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSlidersRoute: AdminSlidersRoute,
   AdminStockRoute: AdminStockRoute,
@@ -541,6 +582,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  FavorisRoute: FavorisRoute,
   OffersRoute: OffersRoute,
   PrintRoute: PrintRoute,
   ThankYouRoute: ThankYouRoute,
