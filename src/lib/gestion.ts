@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { db } from "./data";
 import { formatMAD } from "./pricing";
 
 export type DocKind = "devis" | "commande" | "livraison" | "facture" | "avoir" | "retour";
@@ -61,3 +63,10 @@ body{font-family:Arial,sans-serif;color:#111;padding:32px}h1{margin:0;letter-spa
 <script>window.onload=()=>{window.print()}</script></body></html>`);
   w.document.close();
 }
+
+export const waLink = (phone: string, text: string) => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "212")}?text=${encodeURIComponent(text)}`;
+
+export const useDocs = () =>
+  useQuery({ queryKey: ["documents"], queryFn: async () => ((await db.from("documents").select("*").order("created_at", { ascending: false })).data ?? []) as Doc[] });
+export const usePayments = () =>
+  useQuery({ queryKey: ["payments"], queryFn: async () => ((await db.from("payments").select("*").order("paid_at", { ascending: false })).data ?? []) as Payment[] });

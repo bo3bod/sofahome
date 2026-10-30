@@ -1,11 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save } from "lucide-react";
 import { db, useProducts, useSettings } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
-import { KINDS, docTotal, nextNumber, printDocument, type Doc, type DocKind, type DocItem } from "@/lib/gestion";
+import { KINDS, docTotal, nextNumber, printDocument, type Doc, type DocKind, type DocItem, useDocs } from "@/lib/gestion";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -18,12 +18,6 @@ export const Route = createFileRoute("/admin/docs/$kind")({
   beforeLoad: ({ params }) => { if (!(params.kind in KINDS)) throw notFound(); },
   component: DocsPage,
 });
-
-export const waLink = (phone: string, text: string) => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "212")}?text=${encodeURIComponent(text)}`;
-
-export function useDocs() {
-  return useQuery({ queryKey: ["documents"], queryFn: async () => ((await db.from("documents").select("*").order("created_at", { ascending: false })).data ?? []) as Doc[] });
-}
 
 function DocsPage() {
   const kind = Route.useParams().kind as DocKind;
