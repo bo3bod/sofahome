@@ -73,7 +73,6 @@ function AdminLayout() {
     setState(ok ? "ok" : "denied");
   };
   useEffect(() => {
-    document.getElementById("boot-splash")?.remove();
     document.documentElement.style.background = "";
     const t = setTimeout(() => setHold(false), 3000);
     setDark(localStorage.getItem("admin-dark") === "1");
@@ -81,8 +80,13 @@ function AdminLayout() {
     const { data } = supabase.auth.onAuthStateChange((e) => {
       if (e === "SIGNED_IN" || e === "SIGNED_OUT") check();
     });
-    return () => data.subscription.unsubscribe();
+    return () => { data.subscription.unsubscribe(); clearTimeout(t); };
   }, []);
+  // The pre-React boot screen stays visible (it sits above) until the splash period ends,
+  // so the logo appears exactly once and never blinks or flashes white.
+  useEffect(() => {
+    if (!hold) document.getElementById("boot-splash")?.remove();
+  }, [hold]);
   const toggleDark = () => { localStorage.setItem("admin-dark", dark ? "0" : "1"); setDark(!dark); };
 
   const splash = (
