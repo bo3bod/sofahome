@@ -352,6 +352,20 @@ function ProductPage() {
           <CustomerForm onSubmit={orderWhatsApp} busy={busy} submitLabel="Envoyer la commande sur WhatsApp" submitStyle={btnStyle(s, "whatsapp")} />
         </DialogContent>
       </Dialog>
+      <Dialog open={dims} onOpenChange={setDims}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle className="flex items-center gap-2"><Ruler className="h-5 w-5 text-brand" /> Dimensions</DialogTitle></DialogHeader>
+          <dl className="divide-y border-y text-sm">
+            {p.dimensions!.map((x, i) => (
+              <div key={i} className="grid grid-cols-2 items-center gap-3 py-3">
+                <dt className="font-bold">{x.label}</dt>
+                <dd className="text-right font-bold text-price">{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-xs text-muted-foreground">Mesures indicatives du produit.</p>
+        </DialogContent>
+      </Dialog>
     </SiteLayout>
   );
 }
