@@ -3,7 +3,7 @@ import { useEffect } from "react";
 
 export const Route = createFileRoute("/print")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Impression — SOFAMAROC" }, { name: "description", content: "Impression de document." }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Impression — SOFAHOME" }, { name: "description", content: "Impression de document." }, { name: "robots", content: "noindex, nofollow" }] }),
   component: PrintPage,
 });
 

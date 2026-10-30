@@ -22,9 +22,9 @@ import { ProductReviews } from "@/components/site/Reviews";
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
     meta: [
-      { title: "Détails du produit — SOFAMAROC" },
+      { title: "Détails du produit — SOFAHOME" },
       { name: "description", content: "Découvrez les images du produit, ses variantes, et essayez-le chez vous avec la caméra." },
-      { property: "og:title", content: "Détails du produit — SOFAMAROC" },
+      { property: "og:title", content: "Détails du produit — SOFAHOME" },
       { property: "og:description", content: "Canapé ou fauteuil de haute qualité, paiement à la livraison." },
       { property: "og:type", content: "product" },
       { name: "twitter:card", content: "summary_large_image" },

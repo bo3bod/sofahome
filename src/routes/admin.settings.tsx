@@ -64,7 +64,7 @@ function SettingsPage() {
               </label>
               <Button variant="outline" onClick={() => playOrderSound(f.notify_sound_url)}><Play className="h-4 w-4" /> Tester</Button>
               {f.notify_sound_url && <Button variant="ghost" onClick={() => setF({ ...f, notify_sound_url: null })}>Revenir au bip</Button>}
-              <Button variant="outline" onClick={async () => { if (!("Notification" in window)) return toast.error("Non supporté sur cet appareil"); const r = await Notification.requestPermission(); r === "granted" ? new Notification("Notifications activées", { body: f.store_name || "SOFAMAROC" }) : toast.error("Notifications refusées dans le navigateur"); }}><Bell className="h-4 w-4" /> Activer les notifications</Button>
+              <Button variant="outline" onClick={async () => { if (!("Notification" in window)) return toast.error("Non supporté sur cet appareil"); const r = await Notification.requestPermission(); r === "granted" ? new Notification("Notifications activées", { body: f.store_name || "SOFAHOME" }) : toast.error("Notifications refusées dans le navigateur"); }}><Bell className="h-4 w-4" /> Activer les notifications</Button>
             </div>
           </div>
         </div>
@@ -169,7 +169,7 @@ function PushCard() {
   };
   useEffect(() => { refresh(); const t = setInterval(refresh, 3000); return () => clearInterval(t); }, []);
   return (
-    <Card title="Notifications Android (application SOFAMAROC Manager)">
+    <Card title="Notifications Android (application SOFAHOME Manager)">
       <div className="space-y-2 text-sm">
         <div>Cet appareil : <b>{status}</b></div>
         <div>Appareils enregistrés : <b>{devices ?? "..."}</b></div>
