@@ -1,6 +1,6 @@
 import { Truck, CreditCard, ShieldCheck, Smile, Package, Headset, BadgePercent, Star, MapPin, Wrench, Clock, Gift, Heart, Award } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useSettings } from "@/lib/data";
+import { useSettings, cachedStoreName } from "@/lib/data";
 
 export const TRUST_ICONS: Record<string, LucideIcon> = { truck: Truck, card: CreditCard, shield: ShieldCheck, smile: Smile, package: Package, headset: Headset, percent: BadgePercent, star: Star, pin: MapPin, wrench: Wrench, clock: Clock, gift: Gift, heart: Heart, award: Award };
 
@@ -18,7 +18,7 @@ export const DEFAULT_TRUST: TrustItem[] = [
 
 export function TrustBadges() {
   const { data: s } = useSettings();
-  const name = s?.store_name || "SOFAMAROC";
+  const name = s?.store_name || cachedStoreName();
   const items = s?.trust_items ?? DEFAULT_TRUST;
   const title = (s?.trust_title ?? DEFAULT_TRUST_TITLE).replace("{nom}", name);
   if (!items.length) return null;

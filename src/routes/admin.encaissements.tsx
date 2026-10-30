@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Plus, Printer, Trash2 } from "lucide-react";
 import { db, useSettings } from "@/lib/data";
+import { cachedStoreName } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { invoiceDue, printDocument, useDocs, usePayments } from "@/lib/gestion";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,7 @@ function Encaissements() {
   const del = async (id: string) => { if (!confirm("Supprimer ?")) return; await db.from("payments").delete().eq("id", id); qc.invalidateQueries({ queryKey: ["payments"] }); };
   const receipt = (p: any) => {
     const inv = invoices.find((i) => i.id === p.invoice_id);
-    printDocument({ title: "Reçu d'encaissement", number: p.id.slice(0, 8).toUpperCase(), date: new Date(p.paid_at).toLocaleDateString("fr-FR"), store: s?.store_name ?? "SOFAMAROC",
+    printDocument({ title: "Reçu d'encaissement", number: p.id.slice(0, 8).toUpperCase(), date: new Date(p.paid_at).toLocaleDateString("fr-FR"), store: s?.store_name || cachedStoreName(),
       customer: { name: p.customer_name, phone: inv?.phone ?? "", city: inv?.city ?? "", address: inv?.address ?? "" },
       items: [{ title: `Règlement ${inv ? `facture ${inv.number}` : ""} — ${p.method}`, qty: 1, price: Number(p.amount) }], total: Number(p.amount) });
   };

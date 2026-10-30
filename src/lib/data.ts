@@ -85,8 +85,21 @@ async function q<T>(p: PromiseLike<{ data: T; error: any }>): Promise<T> {
   return data;
 }
 
+export const cachedStoreName = () => { try { return localStorage.getItem("sofa:store_name") || "SOFAMAROC"; } catch { return "SOFAMAROC"; } };
+export const cachedLogoUrl = () => { try { return localStorage.getItem("sofa:logo_url") || null; } catch { return null; } };
+
 export const useSettings = () =>
-  useQuery({ queryKey: ["settings"], queryFn: () => q<Settings>(db.from("settings").select("*").eq("id", 1).single()) });
+  useQuery({
+    queryKey: ["settings"],
+    queryFn: async () => {
+      const s = await q<Settings>(db.from("settings").select("*").eq("id", 1).single());
+      try {
+        if (s.store_name) localStorage.setItem("sofa:store_name", s.store_name);
+        if (s.logo_url) localStorage.setItem("sofa:logo_url", s.logo_url);
+      } catch { /* private mode */ }
+      return s;
+    },
+  });
 export const useProducts = () =>
   useQuery({ queryKey: ["products"], queryFn: () => q<Product[]>(db.from("products").select("*").order("position").order("created_at")) });
 export const useProduct = (slug: string) =>
