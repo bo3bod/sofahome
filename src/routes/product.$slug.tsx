@@ -125,44 +125,9 @@ function ProductPage() {
           <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="min-w-0 truncate font-medium uppercase text-brand">{p.title}</span>
         </div>
       </nav>
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8 md:grid-cols-[1.2fr_1fr] md:py-12">
-        {/* Gallery */}
-        <div className="md:sticky md:top-24 md:self-start">
-          <div className="relative aspect-square overflow-hidden rounded-2xl border bg-muted">
-            {view === "3d" ? (
-              p.model_url ? <ModelViewer src={p.model_url} poster={media[0]?.url} alt={p.title} /> : <Spin360 images={p.spin_images} />
-            ) : cur?.type === "video" ? (
-              <video key={cur.url} src={cur.url} controls autoPlay muted playsInline className="h-full w-full object-contain bg-secondary" />
-            ) : cur ? (
-              <img src={cur.url} alt={p.title} className="h-full w-full object-contain" />
-            ) : null}
-            <div className="absolute bottom-3 right-3 flex gap-2">
-              {has3d && (
-                <button onClick={() => setView(view === "3d" ? "media" : "3d")} className="flex items-center gap-1 rounded-full bg-secondary/90 px-3 py-2 text-xs font-bold text-secondary-foreground shadow">
-                  <Box className="h-4 w-4" /> {view === "3d" ? "Images" : "Vue 3D"}
-                </button>
-              )}
-              {arImage && (
-                <button onClick={() => setAr(true)} className="flex items-center gap-1 rounded-full bg-brand px-3 py-2 text-xs font-bold text-primary-foreground shadow-brand" aria-label="Essayer avec la caméra">
-                  <Camera className="h-4 w-4" /> Essayez-le chez vous
-                </button>
-              )}
-            </div>
-          </div>
-          {media.length > 1 && (
-            <div className="mt-3 grid grid-cols-5 gap-2">
-              {media.map((m, idx) => (
-                <button key={idx} onClick={() => { setActive(idx); setView("media"); }} className={`relative aspect-square overflow-hidden rounded-lg border-2 bg-muted transition ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
-                  {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
-                  {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Info */}
-        <div>
+      {(() => {
+        const info: Record<string, React.ReactNode> = {
+          header: (<div key="header">
           <div className="flex items-start justify-between gap-3">
             <h1 className="font-display text-2xl font-bold uppercase tracking-wide md:text-3xl">{p.title}</h1>
             <FavButton id={p.id} className="shrink-0" />
@@ -182,7 +147,8 @@ function ProductPage() {
                 </div>
               )}
             </div>
-          </div>
+          </div>),
+          options: (<div key="options">
 
           {!!p.fabrics?.length && (
             <div className="mt-5 border-t pt-5">
@@ -254,7 +220,8 @@ function ProductPage() {
               </div>
             </div>
           </div>
-
+          </div>),
+          buttons: (<div key="buttons">
           <div className="mt-8 grid gap-3">
             <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="flex items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
               <Zap className="h-5 w-5" /> {DEFAULT_BUTTONS.order.label}
@@ -268,7 +235,8 @@ function ProductPage() {
               </button>
             </div>
           </div>
-
+          </div>),
+          links: (<div key="links">
           <div className="mt-8 border-t pt-6">
             {p.delivery_note && <p className="mb-5 font-bold">{p.delivery_note}</p>}
             <div className="grid grid-cols-2 gap-3">
@@ -276,6 +244,8 @@ function ProductPage() {
               {p.description && <button onClick={() => go("desc")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><FileText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Descriptif</button>}
             </div>
           </div>
+          </div>),
+          bundle: (<div key="bundle">
           {bundle.length > 0 && (
             <div className="mt-6 border">
               <button onClick={() => setListOpen(!listOpen)} className="flex w-full items-center justify-between px-5 py-4 text-sm font-bold">Liste des produits <ChevronDown className={`h-4 w-4 transition ${listOpen ? "rotate-180" : ""}`} /></button>
@@ -292,12 +262,46 @@ function ProductPage() {
                 </ol>
               )}
             </div>
+          </div>),
+        };
+        const blocks: Record<string, React.ReactNode> = {
+          gallery: (
+        <div>
+          <div className="relative aspect-square overflow-hidden rounded-2xl border bg-muted">
+            {view === "3d" ? (
+              p.model_url ? <ModelViewer src={p.model_url} poster={media[0]?.url} alt={p.title} /> : <Spin360 images={p.spin_images} />
+            ) : cur?.type === "video" ? (
+              <video key={cur.url} src={cur.url} controls autoPlay muted playsInline className="h-full w-full object-contain bg-secondary" />
+            ) : cur ? (
+              <img src={cur.url} alt={p.title} className="h-full w-full object-contain" />
+            ) : null}
+            <div className="absolute bottom-3 right-3 flex gap-2">
+              {has3d && (
+                <button onClick={() => setView(view === "3d" ? "media" : "3d")} className="flex items-center gap-1 rounded-full bg-secondary/90 px-3 py-2 text-xs font-bold text-secondary-foreground shadow">
+                  <Box className="h-4 w-4" /> {view === "3d" ? "Images" : "Vue 3D"}
+                </button>
+              )}
+              {arImage && (
+                <button onClick={() => setAr(true)} className="flex items-center gap-1 rounded-full bg-brand px-3 py-2 text-xs font-bold text-primary-foreground shadow-brand" aria-label="Essayer avec la caméra">
+                  <Camera className="h-4 w-4" /> Essayez-le chez vous
+                </button>
+              )}
+            </div>
+          </div>
+          {media.length > 1 && (
+            <div className="mt-3 grid grid-cols-5 gap-2">
+              {media.map((m, idx) => (
+                <button key={idx} onClick={() => { setActive(idx); setView("media"); }} className={`relative aspect-square overflow-hidden rounded-lg border-2 bg-muted transition ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
+                  {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
+                  {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
+                </button>
+              ))}
+            </div>
           )}
-        </div>
-      </div>
-
-      <TrustBadges />
-
+          ),
+          info: <div>{layout.info.filter((x) => !x.hidden).map((x) => info[x.key])}</div>,
+          trust: <TrustBadges />,
+          specs: (<>
       {!!p.specs?.length && (
         <section id="specs" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
           <h2 className="mb-5 font-display text-2xl font-bold">Caractéristiques techniques</h2>
@@ -308,14 +312,26 @@ function ProductPage() {
           </dl>
         </section>
       )}
+          </>),
+          desc: (<>
       {p.description && (
         <section id="desc" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
           <h2 className="mb-5 font-display text-2xl font-bold">Descriptif</h2>
           <p className="whitespace-pre-line leading-relaxed text-muted-foreground">{p.description}</p>
         </section>
       )}
-      {related.length > 0 && <Related items={related} />}
-      <ProductReviews productId={p.id} />
+          </>),
+          related: related.length > 0 ? <Related items={related} /> : null,
+          reviews: <ProductReviews productId={p.id} />,
+        };
+        return layoutRows(layout).map((row) => row.length === 2 ? (
+          <div key={row.join()} className={`mx-auto grid max-w-7xl gap-10 px-4 py-8 md:py-12 ${row[0] === "gallery" ? "md:grid-cols-[1.2fr_1fr]" : "md:grid-cols-[1fr_1.2fr]"}`}>
+            {row.map((k) => <div key={k} className={k === "gallery" ? "md:sticky md:top-24 md:self-start" : ""}>{blocks[k]}</div>)}
+          </div>
+        ) : ["gallery", "info"].includes(row[0]) ? (
+          <div key={row[0]} className="mx-auto max-w-3xl px-4 py-8">{blocks[row[0]]}</div>
+        ) : <div key={row[0]}>{blocks[row[0]]}</div>);
+      })()}
 
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
       <Dialog open={wa} onOpenChange={setWa}>
