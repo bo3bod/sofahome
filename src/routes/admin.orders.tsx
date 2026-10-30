@@ -83,7 +83,7 @@ function Orders() {
           <tbody className="divide-y">
             {list.map((o) => (
               <tr key={o.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setOpen(o)}>
-                <td className="p-3 font-mono text-xs">#{orderNo(o.id)}</td>
+                <td className="p-3 font-mono text-xs">{orderNo(o.id)}</td>
                 <td className="p-3 font-semibold">{o.customer_name}</td>
                 <td className="p-3" dir="ltr">{o.phone}</td>
                 <td className="p-3">{o.city}</td>
@@ -108,7 +108,7 @@ function Orders() {
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
           {open && (
             <>
-              <SheetHeader><SheetTitle>Commande #{orderNo(open.id)}</SheetTitle></SheetHeader>
+              <SheetHeader><SheetTitle>Commande {orderNo(open.id)}</SheetTitle></SheetHeader>
               <div className="mt-4 space-y-4 text-sm">
                 <div className="space-y-1 rounded-xl bg-muted p-4">
                   <div><b>Nom :</b> {open.customer_name}</div>

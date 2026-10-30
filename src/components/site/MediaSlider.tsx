@@ -88,7 +88,7 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
             {m.type === "video" ? (
               <video
                 src={m.url}
-                className="h-full w-full object-cover"
+                className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`}
                 autoPlay={idx === i}
                 muted
                 playsInline
@@ -97,7 +97,7 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
                 ref={(el) => { if (el) { if (idx === i) el.play().catch(() => {}); else el.pause(); } }}
               />
             ) : (
-              <img src={m.url} alt={m.title ?? ""} className="h-full w-full object-cover" />
+              <img src={m.url} alt={m.title ?? ""} className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`} />
             )}
             {free(m) ? (
               <div className="absolute inset-0 bg-gradient-to-t from-secondary/40 via-transparent to-transparent">
