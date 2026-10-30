@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, Save, ArrowLeft, ImagePlus } from "lucide-react";
+import { Plus, Trash2, Save, ArrowLeft, ImagePlus, ChevronDown } from "lucide-react";
+import { useSortable, Grip } from "@/components/admin/useSortable";
 import { db, useProducts, useInvalidate, slugify, uploadMedia, type Product, type Media, type Fabric } from "@/lib/data";
 import type { VariantGroup } from "@/lib/pricing";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
