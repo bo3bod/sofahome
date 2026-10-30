@@ -50,6 +50,13 @@
       "when": 1793327018578,
       "tag": "0006_social_links",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793329111432,
+      "tag": "0007_device_tokens",
+      "breakpoints": true
     }
   ]
 }
