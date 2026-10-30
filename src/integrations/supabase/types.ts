@@ -300,36 +300,51 @@ export type Database = {
       settings: {
         Row: {
           buttons: Json
+          contact_email: string | null
+          facebook: string | null
           id: number
+          instagram: string | null
           logo_url: string | null
           notify_email: string | null
           notify_sound_url: string | null
           store_name: string
           theme: Json
+          tiktok: string | null
           updated_at: string
           whatsapp: string
+          youtube: string | null
         }
         Insert: {
           buttons?: Json
+          contact_email?: string | null
+          facebook?: string | null
           id?: number
+          instagram?: string | null
           logo_url?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
           store_name?: string
           theme?: Json
+          tiktok?: string | null
           updated_at?: string
           whatsapp?: string
+          youtube?: string | null
         }
         Update: {
           buttons?: Json
+          contact_email?: string | null
+          facebook?: string | null
           id?: number
+          instagram?: string | null
           logo_url?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
           store_name?: string
           theme?: Json
+          tiktok?: string | null
           updated_at?: string
           whatsapp?: string
+          youtube?: string | null
         }
         Relationships: []
       }
