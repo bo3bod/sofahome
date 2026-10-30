@@ -259,6 +259,7 @@ export type Database = {
           compare_price: number | null
           created_at: string
           description: string
+          direction_images: Json
           has_direction: boolean
           id: string
           media: Json
@@ -280,6 +281,7 @@ export type Database = {
           compare_price?: number | null
           created_at?: string
           description?: string
+          direction_images?: Json
           has_direction?: boolean
           id?: string
           media?: Json
@@ -301,6 +303,7 @@ export type Database = {
           compare_price?: number | null
           created_at?: string
           description?: string
+          direction_images?: Json
           has_direction?: boolean
           id?: string
           media?: Json
