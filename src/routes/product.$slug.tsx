@@ -289,7 +289,7 @@ function ProductPage() {
             ) : cur?.type === "video" ? (
               <video key={cur.url} src={cur.url} controls autoPlay muted playsInline className="h-full w-full object-contain bg-secondary" />
             ) : cur ? (
-              <img src={cur.url} alt={p.title} className="h-full w-full object-contain" />
+              <img src={cur.url} alt={p.title} onClick={() => setZoomSrc(cur.url)} className="h-full w-full cursor-zoom-in object-cover" />
             ) : null}
             <div className="absolute bottom-3 right-3 flex gap-2">
               {has3d && (
