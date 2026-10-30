@@ -73,7 +73,6 @@ function AdminLayout() {
     setState(ok ? "ok" : "denied");
   };
   useEffect(() => {
-    document.getElementById("boot-splash")?.remove();
     document.documentElement.style.background = "";
     const t = setTimeout(() => setHold(false), 3000);
     setDark(localStorage.getItem("admin-dark") === "1");
@@ -81,16 +80,21 @@ function AdminLayout() {
     const { data } = supabase.auth.onAuthStateChange((e) => {
       if (e === "SIGNED_IN" || e === "SIGNED_OUT") check();
     });
-    return () => data.subscription.unsubscribe();
+    return () => { data.subscription.unsubscribe(); clearTimeout(t); };
   }, []);
+  // The pre-React boot screen stays visible (it sits above) until the splash period ends,
+  // so the logo appears exactly once and never blinks or flashes white.
+  useEffect(() => {
+    if (!hold) document.getElementById("boot-splash")?.remove();
+  }, [hold]);
   const toggleDark = () => { localStorage.setItem("admin-dark", dark ? "0" : "1"); setDark(!dark); };
 
   const splash = (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-secondary md:hidden">
-      <div className="absolute h-56 w-56 animate-pulse rounded-full bg-brand/25 blur-3xl" />
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black md:hidden">
+      <div className="absolute h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
       <img src={logoAsset.url} alt="SOFAMAROC" className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
-      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-secondary-foreground animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
-      <div className="relative mt-4 h-0.5 w-16 animate-pulse rounded-full bg-brand" />
+      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-white animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
+      <div className="relative mt-4 h-0.5 w-16 rounded-full bg-brand" />
     </div>
   );
   const wrap = (c: React.ReactNode) => <div className={`${dark ? "dark" : ""}`}>{hold && splash}<div className="min-h-screen bg-background text-foreground">{c}</div></div>;

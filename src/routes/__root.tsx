@@ -84,7 +84,28 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){if(location.pathname.indexOf('/admin')!==0||innerWidth>=768)return;document.documentElement.style.background='#000';var d=document.createElement('div');d.id='boot-splash';d.style.cssText='position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center';var i=new Image();i.src=${JSON.stringify(bootLogo.url)};i.style.cssText='width:128px;height:128px';d.appendChild(i);document.documentElement.appendChild(d);})();`,
+            __html: `(function(){
+if(location.pathname.indexOf('/admin')!==0||innerWidth>=768)return;
+document.documentElement.style.background='#000';
+var d=document.createElement('div');d.id='boot-splash';
+d.style.cssText='position:fixed;inset:0;z-index:101;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center';
+var st=document.createElement('style');
+st.textContent='@keyframes bootIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}@keyframes bootFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}';
+d.appendChild(st);
+var g=document.createElement('div');
+g.style.cssText='position:absolute;width:224px;height:224px;border-radius:9999px;background:oklch(0.55 0.22 25 / 0.25);filter:blur(64px)';
+d.appendChild(g);
+var i=new Image();i.src=${JSON.stringify(bootLogo.url)};
+i.style.cssText='position:relative;width:128px;height:128px;animation:bootIn 1s ease-out both';
+d.appendChild(i);
+var n=document.createElement('div');n.textContent='SOFAMAROC';
+n.style.cssText='position:relative;margin-top:24px;font-size:18px;font-weight:700;letter-spacing:.35em;color:#fff;animation:bootFade 1s ease-out .15s both';
+d.appendChild(n);
+var b=document.createElement('div');
+b.style.cssText='position:relative;margin-top:16px;width:64px;height:2px;border-radius:9999px;background:oklch(0.55 0.22 25)';
+d.appendChild(b);
+document.documentElement.appendChild(d);
+})();`,
           }}
         />
         {children}
