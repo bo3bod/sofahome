@@ -52,6 +52,8 @@ function ReviewsAdmin() {
             </div>
             {r.title && <div className="mt-2 font-semibold">{r.title}</div>}
             <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{r.body}</p>
+            {!!r.photos?.length && <div className="mt-2 flex flex-wrap gap-2">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt="" loading="lazy" className="h-20 w-20 rounded object-cover" /></a>)}</div>}
+            {r.order_id && <div className="mt-2 text-xs font-semibold text-brand">Client vérifié (commande livrée)</div>}
           </div>
         ))}
         {!list.length && <p className="py-12 text-center text-sm text-muted-foreground">Aucun avis ici.</p>}

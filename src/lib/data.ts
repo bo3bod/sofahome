@@ -28,6 +28,7 @@ export type Settings = {
   maps_query?: string | null;
   google_review_url?: string | null;
   notify_email: string | null;
+  review_delay_minutes?: number;
   notify_sound_url?: string | null;
   trust_title?: string | null;
   trust_items?: { icon: string; title: string; text: string }[] | null;
@@ -60,7 +61,7 @@ export type Product = {
 };
 export type FabricColor = { label: string; color?: string; swatch?: string; images: string[] };
 export type Fabric = { name: string; colors: FabricColor[] };
-export type Review = { id: string; product_id: string; name: string; city: string; rating: number; quality: number | null; value: number | null; title: string; body: string; recommend: boolean; approved: boolean; created_at: string };
+export type Review = { id: string; product_id: string; name: string; city: string; rating: number; quality: number | null; value: number | null; title: string; body: string; recommend: boolean; approved: boolean; created_at: string; photos?: { url: string }[]; order_id?: string | null };
 export type Slider = { id: string; name: string; height: number; mobile_height: number; max_width: number; autoplay: boolean; interval_ms: number; items: Media[] };
 export type CustomButton = { text: string; link: string; bg: string; fg: string };
 export type Section = { id: string; type: "slider" | "products" | "buttons" | "text" | "features" | "promo" | "categories"; position: number; active: boolean; config: any };

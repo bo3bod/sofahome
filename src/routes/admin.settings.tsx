@@ -18,8 +18,8 @@ export const Route = createFileRoute("/admin/settings")({ component: SettingsPag
 function SettingsPage() {
   const { data: s } = useSettings();
   const inv = useInvalidate();
-  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null, store_address: "", maps_query: "", google_review_url: "" });
-  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null, store_address: s.store_address ?? "", maps_query: s.maps_query ?? "", google_review_url: s.google_review_url ?? "" }); }, [s]);
+  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null, store_address: "", maps_query: "", google_review_url: "", review_delay_minutes: 60 });
+  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null, store_address: s.store_address ?? "", maps_query: s.maps_query ?? "", google_review_url: s.google_review_url ?? "", review_delay_minutes: s.review_delay_minutes ?? 60 }); }, [s]);
   const save = async () => {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
     const { error } = await db.from("settings").update({ ...f, whatsapp, updated_at: new Date().toISOString() }).eq("id", 1);
@@ -112,6 +112,11 @@ function SettingsPage() {
           <Field label="Lien « Laisser un avis Google »" hint="Dans Google Business Profile : « Demander des avis » → copiez le lien (ex. https://g.page/r/.../review)"><Input dir="ltr" value={f.google_review_url} onChange={(e) => setF({ ...f, google_review_url: e.target.value })} /></Field>
           {f.maps_query && <iframe title="Carte" className="h-56 w-full rounded-xl border" loading="lazy" src={`https://maps.google.com/maps?q=${encodeURIComponent(f.maps_query)}&z=15&output=embed`} />}
         </div>
+      </Card>
+      <Card title="Avis après livraison">
+        <Field label="Délai avant d'afficher la demande d'avis (en minutes)" hint="Après le passage de la commande en « Livrée ». 60 = 1 heure, 1440 = 1 jour.">
+          <Input type="number" min={0} value={f.review_delay_minutes} onChange={(e) => setF({ ...f, review_delay_minutes: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
+        </Field>
       </Card>
       <AccountCard />
     </div>

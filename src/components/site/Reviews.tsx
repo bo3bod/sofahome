@@ -121,6 +121,7 @@ export function ProductReviews({ productId }: { productId: string }) {
               {r.title && <h3 className="mt-1 font-bold">{r.title}</h3>}
               <div className="text-xs text-muted-foreground">{ago(r.created_at)}</div>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{r.body}</p>
+              {!!r.photos?.length && <div className="mt-2 flex flex-wrap gap-2">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer"><img src={p.url} alt="" loading="lazy" className="h-20 w-20 rounded object-cover" /></a>)}</div>}
               {r.recommend && <p className="mt-3 flex items-center gap-1.5 text-sm"><CheckCircle2 className="h-4 w-4 text-brand" /> Oui, je recommande ce produit.</p>}
             </div>
             {(r.quality != null || r.value != null) && (
