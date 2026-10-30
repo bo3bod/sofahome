@@ -42,6 +42,7 @@ function SettingsPage() {
           <div className="flex-1"><Field label="E-mail qui reçoit les nouvelles commandes"><Input type="email" dir="ltr" value={f.notify_email ?? ""} onChange={(e) => setF({ ...f, notify_email: e.target.value || null })} /></Field></div>
         </div>
       </Card>
+      <PushCard />
       <Card title="Son et notifications des nouvelles commandes">
         <div className="flex items-start gap-3">
           <Bell className="mt-1 h-6 w-6 text-primary" />
