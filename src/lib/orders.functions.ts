@@ -55,29 +55,9 @@ export const createOrder = createServerFn({ method: "POST" })
     if (e2) throw new Error(e2.message);
     // Push Android (serveur uniquement) — ne bloque jamais la commande.
     try {
-      const lovKey = process.env["LOVABLE_API_KEY"];
-      const fcmKey = process.env["FIREBASE_MESSAGING_API_KEY"];
-      if (lovKey && fcmKey) {
-        const { data: toks } = await sb.from("device_tokens").select("token");
-        const ref = String(order.id).slice(0, 8).toUpperCase();
-        await Promise.all((toks ?? []).map(async (t: any) => {
-          const r = await fetch("https://connector-gateway.lovable.dev/firebase_messaging/v1/projects/_/messages:send", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${lovKey}`, "X-Connection-Api-Key": fcmKey, "Content-Type": "application/json" },
-            body: JSON.stringify({ message: {
-              token: t.token,
-              notification: { title: "Nouvelle commande SOFAMAROC !", body: `Commande ${ref} – ${total} MAD – ${data.customer_name}` },
-              data: { order_id: String(order.id) },
-              android: { priority: "high", collapse_key: String(order.id), notification: { channel_id: "orders", sound: "default" } },
-            } }),
-          });
-          if (!r.ok) {
-            const body = await r.text();
-            console.error(`FCM [${r.status}]: ${body}`);
-            if (r.status === 404 || (r.status === 400 && body.includes("registration"))) await sb.from("device_tokens").delete().eq("token", t.token);
-          }
-        }));
-      }
+      const { sendPushToAdmins } = await import("./push.server");
+      const ref = String(order.id).slice(0, 8).toUpperCase();
+      await sendPushToAdmins(sb, "Nouvelle commande SOFAMAROC !", `Nouvelle commande #${ref} – ${total} DH – ${data.customer_name}`, { order_id: String(order.id) });
     } catch (err) { console.error("push failed", err); }
     return { id: order.id as string, total, items };
   });

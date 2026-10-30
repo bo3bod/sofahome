@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { sendTestPush } from "@/lib/push.functions";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload, Facebook, Instagram, Youtube } from "lucide-react";
@@ -42,6 +44,7 @@ function SettingsPage() {
           <div className="flex-1"><Field label="E-mail qui reçoit les nouvelles commandes"><Input type="email" dir="ltr" value={f.notify_email ?? ""} onChange={(e) => setF({ ...f, notify_email: e.target.value || null })} /></Field></div>
         </div>
       </Card>
+      <PushCard />
       <Card title="Son et notifications des nouvelles commandes">
         <div className="flex items-start gap-3">
           <Bell className="mt-1 h-6 w-6 text-primary" />
@@ -139,6 +142,36 @@ function AccountCard() {
           </div>
         </div>
         <Button onClick={save} disabled={busy}><Save className="h-4 w-4" /> Enregistrer le compte</Button>
+      </div>
+    </Card>
+  );
+}
+
+function PushCard() {
+  const send = useServerFn(sendTestPush);
+  const [status, setStatus] = useState("");
+  const [devices, setDevices] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const refresh = async () => {
+    setStatus(localStorage.getItem("push-status") ?? "Navigateur (pas l'application Android)");
+    const { count } = await supabase.from("device_tokens").select("token", { count: "exact", head: true });
+    setDevices(count ?? 0);
+  };
+  useEffect(() => { refresh(); const t = setInterval(refresh, 3000); return () => clearInterval(t); }, []);
+  return (
+    <Card title="Notifications Android (application SOFAMAROC Manager)">
+      <div className="space-y-2 text-sm">
+        <div>Cet appareil : <b>{status}</b></div>
+        <div>Appareils enregistrés : <b>{devices ?? "..."}</b></div>
+        <Button disabled={busy} onClick={async () => {
+          setBusy(true);
+          try {
+            const r = await send();
+            if (!r.devices) toast.error("Aucun appareil enregistré. Ouvrez l'application Android et acceptez les notifications.");
+            else if (r.sent) toast.success(`Notification envoyée à ${r.sent} appareil(s)`);
+            else toast.error(r.errors.join(" | ") || "Échec");
+          } catch (e: any) { toast.error(e.message ?? "Échec"); } finally { setBusy(false); refresh(); }
+        }}><Bell className="h-4 w-4" /> Envoyer une notification test</Button>
       </div>
     </Card>
   );
