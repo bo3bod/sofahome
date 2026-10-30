@@ -71,6 +71,13 @@
       "when": 1793379117921,
       "tag": "0009_trust_items",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793381298423,
+      "tag": "0010_product_composition",
+      "breakpoints": true
     }
   ]
 }

@@ -258,6 +258,7 @@ export type Database = {
           bundle_ids: Json
           category: string
           compare_price: number | null
+          composition: Json
           created_at: string
           delivery_note: string
           description: string
@@ -284,6 +285,7 @@ export type Database = {
           bundle_ids?: Json
           category?: string
           compare_price?: number | null
+          composition?: Json
           created_at?: string
           delivery_note?: string
           description?: string
@@ -310,6 +312,7 @@ export type Database = {
           bundle_ids?: Json
           category?: string
           compare_price?: number | null
+          composition?: Json
           created_at?: string
           delivery_note?: string
           description?: string
