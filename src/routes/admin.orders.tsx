@@ -52,7 +52,13 @@ function Orders() {
     qc.invalidateQueries({ queryKey: ["orders"] });
   };
 
-  const list = orders.filter((o) => (filter === "all" || o.status === filter) && (!search || `${o.customer_name} ${o.phone} ${o.city}`.includes(search)));
+  const needle = search.trim().toLowerCase().replace(/^#/, "");
+  const list = orders.filter(
+    (o) =>
+      (filter === "all" || o.status === filter) &&
+      (!needle ||
+        `${o.customer_name} ${o.phone} ${o.city} ${orderNo(o.id)}`.toLowerCase().includes(needle))
+  );
 
   return (
     <div className="space-y-5">
