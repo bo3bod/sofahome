@@ -23,6 +23,9 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
   const isMobile = useIsMobile();
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<SlideKey | null>(null);
+  const touchX = useRef<number | null>(null);
+  const [ratios, setRatios] = useState<Record<number, number>>({});
+  const setRatio = (idx: number, w: number, h: number) => { if (w && h) setRatios((r) => (r[idx] ? r : { ...r, [idx]: w / h })); };
   const items = slider.items ?? [];
   const n = items.length;
 
@@ -80,14 +83,22 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
           const map: Record<string, [number, number]> = { ArrowUp: [0, -s], ArrowDown: [0, s], ArrowLeft: [-s, 0], ArrowRight: [s, 0] };
           if (map[e.key] && sel) { e.preventDefault(); nudge(...map[e.key]); }
         } : undefined}
-        className="relative w-full overflow-hidden bg-secondary outline-none"
-        style={{ height }}
+        onTouchStart={editable ? undefined : (e) => { touchX.current = e.touches[0].clientX; }}
+        onTouchEnd={editable ? undefined : (e) => {
+          if (touchX.current == null || n < 2) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          touchX.current = null;
+          if (Math.abs(dx) > 40) setI((x) => (dx < 0 ? (x + 1) % n : (x - 1 + n) % n));
+        }}
+        className={`relative w-full overflow-hidden outline-none ${isMobile ? "" : "bg-secondary"}`}
+        style={isMobile ? { aspectRatio: String(ratios[i] || 16 / 9) } : { height }}
       >
         {items.map((m, idx) => (
           <div key={idx} className={`absolute inset-0 transition-opacity duration-700 ${idx === i ? "opacity-100" : "pointer-events-none opacity-0"}`}>
             {m.type === "video" ? (
               <video
                 src={m.url}
+                onLoadedMetadata={(e) => setRatio(idx, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
                 className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`}
                 autoPlay={idx === i}
                 muted
@@ -97,7 +108,7 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
                 ref={(el) => { if (el) { if (idx === i) el.play().catch(() => {}); else el.pause(); } }}
               />
             ) : (
-              <img src={m.url} alt={m.title ?? ""} className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`} />
+              <img src={m.url} onLoad={(e) => setRatio(idx, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} alt={m.title ?? ""} className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`} />
             )}
             {free(m) ? (
               <div className="absolute inset-0 bg-gradient-to-t from-secondary/40 via-transparent to-transparent">
@@ -131,8 +142,6 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
         ))}
         {n > 1 && (
           <>
-            <button onClick={() => setI((i - 1 + n) % n)} className="absolute left-0 top-1/2 z-20 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="Précédent"><ChevronLeft className="h-6 w-6" /></button>
-            <button onClick={() => setI((i + 1) % n)} className="absolute right-0 top-1/2 z-20 flex h-28 w-10 -translate-y-1/2 items-center justify-center bg-card/90 text-card-foreground" aria-label="Suivant"><ChevronRight className="h-6 w-6" /></button>
             <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 gap-2">
               {items.map((_, idx) => (
                 <button key={idx} onClick={() => setI(idx)} className={`h-3 w-3 rounded-full transition-all ${idx === i ? "bg-card" : "bg-card/40"}`} aria-label={`Diapositive ${idx + 1}`} />
