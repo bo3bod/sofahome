@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FEATURE_ICON_KEYS, featureIconLabel } from "@/components/site/FeatureIcons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles, Tags } from "lucide-react";
 import { db, useSections, useSliders, useProducts, useInvalidate, type Section, type CustomButton } from "@/lib/data";
 import { Card, Field, BulkButtonColors, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ const TYPES = [
   { type: "buttons", label: "Boutons", icon: MousePointerClick, config: { align: "center", buttons: [{ text: "Acheter maintenant", link: "#products", bg: "#d90429", fg: "#ffffff" }] } },
   { type: "text", label: "Texte", icon: Type, config: { title: "Titre", body: "" } },
   { type: "features", label: "Avantages", icon: BadgeCheck, config: { items: [{ icon: "durable", title: "Haute qualité", text: "Matériaux durables" }, { icon: "delivery", title: "Livraison dans toutes les villes", text: "" }, { icon: "custom", title: "Paiement à la livraison", text: "" }, { icon: "support", title: "Service client", text: "" }] } },
+  { type: "categories", label: "Catégories", icon: Tags, config: { title: "Nos catégories", categories: [] } },
   { type: "promo", label: "Bannière promotionnelle", icon: Sparkles, config: { title: "Essayez le canapé chez vous avant de l'acheter", body: "", image: "", button_text: "Découvrir", button_link: "#products" } },
 ] as const;
 
@@ -63,7 +64,7 @@ function HomeBuilder() {
         <Button onClick={saveAll}><Save className="h-4 w-4" /> Enregistrer l'ordre et les modifications</Button>
       </div>
       <Card title="Ajouter une section">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-7">
           {TYPES.map((t) => (
             <button key={t.type} onClick={() => add(t)} className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-4 transition hover:border-primary hover:bg-accent">
               <t.icon className="h-6 w-6 text-primary" /><span className="text-sm font-semibold"><Plus className="inline h-3 w-3" /> {t.label}</span>
@@ -168,6 +169,24 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
           </div>
         ))}
         <Button size="sm" variant="outline" onClick={() => set([...items, { icon: "⭐", title: "", text: "" }])}><Plus className="h-4 w-4" /> Avantage</Button>
+      </div>
+    );
+  }
+  if (s.type === "categories") {
+    const all = Array.from(new Set(products.filter((p) => p.active).map((p: any) => (p.category ?? "").trim()).filter(Boolean))) as string[];
+    const sel: string[] = c.categories ?? [];
+    return (
+      <div className="space-y-3">
+        <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+        <div className="text-xs text-muted-foreground">Choisissez les catégories à afficher (aucune = toutes).</div>
+        <div className="flex flex-wrap gap-3">
+          {all.map((k) => (
+            <label key={k} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
+              <Checkbox checked={sel.includes(k)} onCheckedChange={(v) => onChange({ ...c, categories: v ? [...sel, k] : sel.filter((x) => x !== k) })} /> {k}
+            </label>
+          ))}
+          {!all.length && <span className="text-sm text-muted-foreground">Ajoutez d'abord des catégories aux produits.</span>}
+        </div>
       </div>
     );
   }
