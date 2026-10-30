@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Printer } from "lucide-react";
-import { useSettings } import { cachedStoreName } from "@/lib/data";
+import { useSettings } from "@/lib/data";
+import { cachedStoreName } from "@/lib/data";
 from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { ageBucket, invoiceDue, printDocument, useDocs, usePayments } from "@/lib/gestion";
