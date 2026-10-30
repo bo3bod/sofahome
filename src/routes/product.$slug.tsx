@@ -9,7 +9,7 @@ import { useCart } from "@/lib/cart";
 import { WhatsAppIcon, CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
 import { TrustBadges } from "@/components/site/TrustBadges";
-import { CompositionBadges, FoamIcon, WoodFoamIcon, SpringIcon } from "@/components/site/Composition";
+import { CompositionBadges } from "@/components/site/Composition";
 import { ModelViewer } from "@/components/site/ModelViewer";
 import { ARCamera } from "@/components/site/ARCamera";
 import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
