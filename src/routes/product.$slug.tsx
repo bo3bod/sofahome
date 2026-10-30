@@ -164,10 +164,11 @@ function ProductPage() {
                 <div className="mt-5">
                   <div className="mb-2 text-sm"><span className="font-bold">Couleur :</span> <span className="text-muted-foreground">{sel[COLOR]}</span></div>
                   <div className="flex flex-wrap gap-3">
-                    {fabric.colors.map((c) => (
-                      <button key={c.label} onClick={() => pickColor(c.label)} title={c.label} aria-label={c.label} className={`h-14 w-14 overflow-hidden rounded-full border transition sm:h-16 sm:w-16 ${sel[COLOR] === c.label ? "ring-2 ring-brand ring-offset-2" : "hover:scale-105"}`} style={{ backgroundColor: c.color }}>
-                        {c.swatch && <img src={c.swatch} alt="" className="h-full w-full object-cover" />}
-                      </button>
+                    {fabric.colors.map((c) => { const on = sel[COLOR] === c.label; return (
+                      <button key={c.label} type="button" onClick={() => pickColor(c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-11 w-11 cursor-pointer overflow-hidden rounded-full border transition sm:h-12 sm:w-12 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
+                        {c.swatch && <img src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
+                        {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><Check className="h-5 w-5 text-background drop-shadow" strokeWidth={3} /></span>}
+                      </button>); })}
                     ))}
                   </div>
                 </div>
