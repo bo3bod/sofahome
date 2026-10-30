@@ -17,8 +17,8 @@ export const Route = createFileRoute("/admin/settings")({ component: SettingsPag
 function SettingsPage() {
   const { data: s } = useSettings();
   const inv = useInvalidate();
-  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null });
-  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null }); }, [s]);
+  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null, store_address: "", maps_query: "", google_review_url: "" });
+  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null, store_address: s.store_address ?? "", maps_query: s.maps_query ?? "", google_review_url: s.google_review_url ?? "" }); }, [s]);
   const save = async () => {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
     const { error } = await db.from("settings").update({ ...f, whatsapp, updated_at: new Date().toISOString() }).eq("id", 1);
@@ -101,6 +101,14 @@ function SettingsPage() {
             <Mail className="mt-7 h-6 w-6 text-primary" />
             <div className="flex-1"><Field label="E-mail public (affiché aux clients)" hint="Ex. contact@sofamaroc.ma — visible dans le pied de page"><Input type="email" dir="ltr" value={f.contact_email ?? ""} onChange={(e) => setF({ ...f, contact_email: e.target.value || null })} /></Field></div>
           </div>
+        </div>
+      </Card>
+      <Card title="Emplacement du magasin (Google Maps)">
+        <div className="space-y-4">
+          <Field label="Adresse affichée" hint="Ex. : 12 Bd Zerktouni, Casablanca"><Input value={f.store_address} onChange={(e) => setF({ ...f, store_address: e.target.value })} /></Field>
+          <Field label="Position sur la carte" hint="Nom du magasin tel qu'il apparaît sur Google Maps, son adresse, ou des coordonnées (ex. 33.5899,-7.6039)"><Input value={f.maps_query} onChange={(e) => setF({ ...f, maps_query: e.target.value })} /></Field>
+          <Field label="Lien « Laisser un avis Google »" hint="Dans Google Business Profile : « Demander des avis » → copiez le lien (ex. https://g.page/r/.../review)"><Input dir="ltr" value={f.google_review_url} onChange={(e) => setF({ ...f, google_review_url: e.target.value })} /></Field>
+          {f.maps_query && <iframe title="Carte" className="h-56 w-full rounded-xl border" loading="lazy" src={`https://maps.google.com/maps?q=${encodeURIComponent(f.maps_query)}&z=15&output=embed`} />}
         </div>
       </Card>
       <AccountCard />
