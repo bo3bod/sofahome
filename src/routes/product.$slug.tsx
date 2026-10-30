@@ -299,9 +299,9 @@ function ProductPage() {
             </div>
           </div>
           {media.length > 1 && (
-            <div className="mt-3 grid grid-cols-5 gap-2">
+            <div className="mt-3 flex flex-nowrap gap-2 overflow-x-auto pb-1 snap-x">
               {media.map((m, idx) => (
-                <button key={idx} onClick={() => { setActive(idx); setView("media"); }} className={`relative aspect-square overflow-hidden rounded-lg border-2 bg-muted transition ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
+                <button key={idx} onClick={() => { setActive(idx); setView("media"); }} className={`relative aspect-square w-[18%] min-w-16 shrink-0 snap-start overflow-hidden rounded-lg border-2 bg-muted transition ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
                   {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
                   {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
                 </button>
