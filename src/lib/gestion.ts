@@ -49,10 +49,8 @@ export function printDocument(o: {
   title: string; number: string; date: string; store: string; customer: { name: string; phone: string; city: string; address: string };
   items: { title: string; qty: number; price: number; detail?: string }[]; total: number; extra?: string;
 }) {
-  const w = window.open("", "_blank", "width=800,height=900");
-  if (!w) return;
   const rows = o.items.map((i) => `<tr><td>${esc(i.title)}${i.detail ? `<div class=d>${esc(i.detail)}</div>` : ""}</td><td>${i.qty}</td><td>${formatMAD(i.price)}</td><td>${formatMAD(i.qty * i.price)}</td></tr>`).join("");
-  w.document.write(`<!doctype html><html lang=fr><head><meta charset=utf-8><title>${esc(o.title)} ${esc(o.number)}</title><style>
+  const html = (`<!doctype html><html lang=fr><head><meta charset=utf-8><title>${esc(o.title)} ${esc(o.number)}</title><style>
 body{font-family:Arial,sans-serif;color:#111;padding:32px}h1{margin:0;letter-spacing:.2em}.top{display:flex;justify-content:space-between;border-bottom:3px solid #d90429;padding-bottom:16px}
 .box{background:#f4f4f4;padding:12px;margin:20px 0;border-radius:6px}table{width:100%;border-collapse:collapse}th{background:#0a0a0a;color:#fff;text-align:left;padding:8px}td{padding:8px;border-bottom:1px solid #ddd}.d{font-size:11px;color:#666}
 .t{text-align:right;font-size:20px;font-weight:bold;margin-top:16px}.t span{color:#d90429}.f{margin-top:40px;font-size:12px;color:#666}</style></head><body>
@@ -60,8 +58,35 @@ body{font-family:Arial,sans-serif;color:#111;padding:32px}h1{margin:0;letter-spa
 <div class=box><b>Client :</b> ${esc(o.customer.name)}<br><b>Téléphone :</b> ${esc(o.customer.phone)}<br><b>Ville :</b> ${esc(o.customer.city)}<br><b>Adresse :</b> ${esc(o.customer.address)}</div>
 <table><thead><tr><th>Désignation</th><th>Qté</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
 <div class=t>Total : <span>${formatMAD(o.total)}</span></div>${o.extra ? `<div class=f>${esc(o.extra)}</div>` : ""}
-<script>window.onload=()=>{window.print()}</script></body></html>`);
-  w.document.close();
+</body></html>`);
+  openPrintOverlay(html);
+}
+
+/** Aperçu d'impression intégré (fonctionne aussi dans l'application Android) avec bouton X pour fermer. */
+function openPrintOverlay(html: string) {
+  document.getElementById("print-overlay")?.remove();
+  const wrap = document.createElement("div");
+  wrap.id = "print-overlay";
+  wrap.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0a0a0a;display:flex;flex-direction:column";
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))";
+  const btn = (label: string, bg: string) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = label; b.style.cssText = `background:${bg};color:#fff;border:0;border-radius:999px;padding:8px 16px;font:600 14px Arial;cursor:pointer`; return b; };
+  const print = btn("Imprimer", "#d90429");
+  const close = btn("&#10005;", "#333");
+  close.setAttribute("aria-label", "Fermer");
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "flex:1;border:0;background:#fff;width:100%";
+  frame.srcdoc = html;
+  const doPrint = () => { try { frame.contentWindow?.focus(); frame.contentWindow?.print(); } catch {} };
+  print.onclick = doPrint;
+  const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") shut(); };
+  const shut = () => { wrap.remove(); document.removeEventListener("keydown", onKey); };
+  close.onclick = shut;
+  document.addEventListener("keydown", onKey);
+  frame.onload = () => setTimeout(doPrint, 300);
+  bar.append(print, close);
+  wrap.append(bar, frame);
+  document.body.appendChild(wrap);
 }
 
 export const waLink = (phone: string, text: string) => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "212")}?text=${encodeURIComponent(text)}`;

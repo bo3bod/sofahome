@@ -54,3 +54,7 @@ export function OrderNotifier() {
   }, []);
   return null;
 }
+
+const SEEN_KEY = "orders-seen-at";
+export const getOrdersSeen = () => (typeof window === "undefined" ? new Date().toISOString() : localStorage.getItem(SEEN_KEY) ?? new Date(0).toISOString());
+export const markOrdersSeen = () => localStorage.setItem(SEEN_KEY, new Date().toISOString());

@@ -74,7 +74,7 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
   const free = (m: Media) => editable || !!m.pos || !!m.brand?.some((s) => s.text);
 
   return (
-    <section className="mx-auto w-full" style={{ maxWidth: slider.max_width > 0 ? slider.max_width : undefined }}>
+    <section className="relative mx-auto w-full" style={{ maxWidth: slider.max_width > 0 ? slider.max_width : undefined }}>
       <div
         ref={box}
         tabIndex={editable ? 0 : undefined}
@@ -149,8 +149,9 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
             </div>
           </>
         )}
+      </div>
         {editable && (
-          <div className="absolute right-12 top-3 z-30 flex items-center gap-2 rounded-lg bg-card/95 p-2 text-card-foreground shadow">
+          <div className="z-30 mt-2 flex items-center justify-between gap-2 rounded-lg border bg-card/95 p-2 md:absolute md:right-12 md:top-3 md:mt-0 md:justify-start md:border-0 text-card-foreground shadow">
             <div className="flex flex-col gap-1 text-xs">
               <span className="flex items-center gap-1 font-semibold"><Move className="h-3 w-3" /> {sel ? KEY_LABEL[sel] : "Cliquez un élément"}</span>
               <div className="flex flex-wrap gap-1">
@@ -168,7 +169,6 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
             </div>
           </div>
         )}
-      </div>
     </section>
   );
 }
