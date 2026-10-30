@@ -402,6 +402,8 @@ export type Database = {
           store_name: string
           theme: Json
           tiktok: string | null
+          trust_items: Json | null
+          trust_title: string | null
           updated_at: string
           whatsapp: string
           youtube: string | null
@@ -421,6 +423,8 @@ export type Database = {
           store_name?: string
           theme?: Json
           tiktok?: string | null
+          trust_items?: Json | null
+          trust_title?: string | null
           updated_at?: string
           whatsapp?: string
           youtube?: string | null
@@ -440,6 +444,8 @@ export type Database = {
           store_name?: string
           theme?: Json
           tiktok?: string | null
+          trust_items?: Json | null
+          trust_title?: string | null
           updated_at?: string
           whatsapp?: string
           youtube?: string | null
