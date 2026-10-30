@@ -13,6 +13,7 @@ export type Settings = {
   logo_url: string | null;
   whatsapp: string;
   notify_email: string | null;
+  notify_sound_url?: string | null;
   theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string; announcement?: string };
   buttons: Record<string, ButtonStyle>;
 };

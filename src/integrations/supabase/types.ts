@@ -199,6 +199,7 @@ export type Database = {
           id: number
           logo_url: string | null
           notify_email: string | null
+          notify_sound_url: string | null
           store_name: string
           theme: Json
           updated_at: string
@@ -209,6 +210,7 @@ export type Database = {
           id?: number
           logo_url?: string | null
           notify_email?: string | null
+          notify_sound_url?: string | null
           store_name?: string
           theme?: Json
           updated_at?: string
@@ -219,6 +221,7 @@ export type Database = {
           id?: number
           logo_url?: string | null
           notify_email?: string | null
+          notify_sound_url?: string | null
           store_name?: string
           theme?: Json
           updated_at?: string
