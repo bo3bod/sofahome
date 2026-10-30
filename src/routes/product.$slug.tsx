@@ -264,6 +264,7 @@ function ProductPage() {
                 </ol>
               )}
             </div>
+          )}
           </div>),
         };
         const blocks: Record<string, React.ReactNode> = {
