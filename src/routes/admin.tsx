@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/admin/fields";
 import { OrderNotifier } from "@/components/admin/OrderNotifier";
+import { NativePush } from "@/components/admin/NativePush";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -107,7 +108,7 @@ function AdminLayout() {
             <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); nav({ to: "/admin", replace: true }); }} aria-label="Déconnexion"><LogOut className="h-4 w-4" /></Button>
           </div>
         </header>
-        <main className="flex-1 p-4 md:p-8"><OrderNotifier /><Outlet /></main>
+        <main className="flex-1 p-4 md:p-8"><OrderNotifier /><NativePush /><Outlet /></main>
       </div>
     </div>,
   );
