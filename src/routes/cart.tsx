@@ -8,10 +8,10 @@ import { useSettings, btnStyle } from "@/lib/data";
 export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
-      { title: "سلة المشتريات — دار الفوتاي" },
-      { name: "description", content: "راجع المنتجات في سلتك وأكد طلبك." },
-      { property: "og:title", content: "سلة المشتريات — دار الفوتاي" },
-      { property: "og:description", content: "راجع سلتك وأكد طلبك، الدفع عند الاستلام." },
+      { title: "Panier — SOFAMAROC" },
+      { name: "description", content: "Vérifiez les produits de votre panier et confirmez votre commande." },
+      { property: "og:title", content: "Panier — SOFAMAROC" },
+      { property: "og:description", content: "Vérifiez votre panier et confirmez votre commande, paiement à la livraison." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -25,9 +25,9 @@ function CartPage() {
   return (
     <SiteLayout popup={false}>
       <div className="mx-auto max-w-4xl px-4 py-10">
-        <h1 className="font-display text-3xl font-bold">السلة</h1>
+        <h1 className="font-display text-3xl font-bold">Panier</h1>
         {c.items.length === 0 ? (
-          <div className="py-20 text-center text-muted-foreground">السلة فارغة. <Link to="/" className="text-brand">تسوق الآن</Link></div>
+          <div className="py-20 text-center text-muted-foreground">Le panier est vide. <Link to="/" className="text-brand">Acheter maintenant</Link></div>
         ) : (
           <>
             <div className="mt-6 divide-y rounded-2xl border">
@@ -43,7 +43,7 @@ function CartPage() {
                         <span className="w-6 text-center">{i.qty}</span>
                         <button className="px-3 py-1" onClick={() => c.setQty(i.key, i.qty + 1)}>+</button>
                       </div>
-                      <button onClick={() => c.remove(i.key)} className="text-muted-foreground hover:text-destructive" aria-label="حذف"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => c.remove(i.key)} className="text-muted-foreground hover:text-destructive" aria-label="Supprimer"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   </div>
                   <div className="font-bold text-price">{formatMAD(i.price * i.qty)}</div>
@@ -51,10 +51,10 @@ function CartPage() {
               ))}
             </div>
             <div className="mt-6 flex items-center justify-between rounded-2xl bg-muted p-5">
-              <span className="font-bold">المجموع</span>
+              <span className="font-bold">Total</span>
               <span className="text-2xl font-extrabold text-price">{formatMAD(c.total)}</span>
             </div>
-            <Link to="/checkout" className="mt-4 block rounded-xl py-4 text-center font-bold" style={btnStyle(s, "checkout")}>إتمام الطلب</Link>
+            <Link to="/checkout" className="mt-4 block rounded-xl py-4 text-center font-bold" style={btnStyle(s, "checkout")}>Finaliser la commande</Link>
           </>
         )}
       </div>

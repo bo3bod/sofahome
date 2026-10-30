@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronLeft } from "lucide-react";
+import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useSettings, useProducts } from "@/lib/data";
@@ -38,7 +38,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
       )}
       <header className="sticky top-0 z-40 border-b bg-background text-foreground">
         <div className="flex h-20 items-stretch">
-          <button onClick={() => setMenu(true)} className="flex items-center px-4 hover:text-brand" aria-label="التصنيفات">
+          <button onClick={() => setMenu(true)} className="flex items-center px-4 hover:text-brand" aria-label="Catégories">
             <Menu className="h-6 w-6" strokeWidth={1.5} />
           </button>
           <Link to="/" className="flex items-stretch">
@@ -50,19 +50,19 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <span className="flex items-center px-2 font-display text-xl font-bold tracking-[0.15em] sm:px-8 sm:text-2xl sm:tracking-[0.3em]">{s?.store_name ?? "SOFAMAROC"}</span>
           </Link>
           <nav className="hidden flex-1 items-center gap-8 px-8 text-sm font-medium uppercase md:flex">
-            <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>الرئيسية</Link>
-            <a href="/#products" className="hover:text-brand">المنتجات</a>
-            <Link to="/offers" className="hover:text-brand" activeProps={{ className: "text-brand" }}>العروض</Link>
+            <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>Accueil</Link>
+            <a href="/#products" className="hover:text-brand">Produits</a>
+            <Link to="/offers" className="hover:text-brand" activeProps={{ className: "text-brand" }}>Offres</Link>
           </nav>
-          <div className="mr-auto flex items-center gap-2 px-4 md:mr-0">
+          <div className="ml-auto flex items-center gap-2 px-4 md:ml-0">
             {s?.whatsapp && (
               <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="hidden items-center gap-2 bg-muted px-4 py-3 text-sm font-medium uppercase hover:text-brand lg:flex">
-                <Headset className="h-5 w-5" /> تواصل مع مستشار
+                <Headset className="h-5 w-5" /> Parler à un conseiller
               </a>
             )}
-            <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="العروض"><Tag className="h-5 w-5" /></Link>
-            <a href="/#products" className="p-2 hover:text-brand" aria-label="بحث"><Search className="h-5 w-5" /></a>
-            <Link to="/cart" className="relative p-2 hover:text-brand" aria-label="السلة">
+            <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="Offres"><Tag className="h-5 w-5" /></Link>
+            <a href="/#products" className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></a>
+            <Link to="/cart" className="relative p-2 hover:text-brand" aria-label="Panier">
               <ShoppingBag className="h-6 w-6" />
               <span className="absolute bottom-0 left-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-header px-1 text-[11px] font-bold text-header-foreground">{count}</span>
             </Link>
@@ -77,49 +77,49 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <div className="font-display text-3xl font-light tracking-[0.3em]">{s?.store_name ?? "SOFAMAROC"}</div>
             <div className="mt-2 text-xs tracking-[0.4em] opacity-70">SOFA DESIGNS</div>
             {s?.whatsapp && (
-              <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="واتساب">
+              <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="WhatsApp">
                 <Phone className="h-4 w-4" strokeWidth={1.5} />
               </a>
             )}
           </div>
-          <FooterCol title="روابط مفيدة">
-            <Link to="/" className="hover:text-brand">الرئيسية</Link>
-            <a href="/#products" className="hover:text-brand">المنتجات</a>
-            <Link to="/offers" className="hover:text-brand">العروض</Link>
+          <FooterCol title="Liens utiles">
+            <Link to="/" className="hover:text-brand">Accueil</Link>
+            <a href="/#products" className="hover:text-brand">Produits</a>
+            <Link to="/offers" className="hover:text-brand">Offres</Link>
             {cats.slice(0, 3).map((c) => <Link key={c} to="/category/$name" params={{ name: c }} className="hover:text-brand">{c}</Link>)}
           </FooterCol>
-          <FooterCol title="معلومات عامة">
-            <span className="flex items-center gap-2"><Banknote className="h-4 w-4" strokeWidth={1.5} /> الدفع عند الاستلام</span>
-            <span className="flex items-center gap-2"><Truck className="h-4 w-4" strokeWidth={1.5} /> توصيل لجميع مدن المغرب</span>
-            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" strokeWidth={1.5} /> ضمان الجودة</span>
+          <FooterCol title="Informations générales">
+            <span className="flex items-center gap-2"><Banknote className="h-4 w-4" strokeWidth={1.5} /> Paiement à la livraison</span>
+            <span className="flex items-center gap-2"><Truck className="h-4 w-4" strokeWidth={1.5} /> Livraison partout au Maroc</span>
+            <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" strokeWidth={1.5} /> Garantie qualité</span>
           </FooterCol>
-          <FooterCol title="خدمة العملاء">
-            <Link to="/cart" className="hover:text-brand">السلة</Link>
-            {s?.whatsapp && <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="hover:text-brand">تواصل معنا</a>}
-            {s?.whatsapp && <span className="font-bold">اتصل بنا: <span dir="ltr">+{s.whatsapp}</span></span>}
+          <FooterCol title="Service client">
+            <Link to="/cart" className="hover:text-brand">Panier</Link>
+            {s?.whatsapp && <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="hover:text-brand">Contactez-nous</a>}
+            {s?.whatsapp && <span className="font-bold">Appelez-nous : <span dir="ltr">+{s.whatsapp}</span></span>}
           </FooterCol>
         </div>
-        <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name ?? "SOFAMAROC"}، جميع الحقوق محفوظة</div>
+        <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name ?? "SOFAMAROC"}, tous droits réservés</div>
       </footer>
       <Sheet open={menu} onOpenChange={setMenu}>
-        <SheetContent side="right" className="w-72 p-0">
+        <SheetContent side="left" className="w-72 p-0">
           <SheetHeader className="bg-header p-5 text-header-foreground">
-            <SheetTitle className="font-display text-xl text-header-foreground">التصنيفات</SheetTitle>
+            <SheetTitle className="font-display text-xl text-header-foreground">Catégories</SheetTitle>
           </SheetHeader>
           <nav className="flex flex-col py-2">
-            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">الرئيسية <ChevronLeft className="h-4 w-4" /></Link>
+            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Accueil <ChevronRight className="h-4 w-4" /></Link>
             {cats.map((c) => (
               <Link key={c} to="/category/$name" params={{ name: c }} onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }}>
-                {c} <ChevronLeft className="h-4 w-4" />
+                {c} <ChevronRight className="h-4 w-4" />
               </Link>
             ))}
-            <Link to="/offers" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">العروض <ChevronLeft className="h-4 w-4" /></Link>
-            {cats.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">زيد التصنيف لكل منتج من لوحة التحكم.</p>}
+            <Link to="/offers" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Offres <ChevronRight className="h-4 w-4" /></Link>
+            {cats.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">Ajoutez une catégorie à chaque produit depuis le tableau de bord.</p>}
           </nav>
         </SheetContent>
       </Sheet>
       {showTop && (
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="الصعود للأعلى"
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Retour en haut"
           className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-primary-foreground shadow-brand transition hover:-translate-y-1">
           <ArrowUp className="h-5 w-5" strokeWidth={1.75} />
         </button>

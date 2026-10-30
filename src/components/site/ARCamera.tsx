@@ -21,8 +21,8 @@ export function ARCamera({ image, onClose }: { image: string; onClose: () => voi
           videoRef.current.play().catch(() => {});
         }
       })
-      .catch(() => setErr("ما قدرناش نحلو الكاميرا. المرجو السماح بالوصول للكاميرا من إعدادات المتصفح."));
-    if (!navigator.mediaDevices) setErr("هذا المتصفح لا يدعم الكاميرا.");
+      .catch(() => setErr("Impossible d'ouvrir la caméra. Veuillez autoriser l'accès à la caméra dans les paramètres du navigateur."));
+    if (!navigator.mediaDevices) setErr("Ce navigateur ne prend pas en charge la caméra.");
     return () => stream?.getTracks().forEach((t) => t.stop());
   }, []);
 
@@ -32,7 +32,7 @@ export function ARCamera({ image, onClose }: { image: string; onClose: () => voi
       {err && <div className="absolute inset-x-4 top-20 rounded-xl bg-card p-4 text-center text-sm">{err}</div>}
       <img
         src={image}
-        alt="المنتج"
+        alt="Produit"
         draggable={false}
         className="absolute left-1/2 top-1/3 w-[70vw] max-w-md touch-none select-none drop-shadow-2xl mix-blend-multiply"
         style={{ transform: `translate(calc(-50% + ${pos.x}px), ${pos.y}px) scale(${scale}) scaleX(${flip ? -1 : 1})` }}
@@ -41,13 +41,13 @@ export function ARCamera({ image, onClose }: { image: string; onClose: () => voi
         onPointerUp={() => (drag.current = null)}
       />
       <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-secondary/80 to-transparent p-4 text-secondary-foreground">
-        <div className="flex items-center gap-2 text-sm"><Camera className="h-4 w-4" /> اسحب المنتج لمكانه</div>
-        <button onClick={onClose} className="rounded-full bg-card/20 p-2" aria-label="إغلاق"><X className="h-5 w-5" /></button>
+        <div className="flex items-center gap-2 text-sm"><Camera className="h-4 w-4" /> Faites glisser le produit à sa place</div>
+        <button onClick={onClose} className="rounded-full bg-card/20 p-2" aria-label="Fermer"><X className="h-5 w-5" /></button>
       </div>
       <div className="absolute inset-x-0 bottom-6 flex justify-center gap-3">
-        <button onClick={() => setScale((s) => Math.max(0.3, s - 0.1))} className="rounded-full bg-card p-3 shadow" aria-label="تصغير"><Minus className="h-5 w-5" /></button>
-        <button onClick={() => setFlip((f) => !f)} className="rounded-full bg-brand p-3 text-primary-foreground shadow" aria-label="قلب"><FlipHorizontal className="h-5 w-5" /></button>
-        <button onClick={() => setScale((s) => Math.min(3, s + 0.1))} className="rounded-full bg-card p-3 shadow" aria-label="تكبير"><Plus className="h-5 w-5" /></button>
+        <button onClick={() => setScale((s) => Math.max(0.3, s - 0.1))} className="rounded-full bg-card p-3 shadow" aria-label="Dézoomer"><Minus className="h-5 w-5" /></button>
+        <button onClick={() => setFlip((f) => !f)} className="rounded-full bg-brand p-3 text-primary-foreground shadow" aria-label="Inverser"><FlipHorizontal className="h-5 w-5" /></button>
+        <button onClick={() => setScale((s) => Math.min(3, s + 0.1))} className="rounded-full bg-card p-3 shadow" aria-label="Zoomer"><Plus className="h-5 w-5" /></button>
       </div>
     </div>
   );

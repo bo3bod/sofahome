@@ -6,10 +6,10 @@ import { useProducts } from "@/lib/data";
 export const Route = createFileRoute("/category/$name")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.name} — دار الفوتاي` },
-      { name: "description", content: `تصفح منتجات تصنيف ${params.name}، الدفع عند الاستلام.` },
-      { property: "og:title", content: `${params.name} — دار الفوتاي` },
-      { property: "og:description", content: `منتجات ${params.name} بجودة عالية.` },
+      { title: `${params.name} — SOFAMAROC` },
+      { name: "description", content: `Parcourir les produits de la catégorie ${params.name}, paiement à la livraison.` },
+      { property: "og:title", content: `${params.name} — SOFAMAROC` },
+      { property: "og:description", content: `Produits ${params.name} de haute qualité.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -26,7 +26,7 @@ function CategoryPage() {
       <section className="mx-auto max-w-7xl px-4 py-12">
         <h1 className="mb-8 font-display text-3xl font-bold">{name}</h1>
         {products && list.length === 0 && (
-          <p className="text-muted-foreground">لا توجد منتجات في هذا التصنيف. <Link to="/" className="text-brand">الرجوع للرئيسية</Link></p>
+          <p className="text-muted-foreground">Aucun produit dans cette catégorie. <Link to="/" className="text-brand">Retour à l'accueil</Link></p>
         )}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
           {list.map((p) => <ProductCard key={p.id} p={p} />)}

@@ -5,7 +5,7 @@ const P = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLineca
 
 const ICONS: Record<string, { label: string; svg: ReactNode }> = {
   durable: {
-    label: "منتوج متين",
+    label: "Produit durable",
     svg: (
       <g {...P}>
         <path d="M32 8 L22 25 M32 8 L42 25" />
@@ -19,7 +19,7 @@ const ICONS: Record<string, { label: string; svg: ReactNode }> = {
     ),
   },
   delivery: {
-    label: "توصيل",
+    label: "Livraison",
     svg: (
       <g {...P}>
         <path d="M8 18 L32 8 L56 18 L56 46 L32 56 L8 46 Z" />
@@ -30,7 +30,7 @@ const ICONS: Record<string, { label: string; svg: ReactNode }> = {
     ),
   },
   support: {
-    label: "خدمة الزبناء",
+    label: "Service client",
     svg: (
       <g {...P}>
         <path d="M12 34 V28 A20 20 0 0 1 52 28 V34" />
@@ -42,7 +42,7 @@ const ICONS: Record<string, { label: string; svg: ReactNode }> = {
     ),
   },
   custom: {
-    label: "على الطلب",
+    label: "Sur mesure",
     svg: (
       <g {...P}>
         <path d="M8 30 v18 h48 V30" />

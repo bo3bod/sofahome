@@ -39,10 +39,10 @@ export type Offer = { id: string; title: string; description: string; product_id
 export type Order = { id: string; customer_name: string; phone: string; city: string; address: string; items: any[]; total: number; source: string; status: string; notes: string | null; created_at: string };
 
 export const DEFAULT_BUTTONS: Record<string, ButtonStyle & { label: string }> = {
-  add_to_cart: { label: "أضف إلى السلة", bg: "#0a0a0a", fg: "#ffffff" },
-  whatsapp: { label: "اشتري عبر واتساب", bg: "#1fa855", fg: "#ffffff" },
-  order: { label: "اطلب عبر الموقع", bg: "#d90429", fg: "#ffffff" },
-  checkout: { label: "تأكيد الطلب", bg: "#d90429", fg: "#ffffff" },
+  add_to_cart: { label: "Ajouter au panier", bg: "#0a0a0a", fg: "#ffffff" },
+  whatsapp: { label: "Acheter via WhatsApp", bg: "#1fa855", fg: "#ffffff" },
+  order: { label: "Commander sur le site", bg: "#d90429", fg: "#ffffff" },
+  checkout: { label: "Confirmer la commande", bg: "#d90429", fg: "#ffffff" },
 };
 
 export function btnStyle(s: Settings | undefined, key: string) {

@@ -13,14 +13,14 @@ function Dashboard() {
   const { data: products = [] } = useProducts();
   const revenue = orders.filter((o) => o.status !== "cancelled").reduce((s, o) => s + Number(o.total), 0);
   const stats = [
-    { label: "الطلبات", v: orders.length, icon: ClipboardList },
-    { label: "طلبات جديدة", v: orders.filter((o) => o.status === "new").length, icon: Sparkles },
-    { label: "المبيعات", v: formatMAD(revenue), icon: Wallet },
-    { label: "المنتجات", v: products.length, icon: Package },
+    { label: "Commandes", v: orders.length, icon: ClipboardList },
+    { label: "Nouvelles commandes", v: orders.filter((o) => o.status === "new").length, icon: Sparkles },
+    { label: "Ventes", v: formatMAD(revenue), icon: Wallet },
+    { label: "Produits", v: products.length, icon: Package },
   ];
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl font-bold">مرحبا</h1>
+      <h1 className="font-display text-3xl font-bold">Bonjour</h1>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border bg-card p-5">
@@ -29,7 +29,7 @@ function Dashboard() {
           </div>
         ))}
       </div>
-      <Card title="آخر الطلبات" actions={<Link to="/admin/orders" className="text-sm text-primary">عرض الكل</Link>}>
+      <Card title="Dernières commandes" actions={<Link to="/admin/orders" className="text-sm text-primary">Voir tout</Link>}>
         <div className="divide-y">
           {orders.slice(0, 8).map((o) => (
             <div key={o.id} className="flex items-center justify-between py-3 text-sm">
@@ -37,7 +37,7 @@ function Dashboard() {
               <div className="flex items-center gap-3"><StatusBadge s={o.status} /><b>{formatMAD(o.total)}</b></div>
             </div>
           ))}
-          {!orders.length && <div className="py-6 text-center text-muted-foreground">لا توجد طلبات بعد</div>}
+          {!orders.length && <div className="py-6 text-center text-muted-foreground">Aucune commande pour le moment</div>}
         </div>
       </Card>
     </div>
