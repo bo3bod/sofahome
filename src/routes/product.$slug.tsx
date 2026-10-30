@@ -290,11 +290,8 @@ function ProductPage() {
               )}
             </div>
           )}
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Banknote className="h-5 w-5" strokeWidth={1.5} />Paiement à la livraison</div>
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Truck className="h-5 w-5" strokeWidth={1.5} />Livraison dans toutes les villes</div>
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><ShieldCheck className="h-5 w-5" strokeWidth={1.5} />Qualité garantie</div>
-          </div>
+          <TrustBadges />
+
         </div>
       </div>
 
