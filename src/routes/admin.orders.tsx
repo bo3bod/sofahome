@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { MessageCircle, Phone, Trash2 } from "lucide-react";
-import { db, type Order } from "@/lib/data";
+import { MessageCircle, Phone, Trash2, Printer } from "lucide-react";
+import { db, useSettings, type Order } from "@/lib/data";
+import { printDocument, waLink } from "@/lib/gestion";
+import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { formatMAD, orderNo } from "@/lib/pricing";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -20,6 +22,11 @@ function Orders() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Order | null>(null);
+  const { data: st } = useSettings();
+  const printOrder = (o: Order) => printDocument({ title: "Bon de commande", number: `#${orderNo(o.id)}`, date: new Date(o.created_at).toLocaleString("fr-FR"), store: st?.store_name ?? "SOFAMAROC",
+    customer: { name: o.customer_name, phone: o.phone, city: o.city, address: o.address },
+    items: o.items.map((i: any) => ({ title: i.title, qty: i.qty, price: i.price, detail: Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ") })), total: Number(o.total), extra: o.notes ?? "" });
+  const waOrder = (o: Order) => window.open(waLink(o.phone, `Bonjour ${o.customer_name},\nVotre commande #${orderNo(o.id)} chez ${st?.store_name ?? "SOFAMAROC"} :\n${o.items.map((i: any) => `• ${i.title} × ${i.qty}`).join("\n")}\nTotal : ${formatMAD(Number(o.total))} (paiement à la livraison)`), "_blank");
 
   useEffect(() => {
     const ch = supabase
@@ -65,7 +72,7 @@ function Orders() {
       <div className="overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted text-muted-foreground">
-            <tr>{["#", "Client", "Téléphone", "Ville", "Source", "Total", "Statut", "Date"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}</tr>
+            <tr>{["#", "Client", "Téléphone", "Ville", "Source", "Total", "Statut", "Date", "Actions"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y">
             {list.map((o) => (
@@ -78,9 +85,15 @@ function Orders() {
                 <td className="p-3 font-bold">{formatMAD(o.total)}</td>
                 <td className="p-3"><StatusBadge s={o.status} /></td>
                 <td className="p-3 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("fr-FR")}</td>
+                <td className="p-3" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex gap-1">
+                    <Button size="icon" variant="outline" onClick={() => waOrder(o)} aria-label="WhatsApp"><WhatsAppIcon className="h-4 w-4 text-[#25D366]" /></Button>
+                    <Button size="icon" variant="outline" onClick={() => printOrder(o)} aria-label="Imprimer"><Printer className="h-4 w-4" /></Button>
+                  </div>
+                </td>
               </tr>
             ))}
-            {!list.length && <tr><td colSpan={8} className="p-10 text-center text-muted-foreground">Aucune commande</td></tr>}
+            {!list.length && <tr><td colSpan={9} className="p-10 text-center text-muted-foreground">Aucune commande</td></tr>}
           </tbody>
         </table>
       </div>
@@ -101,6 +114,7 @@ function Orders() {
                 <div className="flex gap-2">
                   <a className="flex-1" href={`tel:${open.phone}`}><Button variant="outline" className="w-full"><Phone className="h-4 w-4" /> Contact</Button></a>
                   <a className="flex-1" target="_blank" rel="noreferrer" href={`https://wa.me/${open.phone.replace(/\D/g, "").replace(/^0/, "212")}`}><Button variant="outline" className="w-full"><MessageCircle className="h-4 w-4" /> WhatsApp</Button></a>
+                  <Button variant="outline" className="flex-1" onClick={() => printOrder(open)}><Printer className="h-4 w-4" /> Imprimer</Button>
                 </div>
                 <div className="divide-y rounded-xl border">
                   {open.items.map((i: any, k: number) => (

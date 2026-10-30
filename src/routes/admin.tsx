@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Moon, Sun, LogOut, ExternalLink, Menu } from "lucide-react";
+import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,19 @@ const NAV = [
   { to: "/admin/appearance", label: "Couleurs et boutons", icon: Palette },
   { to: "/admin/offers", label: "Offres", icon: Flame },
   { to: "/admin/settings", label: "Paramètres et WhatsApp", icon: Settings },
+] as const;
+
+const GESTION = [
+  { to: "/admin/stock", label: "Stock", icon: Boxes },
+  { to: "/admin/docs/$kind", kind: "devis", label: "Devis", icon: FileText },
+  { to: "/admin/docs/$kind", kind: "commande", label: "Commandes clients", icon: ShoppingCart },
+  { to: "/admin/docs/$kind", kind: "livraison", label: "Bons de livraison", icon: Truck },
+  { to: "/admin/docs/$kind", kind: "facture", label: "Factures clients", icon: Receipt },
+  { to: "/admin/docs/$kind", kind: "avoir", label: "Avoirs clients", icon: Undo2 },
+  { to: "/admin/docs/$kind", kind: "retour", label: "Retours clients", icon: RotateCcw },
+  { to: "/admin/encaissements", label: "Encaissements clients", icon: Wallet },
+  { to: "/admin/releves", label: "Relevés & balance âgée", icon: BarChart3 },
+  { to: "/admin/echues", label: "Factures échues", icon: AlarmClock },
 ] as const;
 
 function AdminLayout() {
@@ -61,7 +74,7 @@ function AdminLayout() {
 
   return wrap(
     <div className="flex min-h-screen">
-      <aside className={`fixed inset-y-0 left-0 z-40 w-64 transform bg-sidebar text-sidebar-foreground transition md:static md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto transform bg-sidebar text-sidebar-foreground transition md:static md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
           
           <div>
@@ -72,6 +85,12 @@ function AdminLayout() {
         <nav className="space-y-1 p-3">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: "exact" in n }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm opacity-75 transition hover:bg-sidebar-accent hover:opacity-100" activeProps={{ className: "!opacity-100 bg-sidebar-primary text-sidebar-primary-foreground hover:!bg-sidebar-primary" }}>
+              <n.icon className="h-4 w-4" /> {n.label}
+            </Link>
+          ))}
+          <div className="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-widest opacity-50">Gestion</div>
+          {GESTION.map((n) => (
+            <Link key={n.label} to={n.to} params={"kind" in n ? { kind: n.kind } : (undefined as any)} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm opacity-75 transition hover:bg-sidebar-accent hover:opacity-100" activeProps={{ className: "!opacity-100 bg-sidebar-primary text-sidebar-primary-foreground hover:!bg-sidebar-primary" }}>
               <n.icon className="h-4 w-4" /> {n.label}
             </Link>
           ))}

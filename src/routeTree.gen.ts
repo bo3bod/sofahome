@@ -18,13 +18,18 @@ import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAppearanceRouteImport } from './routes/admin.appearance'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminEchuesRouteImport } from './routes/admin.echues'
+import { Route as AdminEncaissementsRouteImport } from './routes/admin.encaissements'
 import { Route as AdminHomeRouteImport } from './routes/admin.home'
 import { Route as AdminOffersRouteImport } from './routes/admin.offers'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as AdminRelevesRouteImport } from './routes/admin.releves'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSlidersRouteImport } from './routes/admin.sliders'
+import { Route as AdminStockRouteImport } from './routes/admin.stock'
 import { Route as CategoryNameRouteImport } from './routes/category.$name'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as AdminDocsKindRouteImport } from './routes/admin.docs.$kind'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsIdRouteImport } from './routes/admin.products.$id'
 
@@ -73,6 +78,16 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEchuesRoute = AdminEchuesRouteImport.update({
+  id: '/echues',
+  path: '/echues',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEncaissementsRoute = AdminEncaissementsRouteImport.update({
+  id: '/encaissements',
+  path: '/encaissements',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminHomeRoute = AdminHomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -88,6 +103,11 @@ const AdminOrdersRoute = AdminOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRelevesRoute = AdminRelevesRouteImport.update({
+  id: '/releves',
+  path: '/releves',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -96,6 +116,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
 const AdminSlidersRoute = AdminSlidersRouteImport.update({
   id: '/sliders',
   path: '/sliders',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStockRoute = AdminStockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
   getParentRoute: () => AdminRoute,
 } as any)
 const CategoryNameRoute = CategoryNameRouteImport.update({
@@ -107,6 +132,11 @@ const ProductSlugRoute = ProductSlugRouteImport.update({
   id: '/product/$slug',
   path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDocsKindRoute = AdminDocsKindRouteImport.update({
+  id: '/docs/$kind',
+  path: '/docs/$kind',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminProductsIndexRoute = AdminProductsIndexRouteImport.update({
   id: '/products/',
@@ -128,14 +158,19 @@ export interface FileRoutesByFullPath {
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/echues': typeof AdminEchuesRoute
+  '/admin/encaissements': typeof AdminEncaissementsRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/releves': typeof AdminRelevesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
+  '/admin/stock': typeof AdminStockRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
@@ -147,14 +182,19 @@ export interface FileRoutesByTo {
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/echues': typeof AdminEchuesRoute
+  '/admin/encaissements': typeof AdminEncaissementsRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/releves': typeof AdminRelevesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
+  '/admin/stock': typeof AdminStockRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products': typeof AdminProductsIndexRoute
 }
@@ -168,14 +208,19 @@ export interface FileRoutesById {
   '/thank-you': typeof ThankYouRoute
   '/admin/appearance': typeof AdminAppearanceRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/echues': typeof AdminEchuesRoute
+  '/admin/encaissements': typeof AdminEncaissementsRoute
   '/admin/home': typeof AdminHomeRoute
   '/admin/offers': typeof AdminOffersRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/releves': typeof AdminRelevesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
+  '/admin/stock': typeof AdminStockRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
+  '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
 }
@@ -190,14 +235,19 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/admin/appearance'
     | '/admin/categories'
+    | '/admin/echues'
+    | '/admin/encaissements'
     | '/admin/home'
     | '/admin/offers'
     | '/admin/orders'
+    | '/admin/releves'
     | '/admin/settings'
     | '/admin/sliders'
+    | '/admin/stock'
     | '/category/$name'
     | '/product/$slug'
     | '/admin/'
+    | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products/'
   fileRoutesByTo: FileRoutesByTo
@@ -209,14 +259,19 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/admin/appearance'
     | '/admin/categories'
+    | '/admin/echues'
+    | '/admin/encaissements'
     | '/admin/home'
     | '/admin/offers'
     | '/admin/orders'
+    | '/admin/releves'
     | '/admin/settings'
     | '/admin/sliders'
+    | '/admin/stock'
     | '/category/$name'
     | '/product/$slug'
     | '/admin'
+    | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products'
   id:
@@ -229,14 +284,19 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/admin/appearance'
     | '/admin/categories'
+    | '/admin/echues'
+    | '/admin/encaissements'
     | '/admin/home'
     | '/admin/offers'
     | '/admin/orders'
+    | '/admin/releves'
     | '/admin/settings'
     | '/admin/sliders'
+    | '/admin/stock'
     | '/category/$name'
     | '/product/$slug'
     | '/admin/'
+    | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products/'
   fileRoutesById: FileRoutesById
@@ -317,6 +377,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/echues': {
+      id: '/admin/echues'
+      path: '/echues'
+      fullPath: '/admin/echues'
+      preLoaderRoute: typeof AdminEchuesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/encaissements': {
+      id: '/admin/encaissements'
+      path: '/encaissements'
+      fullPath: '/admin/encaissements'
+      preLoaderRoute: typeof AdminEncaissementsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/home': {
       id: '/admin/home'
       path: '/home'
@@ -338,6 +412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrdersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/releves': {
+      id: '/admin/releves'
+      path: '/releves'
+      fullPath: '/admin/releves'
+      preLoaderRoute: typeof AdminRelevesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings': {
       id: '/admin/settings'
       path: '/settings'
@@ -350,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/sliders'
       fullPath: '/admin/sliders'
       preLoaderRoute: typeof AdminSlidersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/stock': {
+      id: '/admin/stock'
+      path: '/stock'
+      fullPath: '/admin/stock'
+      preLoaderRoute: typeof AdminStockRouteImport
       parentRoute: typeof AdminRoute
     }
     '/category/$name': {
@@ -365,6 +453,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/product/$slug'
       preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/docs/$kind': {
+      id: '/admin/docs/$kind'
+      path: '/docs/$kind'
+      fullPath: '/admin/docs/$kind'
+      preLoaderRoute: typeof AdminDocsKindRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/products/': {
       id: '/admin/products/'
@@ -386,12 +481,17 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminAppearanceRoute: typeof AdminAppearanceRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminEchuesRoute: typeof AdminEchuesRoute
+  AdminEncaissementsRoute: typeof AdminEncaissementsRoute
   AdminHomeRoute: typeof AdminHomeRoute
   AdminOffersRoute: typeof AdminOffersRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminRelevesRoute: typeof AdminRelevesRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSlidersRoute: typeof AdminSlidersRoute
+  AdminStockRoute: typeof AdminStockRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminDocsKindRoute: typeof AdminDocsKindRoute
   AdminProductsIdRoute: typeof AdminProductsIdRoute
   AdminProductsIndexRoute: typeof AdminProductsIndexRoute
 }
@@ -399,12 +499,17 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAppearanceRoute: AdminAppearanceRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminEchuesRoute: AdminEchuesRoute,
+  AdminEncaissementsRoute: AdminEncaissementsRoute,
   AdminHomeRoute: AdminHomeRoute,
   AdminOffersRoute: AdminOffersRoute,
   AdminOrdersRoute: AdminOrdersRoute,
+  AdminRelevesRoute: AdminRelevesRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSlidersRoute: AdminSlidersRoute,
+  AdminStockRoute: AdminStockRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminDocsKindRoute: AdminDocsKindRoute,
   AdminProductsIdRoute: AdminProductsIdRoute,
   AdminProductsIndexRoute: AdminProductsIndexRoute,
 }

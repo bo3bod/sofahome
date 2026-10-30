@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      documents: {
+        Row: {
+          address: string
+          city: string
+          created_at: string
+          customer_name: string
+          doc_date: string
+          due_date: string | null
+          id: string
+          items: Json
+          kind: string
+          notes: string
+          number: string
+          phone: string
+          source_id: string | null
+          status: string
+          total: number
+        }
+        Insert: {
+          address?: string
+          city?: string
+          created_at?: string
+          customer_name?: string
+          doc_date?: string
+          due_date?: string | null
+          id?: string
+          items?: Json
+          kind: string
+          notes?: string
+          number: string
+          phone?: string
+          source_id?: string | null
+          status?: string
+          total?: number
+        }
+        Update: {
+          address?: string
+          city?: string
+          created_at?: string
+          customer_name?: string
+          doc_date?: string
+          due_date?: string | null
+          id?: string
+          items?: Json
+          kind?: string
+          notes?: string
+          number?: string
+          phone?: string
+          source_id?: string | null
+          status?: string
+          total?: number
+        }
+        Relationships: []
+      }
       home_sections: {
         Row: {
           active: boolean
@@ -136,6 +190,47 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          created_at: string
+          customer_name: string
+          id: string
+          invoice_id: string | null
+          method: string
+          notes: string
+          paid_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          customer_name?: string
+          id?: string
+          invoice_id?: string | null
+          method?: string
+          notes?: string
+          paid_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          customer_name?: string
+          id?: string
+          invoice_id?: string | null
+          method?: string
+          notes?: string
+          paid_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           active: boolean
@@ -149,9 +244,12 @@ export type Database = {
           model_url: string | null
           position: number
           price: number
+          sku: string | null
           slug: string
           specs: Json
           spin_images: Json
+          stock: number
+          stock_min: number
           title: string
           variant_groups: Json
         }
@@ -167,9 +265,12 @@ export type Database = {
           model_url?: string | null
           position?: number
           price?: number
+          sku?: string | null
           slug: string
           specs?: Json
           spin_images?: Json
+          stock?: number
+          stock_min?: number
           title: string
           variant_groups?: Json
         }
@@ -185,9 +286,12 @@ export type Database = {
           model_url?: string | null
           position?: number
           price?: number
+          sku?: string | null
           slug?: string
           specs?: Json
           spin_images?: Json
+          stock?: number
+          stock_min?: number
           title?: string
           variant_groups?: Json
         }
@@ -264,6 +368,38 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      stock_movements: {
+        Row: {
+          created_at: string
+          id: string
+          product_id: string
+          qty: number
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          product_id: string
+          qty: number
+          reason?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          product_id?: string
+          qty?: number
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
