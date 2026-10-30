@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useState } from "react";
 import { normalizeLayout, layoutRows } from "@/lib/productLayout";
-import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
+import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText, Ruler } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useProducts, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
@@ -52,6 +52,7 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const [ar, setAr] = useState(false);
   const [wa, setWa] = useState(false);
+  const [dims, setDims] = useState(false);
   const [busy, setBusy] = useState(false);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
@@ -279,6 +280,11 @@ function ProductPage() {
             ) : cur ? (
               <img src={cur.url} alt={p.title} className="h-full w-full object-contain" />
             ) : null}
+            {!!p.dimensions?.length && (
+              <button onClick={() => setDims(true)} aria-label="Voir les dimensions" title="Voir les dimensions" className="absolute left-3 top-3 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-background/95 shadow-brand transition hover:bg-accent">
+                <Ruler className="h-5 w-5 text-brand" strokeWidth={2} />
+              </button>
+            )}
             <div className="absolute bottom-3 right-3 flex gap-2">
               {has3d && (
                 <button onClick={() => setView(view === "3d" ? "media" : "3d")} className="flex items-center gap-1 rounded-full bg-secondary/90 px-3 py-2 text-xs font-bold text-secondary-foreground shadow">
@@ -344,6 +350,20 @@ function ProductPage() {
           <DialogHeader><DialogTitle>Commande via WhatsApp</DialogTitle></DialogHeader>
           <div className="mb-2 text-sm text-muted-foreground">{p.title} × {qty} — <b className="text-price">{formatMAD(price * qty)}</b></div>
           <CustomerForm onSubmit={orderWhatsApp} busy={busy} submitLabel="Envoyer la commande sur WhatsApp" submitStyle={btnStyle(s, "whatsapp")} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={dims} onOpenChange={setDims}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle className="flex items-center gap-2"><Ruler className="h-5 w-5 text-brand" /> Dimensions</DialogTitle></DialogHeader>
+          <dl className="divide-y border-y text-sm">
+            {p.dimensions!.map((x, i) => (
+              <div key={i} className="grid grid-cols-2 items-center gap-3 py-3">
+                <dt className="font-bold">{x.label}</dt>
+                <dd className="text-right font-bold text-price">{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-xs text-muted-foreground">Mesures indicatives du produit.</p>
         </DialogContent>
       </Dialog>
     </SiteLayout>

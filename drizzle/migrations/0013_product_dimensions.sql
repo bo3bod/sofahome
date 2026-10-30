@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS dimensions jsonb;
+COMMENT ON COLUMN public.products.dimensions IS 'List of {label, value} measurement lines shown when the customer taps the ruler icon on the product image';

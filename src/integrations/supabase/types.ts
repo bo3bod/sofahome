@@ -265,6 +265,7 @@ export type Database = {
           created_at: string
           delivery_note: string
           description: string
+          dimensions: Json | null
           direction_images: Json
           fabrics: Json
           has_direction: boolean
@@ -292,6 +293,7 @@ export type Database = {
           created_at?: string
           delivery_note?: string
           description?: string
+          dimensions?: Json | null
           direction_images?: Json
           fabrics?: Json
           has_direction?: boolean
@@ -319,6 +321,7 @@ export type Database = {
           created_at?: string
           delivery_note?: string
           description?: string
+          dimensions?: Json | null
           direction_images?: Json
           fabrics?: Json
           has_direction?: boolean

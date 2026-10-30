@@ -92,6 +92,13 @@
       "when": 1793393627967,
       "tag": "0012_product_layout",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793395970364,
+      "tag": "0013_product_dimensions",
+      "breakpoints": true
     }
   ]
 }
