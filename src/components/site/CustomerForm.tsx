@@ -27,7 +27,7 @@ export function CustomerForm({
       }}
     >
       <div className="space-y-1.5"><Label htmlFor="cf-customer_name">Nom complet</Label><Input id="cf-customer_name" required value={c.customer_name} onChange={f("customer_name")} maxLength={120} /></div>
-      <div className="space-y-1.5"><Label htmlFor="cf-phone">Numéro de téléphone</Label><Input id="cf-phone" required type="tel" dir="ltr" className="text-right" value={c.phone} onChange={f("phone")} maxLength={30} /></div>
+      <div className="space-y-1.5"><Label htmlFor="cf-phone">Numéro de téléphone</Label><Input id="cf-phone" required type="tel" dir="ltr" value={c.phone} onChange={f("phone")} maxLength={30} /></div>
       <div className="space-y-1.5"><Label htmlFor="cf-city">Ville</Label><Input id="cf-city" required value={c.city} onChange={f("city")} maxLength={80} /></div>
       <div className="space-y-1.5"><Label htmlFor="cf-address">Titre</Label><Input id="cf-address" required value={c.address} onChange={f("address")} maxLength={300} /></div>
       <div className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm"><Banknote className="h-4 w-4" strokeWidth={1.5} /> Paiement à la livraison</div>

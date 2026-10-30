@@ -86,7 +86,7 @@ function Orders() {
       </div>
 
       <Sheet open={!!open} onOpenChange={(v) => !v && setOpen(null)}>
-        <SheetContent side="left" dir="rtl" className="w-full overflow-y-auto sm:max-w-md">
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
           {open && (
             <>
               <SheetHeader><SheetTitle>Commande #{open.id.slice(0, 8).toUpperCase()}</SheetTitle></SheetHeader>
