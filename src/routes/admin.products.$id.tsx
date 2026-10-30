@@ -68,6 +68,18 @@ function EditProduct() {
             <label className="flex items-center gap-2 text-sm"><Switch checked={p.has_direction} onCheckedChange={(v) => set("has_direction", v)} /> Choix de l'orientation (droite/gauche)</label>
           </div>
         </div>
+        {p.has_direction && (
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {(["Droite", "Gauche"] as const).map((d) => {
+              const url = p.direction_images?.[d];
+              return (
+                <Field key={d} label={`Image — Angle à ${d.toLowerCase()}`} hint="Affichée quand le client choisit cette orientation">
+                  <MediaUploader accept="image/*" value={url ? [{ url, type: "image" as const }] : []} onChange={(m: Media[]) => set("direction_images", { ...(p.direction_images ?? {}), [d]: m[m.length - 1]?.url })} label="Ajouter l'image" />
+                </Field>
+              );
+            })}
+          </div>
+        )}
         <div className="mt-4"><Field label="Description"><Textarea rows={6} value={p.description} onChange={(e) => set("description", e.target.value)} /></Field></div>
       </Card>
 

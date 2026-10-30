@@ -41,6 +41,7 @@ export type Product = {
   model_url: string | null;
   variant_groups: VariantGroup[];
   has_direction: boolean;
+  direction_images?: { Droite?: string; Gauche?: string } | null;
   specs: { label: string; value: string }[];
   active: boolean;
   position: number;
