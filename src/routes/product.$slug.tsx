@@ -60,7 +60,8 @@ function ProductPage() {
   if (isLoading) return <SiteLayout popup={false}><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><Skeleton className="h-96" /></div></SiteLayout>;
   if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">Produit introuvable. <Link to="/" className="text-brand">Accueil</Link></div></SiteLayout>;
 
-  const media = p.media;
+  const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !p.media.some((m) => m.url === u)) : [];
+  const media = [...p.media, ...dirImgs.map((url) => ({ url, type: "image" as const }))];
   const cur = media[active];
   const has3d = !!p.model_url || p.spin_images.length > 1;
   const arImage = (() => {
@@ -174,7 +175,7 @@ function ProductPage() {
                   {(["Droite", "Gauche"] as const).map((d) => {
                     const on = sel[DIRECTION] === d;
                     return (
-                      <button key={d} onClick={() => setSel({ ...sel, [DIRECTION]: d })} aria-label={d === "Droite" ? "Angle à droite" : "Angle à gauche"} className={`flex h-14 w-20 items-center justify-center border-2 transition ${on ? "border-header bg-header text-header-foreground" : "border-border bg-background text-foreground hover:border-foreground/40"}`}>
+                      <button key={d} onClick={() => pick(DIRECTION, d, p.direction_images?.[d])} aria-label={d === "Droite" ? "Angle à droite" : "Angle à gauche"} className={`flex h-14 w-20 items-center justify-center border-2 transition ${on ? "border-header bg-header text-header-foreground" : "border-border bg-background text-foreground hover:border-foreground/40"}`}>
                         <CornerSofaIcon side={d === "Droite" ? "right" : "left"} />
                       </button>
                     );
