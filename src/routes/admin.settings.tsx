@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload } from "lucide-react";
+import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload, Facebook, Instagram, Youtube } from "lucide-react";
+import { TikTokIcon } from "@/components/site/BrandIcons";
 import { db, useSettings, useInvalidate, uploadMedia } from "@/lib/data";
 import { playOrderSound } from "@/components/admin/OrderNotifier";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,8 +15,8 @@ export const Route = createFileRoute("/admin/settings")({ component: SettingsPag
 function SettingsPage() {
   const { data: s } = useSettings();
   const inv = useInvalidate();
-  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", notify_email: "" as string | null, notify_sound_url: null as string | null });
-  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null }); }, [s]);
+  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null });
+  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null }); }, [s]);
   const save = async () => {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
     const { error } = await db.from("settings").update({ ...f, whatsapp, updated_at: new Date().toISOString() }).eq("id", 1);
@@ -72,6 +73,31 @@ function SettingsPage() {
           <Field label="Logo">
             <MediaUploader accept="image/*" multiple={false} value={f.logo_url ? [{ url: f.logo_url, type: "image" }] : []} onChange={(m) => setF({ ...f, logo_url: m[0]?.url ?? null })} label="Téléverser le logo" />
           </Field>
+        </div>
+      </Card>
+      <Card title="Réseaux sociaux et e-mail public">
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">Chaque réseau affiché ci-dessous apparaît dans le pied de page du site uniquement si son lien est rempli. Laissez vide pour le cacher.</p>
+          <div className="flex items-start gap-3">
+            <Facebook className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="Facebook" hint="Lien complet, ex. https://facebook.com/votrepage"><Input dir="ltr" value={f.facebook} onChange={(e) => setF({ ...f, facebook: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Instagram className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="Instagram" hint="Lien complet, ex. https://instagram.com/votrecompte"><Input dir="ltr" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <TikTokIcon className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="TikTok" hint="Lien complet, ex. https://tiktok.com/@votrecompte"><Input dir="ltr" value={f.tiktok} onChange={(e) => setF({ ...f, tiktok: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Youtube className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="YouTube" hint="Lien complet, ex. https://youtube.com/@votrechaine"><Input dir="ltr" value={f.youtube} onChange={(e) => setF({ ...f, youtube: e.target.value })} /></Field></div>
+          </div>
+          <div className="flex items-start gap-3">
+            <Mail className="mt-7 h-6 w-6 text-primary" />
+            <div className="flex-1"><Field label="E-mail public (affiché aux clients)" hint="Ex. contact@sofamaroc.ma — visible dans le pied de page"><Input type="email" dir="ltr" value={f.contact_email ?? ""} onChange={(e) => setF({ ...f, contact_email: e.target.value || null })} /></Field></div>
+          </div>
         </div>
       </Card>
       <AccountCard />
