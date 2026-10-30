@@ -121,7 +121,7 @@ function AdminLayout() {
 
   return wrap(
     <div className="flex min-h-screen">
-      <aside className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 overflow-y-auto overscroll-contain transform bg-sidebar text-sidebar-foreground transition md:sticky md:top-0 md:h-screen md:self-start md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 overflow-y-auto overscroll-contain transform bg-sidebar text-sidebar-foreground transition md:h-screen md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
           
           <div>
@@ -145,7 +145,7 @@ function AdminLayout() {
         </nav>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-secondary/50 md:hidden" onClick={() => setOpen(false)} />}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col md:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur">
           <button className="md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <div className="flex-1" />
