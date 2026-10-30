@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Upload, X, ArrowRight, ArrowLeft, Loader2, Link2, Film, Trash2 } from "lucide-react";
+import { Upload, X, ArrowRight, ArrowLeft, Loader2, Link2, Film, Trash2, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,16 +17,25 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export function Card({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
+export function Card({ title, children, actions, collapsible = false, defaultOpen = true }: { title?: string; children: ReactNode; actions?: ReactNode; collapsible?: boolean; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const header = collapsible && title ? (
+    <button type="button" onClick={() => setOpen((o) => !o)} className="flex min-w-0 flex-1 items-center gap-2 text-start" aria-expanded={open}>
+      <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "" : "-rotate-90"}`} />
+      <span className="min-w-0 truncate font-bold">{title}</span>
+    </button>
+  ) : title ? (
+    <h3 className="font-bold">{title}</h3>
+  ) : null;
   return (
     <div className="rounded-2xl border bg-card p-5 shadow-sm">
-      {(title || actions) && (
-        <div className="mb-4 flex items-center justify-between gap-2">
-          {title && <h3 className="font-bold">{title}</h3>}
+      {(header || actions) && (
+        <div className={`flex items-center justify-between gap-2 ${open ? "mb-4" : ""}`}>
+          {header}
           {actions}
         </div>
       )}
-      {children}
+      {open && children}
     </div>
   );
 }
