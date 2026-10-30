@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { FoamIcon, WoodFoamIcon, SpringIcon } from "@/components/site/Composition";
+import { LayoutCard } from "@/components/admin/LayoutCard";
 
 export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
 
@@ -197,6 +198,9 @@ function EditProduct() {
           </Field>
         </div>
       </Card>
+
+      <LayoutCard />
+
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 p-3 backdrop-blur md:pr-64">
         <div className="mx-auto flex max-w-5xl justify-end"><Button size="lg" onClick={save} disabled={busy}><Save className="h-4 w-4" /> {busy ? "Enregistrement..." : "Enregistrer le produit"}</Button></div>
