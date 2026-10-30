@@ -60,7 +60,7 @@ function ProductPage() {
   useEffect(() => {
     if (!p) return;
     const init: Record<string, string> = {};
-    p.variant_groups.forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
+    (p.variant_groups ?? []).forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
     if (p.has_direction) init[DIRECTION] = "Droite";
     const f0 = p.fabrics?.[0];
     if (f0) { init[FABRIC] = f0.name; if (f0.colors[0]) init[COLOR] = f0.colors[0].label; }
@@ -68,15 +68,15 @@ function ProductPage() {
   }, [p?.id]);
 
   const offer = p ? offers?.find((o) => o.product_id === p.id && isOfferLive(o)) : undefined;
-  const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, p.variant_groups, sel) : 0), [p, sel, offer]);
+  const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], sel) : 0), [p, sel, offer]);
   if (isLoading) return <SiteLayout popup={false}><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><Skeleton className="h-96" /></div></SiteLayout>;
   if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">Produit introuvable. <Link to="/" className="text-brand">Accueil</Link></div></SiteLayout>;
 
-  const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !p.media.some((m) => m.url === u)) : [];
+  const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !(p.media ?? []).some((m) => m.url === u)) : [];
   const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
   const color = fabric?.colors.find((c) => c.label === sel[COLOR]);
   const colorImgs = (color?.images ?? []).map((url) => ({ url, type: "image" as const }));
-  const media = [...colorImgs, ...p.media, ...dirImgs.map((url) => ({ url, type: "image" as const }))];
+  const media = [...colorImgs, ...(p.media ?? []), ...dirImgs.map((url) => ({ url, type: "image" as const }))];
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
@@ -86,7 +86,7 @@ function ProductPage() {
   const cur = media[active];
   const has3d = !!p.model_url || p.spin_images.length > 1;
   const arImage = (() => {
-    for (const g of p.variant_groups) {
+    for (const g of p.variant_groups ?? []) {
       const v = g.values.find((x) => x.label === sel[g.name]);
       if (v?.image) return v.image;
     }
@@ -157,7 +157,7 @@ function ProductPage() {
           {!!p.fabrics?.length && (
             <div className="mt-5 border-t pt-5">
               <div className="grid grid-cols-2 gap-1.5">
-                {p.fabrics.map((f) => (
+                {(p.fabrics ?? []).map((f) => (
                   <button key={f.name} onClick={() => pickFabric(f.name)} className={`py-3 text-sm font-bold uppercase transition ${sel[FABRIC] === f.name ? "border-2 border-foreground bg-background text-foreground" : "border-2 border-transparent bg-muted text-muted-foreground hover:text-foreground"}`}>{f.name}</button>
                 ))}
               </div>
@@ -165,7 +165,7 @@ function ProductPage() {
                 <div className="mt-5">
                   <div className="mb-2 text-sm"><span className="font-bold">Couleur :</span> <span className="text-muted-foreground">{sel[COLOR]}</span></div>
                   <div className="flex flex-wrap gap-3">
-                    {fabric.colors.map((c) => { const on = sel[COLOR] === c.label; return (
+                    {(fabric.colors ?? []).map((c) => { const on = sel[COLOR] === c.label; return (
                       <button key={c.label} type="button" onClick={() => pickColor(c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-11 w-11 cursor-pointer overflow-hidden rounded-full border transition sm:h-12 sm:w-12 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
                         {c.swatch && <img src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
                         {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><Check className="h-5 w-5 text-background drop-shadow" strokeWidth={3} /></span>}
@@ -178,11 +178,11 @@ function ProductPage() {
           {p.category && <div className="mt-5 border-t pt-4 font-bold">Modèle : <span className="uppercase text-brand">{p.category}</span></div>}
 
           <div className="mt-6 space-y-5">
-            {p.variant_groups.map((g) => (
+            {(p.variant_groups ?? []).map((g) => (
               <div key={g.name}>
                 <div className="mb-2 text-sm font-bold">{g.name}: <span className="font-normal text-muted-foreground">{sel[g.name]}</span></div>
                 <div className="flex flex-wrap gap-2">
-                  {g.values.map((v) => {
+                  {(g.values ?? []).map((v) => {
                     const on = sel[g.name] === v.label;
                     return (
                       <button key={v.label} onClick={() => pick(g.name, v.label, v.image)} className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm transition ${on ? "border-brand bg-accent" : "border-border hover:border-foreground/30"}`}>
@@ -317,7 +317,7 @@ function ProductPage() {
         <section id="specs" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
           <h2 className="mb-5 font-display text-2xl font-bold">Caractéristiques techniques</h2>
           <dl className="divide-y border-y text-sm">
-            {p.specs.map((x, i) => (
+            {(p.specs ?? []).map((x, i) => (
               <div key={i} className="grid grid-cols-3 gap-3 py-3"><dt className="font-bold">{x.label}</dt><dd className="col-span-2 text-muted-foreground">{x.value}</dd></div>
             ))}
           </dl>
@@ -356,7 +356,7 @@ function ProductPage() {
         <DialogContent className="max-w-sm">
           <DialogHeader><DialogTitle className="flex items-center gap-2"><Ruler className="h-5 w-5 text-brand" /> Dimensions</DialogTitle></DialogHeader>
           <dl className="divide-y border-y text-sm">
-            {p.dimensions!.map((x, i) => (
+            {(p.dimensions ?? []).map((x, i) => (
               <div key={i} className="grid grid-cols-2 items-center gap-3 py-3">
                 <dt className="font-bold">{x.label}</dt>
                 <dd className="text-right font-bold text-price">{x.value}</dd>
