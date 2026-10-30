@@ -59,6 +59,20 @@ body{font-family:Arial,sans-serif;color:#111;padding:32px}h1{margin:0;letter-spa
 <table><thead><tr><th>Désignation</th><th>Qté</th><th>Prix unitaire</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>
 <div class=t>Total : <span>${formatMAD(o.total)}</span></div>${o.extra ? `<div class=f>${esc(o.extra)}</div>` : ""}
 </body></html>`);
+  printHtml(html);
+}
+
+/** Dans l'application Android, l'impression s'ouvre dans le navigateur du téléphone (le WebView ne sait pas imprimer). */
+async function printHtml(html: string) {
+  try {
+    const { Capacitor } = await import("@capacitor/core");
+    if (Capacitor.isNativePlatform()) {
+      const { Browser } = await import("@capacitor/browser");
+      const data = btoa(unescape(encodeURIComponent(html)));
+      await Browser.open({ url: `${window.location.origin}/print#${data}` });
+      return;
+    }
+  } catch {}
   openPrintOverlay(html);
 }
 

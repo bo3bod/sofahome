@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell } from "lucide-react";
+import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -122,7 +122,7 @@ function AdminLayout() {
           <button className="md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <div className="flex-1" />
           <div className="flex items-center gap-2">
-            <a href="/" target="_blank" className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm hover:bg-muted"><ExternalLink className="h-4 w-4" /> Site</a>
+            <a href="/" target="_blank" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Voir le site" title="Voir le site"><Globe className="h-5 w-5" /></a>
             <Link to="/admin/orders" className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Notifications">
               <Bell className="h-5 w-5" />
               {unseen > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-5 text-primary-foreground">{unseen > 99 ? "99+" : unseen}</span>}
