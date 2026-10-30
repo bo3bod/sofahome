@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { normalizeLayout, layoutRows } from "@/lib/productLayout";
 import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -41,6 +42,7 @@ function ProductPage() {
   const { slug } = Route.useParams();
   const { data: p, isLoading } = useProduct(slug);
   const { data: s } = useSettings();
+  const layout = normalizeLayout(s?.product_layout);
   const { data: offers } = useOffers();
   const cart = useCart();
   const nav = useNavigate();
