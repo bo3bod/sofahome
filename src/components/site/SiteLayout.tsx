@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X, Facebook, Instagram, Youtube, Mail } from "lucide-react";
+import { ShoppingBag, Tag, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X, Heart, Facebook, Instagram, Youtube, Mail } from "lucide-react";
 import { WhatsAppIcon, TikTokIcon } from "./BrandIcons";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -7,12 +7,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useSettings, useProducts } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { OfferPopup } from "./OfferPopup";
+import { StoreMap } from "./StoreMap";
+import { useFavorites } from "@/lib/favorites";
 
 export function SiteLayout({ children, popup = true }: { children: ReactNode; popup?: boolean }) {
   const { data: s } = useSettings();
   const { count } = useCart();
   const { data: products } = useProducts();
   const [menu, setMenu] = useState(false);
+  const favs = useFavorites();
   const [showTop, setShowTop] = useState(false);
   const [activeHash, setActiveHash] = useState("");
   useEffect(() => { setActiveHash(window.location.hash.slice(1)); }, []);
@@ -75,6 +78,10 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             )}
             <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="Offres"><Tag className="h-5 w-5" /></Link>
             <a href="/#products" className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></a>
+            <Link to="/favoris" className="relative p-2 hover:text-brand" aria-label="Favoris" activeProps={{ className: "text-brand" }}>
+              <Heart className="h-5 w-5" strokeWidth={1.75} />
+              {favs.ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-primary-foreground">{favs.ids.length}</span>}
+            </Link>
             <Link to="/cart" className="relative p-2 hover:text-brand" aria-label="Panier">
               <ShoppingBag className="h-6 w-6" />
               <span className="absolute bottom-0 left-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-header px-1 text-[11px] font-bold text-header-foreground">{count}</span>
@@ -83,6 +90,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         </div>
       </header>
       <main className="flex-1">{children}</main>
+      <StoreMap s={s} />
       <footer className="bg-header text-header-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col items-center text-center">

@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, Save, ArrowLeft, ImagePlus } from "lucide-react";
-import { db, useProducts, useInvalidate, slugify, uploadMedia, type Product, type Media } from "@/lib/data";
+import { db, useProducts, useInvalidate, slugify, uploadMedia, type Product, type Media, type Fabric } from "@/lib/data";
 import type { VariantGroup } from "@/lib/pricing";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/admin/products/$id")({ component: EditPro
 const empty: Omit<Product, "id"> = {
   title: "", slug: "", description: "", price: 0, compare_price: null, media: [], spin_images: [], model_url: null,
   variant_groups: [], specs: [], has_direction: false, active: true, position: 0,
+  fabrics: [], bundle_ids: [], related_ids: [], delivery_note: "", sku: null,
 };
 
 function EditProduct() {
@@ -63,6 +64,8 @@ function EditProduct() {
           <Field label="Prix avant remise (MAD)"><Input type="number" value={p.compare_price ?? ""} onChange={(e) => set("compare_price", (e.target.value || null) as any)} /></Field>
           <Field label="Ordre"><Input type="number" value={p.position} onChange={(e) => set("position", Number(e.target.value))} /></Field>
           <Field label="Catégorie" hint="Ex. : Fauteuils, Canapés d'angle, Chaises"><Input value={(p as any).category ?? ""} onChange={(e) => set("category" as any, e.target.value as any)} /></Field>
+          <Field label="Référence (Réf)" hint="Affichée sous le titre"><Input value={p.sku ?? ""} onChange={(e) => set("sku", e.target.value || null)} /></Field>
+          <Field label="Délai de livraison" hint="Ex. : Livraison prévue sous 7 à 10 jours après la commande."><Input value={p.delivery_note ?? ""} onChange={(e) => set("delivery_note", e.target.value)} /></Field>
           <div className="flex items-center gap-6 pt-6">
             <label className="flex items-center gap-2 text-sm"><Switch checked={p.active} onCheckedChange={(v) => set("active", v)} /> Visible sur le site</label>
             <label className="flex items-center gap-2 text-sm"><Switch checked={p.has_direction} onCheckedChange={(v) => set("has_direction", v)} /> Choix de l'orientation (droite/gauche)</label>
@@ -133,6 +136,18 @@ function EditProduct() {
         </div>
       </Card>
 
+      <FabricsEditor value={p.fabrics ?? []} onChange={(f) => set("fabrics", f)} />
+
+      <Card title="Liste des produits (composition de l'ensemble)">
+        <p className="mb-3 text-xs text-muted-foreground">Pour un ensemble (ex. canapé d'angle modulable) : choisissez les éléments qui le composent, dans l'ordre. Ils s'affichent numérotés sur la page du produit.</p>
+        <ProductPicker all={(products ?? []).filter((x) => x.id !== id)} value={p.bundle_ids ?? []} onChange={(v) => set("bundle_ids", v)} ordered />
+      </Card>
+
+      <Card title="Produits affichés en dessous (« Vous aimerez aussi »)">
+        <p className="mb-3 text-xs text-muted-foreground">Choisissez les produits qui apparaîtront sous ce produit.</p>
+        <ProductPicker all={(products ?? []).filter((x) => x.id !== id)} value={p.related_ids ?? []} onChange={(v) => set("related_ids", v)} />
+      </Card>
+
       <Card title="Vue 3D et caméra">
         <div className="space-y-4">
           <Field label="Images 360° (images successives de tous les côtés, dans l'ordre)" hint="Le client fait glisser pour faire pivoter le produit">
@@ -166,5 +181,74 @@ function VariantImage({ value, onChange }: { value?: string; onChange: (v?: stri
       {value && <button type="button" onClick={(e) => { e.preventDefault(); onChange(undefined); }} className="absolute left-0 top-0 rounded-br bg-destructive px-1 text-[10px] text-destructive-foreground">×</button>}
       <input type="file" hidden accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; setBusy(true); try { onChange((await uploadMedia(f)).url); } catch (er: any) { toast.error(er.message); } setBusy(false); }} />
     </label>
+  );
+}
+
+function ProductPicker({ all, value, onChange, ordered }: { all: Product[]; value: string[]; onChange: (v: string[]) => void; ordered?: boolean }) {
+  const [q, setQ] = useState("");
+  const chosen = value.map((v) => all.find((x) => x.id === v)).filter(Boolean) as Product[];
+  const rest = all.filter((x) => !value.includes(x.id) && x.title.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="space-y-3">
+      {chosen.length > 0 && (
+        <div className="space-y-1.5">
+          {chosen.map((x, i) => (
+            <div key={x.id} className="flex items-center gap-2 rounded-lg border bg-muted/40 p-2 text-sm">
+              {ordered && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-foreground text-xs font-bold">{i + 1}</span>}
+              {x.media[0] && <img src={x.media[0].url} alt="" className="h-9 w-9 rounded object-cover" />}
+              <span className="min-w-0 flex-1 truncate font-medium">{x.title}</span>
+              {ordered && <Button size="icon" variant="ghost" disabled={i === 0} onClick={() => { const n = [...value]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; onChange(n); }}><ArrowLeft className="h-4 w-4 rotate-90" /></Button>}
+              <Button size="icon" variant="ghost" className="text-destructive" onClick={() => onChange(value.filter((v) => v !== x.id))}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          ))}
+        </div>
+      )}
+      <Input placeholder="Rechercher un produit à ajouter..." value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="grid max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
+        {rest.map((x) => (
+          <button key={x.id} type="button" onClick={() => onChange([...value, x.id])} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm hover:border-brand">
+            <Plus className="h-4 w-4 shrink-0 text-brand" />
+            {x.media[0] && <img src={x.media[0].url} alt="" className="h-8 w-8 rounded object-cover" />}
+            <span className="min-w-0 truncate">{x.title}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FabricsEditor({ value, onChange }: { value: Fabric[]; onChange: (f: Fabric[]) => void }) {
+  const upd = (i: number, patch: Partial<Fabric>) => onChange(value.map((f, j) => (j === i ? { ...f, ...patch } : f)));
+  return (
+    <Card title="Tissus et couleurs" actions={<Button size="sm" variant="outline" onClick={() => onChange([...value, { name: "Nouveau tissu", colors: [] }])}><Plus className="h-4 w-4" /> Groupe de tissu</Button>}>
+      <p className="mb-4 text-xs text-muted-foreground">Ex. : Bouclette, Toile, Velours côtelé. Chaque groupe a ses couleurs (pastille ronde) et chaque couleur ses propres photos, qui s'affichent quand le client la choisit.</p>
+      <div className="space-y-4">
+        {value.map((f, i) => (
+          <div key={i} className="rounded-xl border p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <Input value={f.name} onChange={(e) => upd(i, { name: e.target.value })} className="max-w-xs font-bold uppercase" />
+              <Button size="icon" variant="ghost" className="ml-auto text-destructive" onClick={() => onChange(value.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+            <div className="space-y-3">
+              {f.colors.map((c, ci) => {
+                const uc = (patch: any) => upd(i, { colors: f.colors.map((x, k) => (k === ci ? { ...x, ...patch } : x)) });
+                return (
+                  <div key={ci} className="space-y-2 rounded-lg bg-muted/50 p-3">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <div><div className="mb-1 text-xs">Pastille</div><VariantImage value={c.swatch} onChange={(swatch) => uc({ swatch })} /></div>
+                      <div className="min-w-32 flex-1"><Field label="Nom de la couleur"><Input value={c.label} onChange={(e) => uc({ label: e.target.value })} /></Field></div>
+                      <Field label="Couleur"><input type="color" value={c.color ?? "#cccccc"} onChange={(e) => uc({ color: e.target.value })} className="h-10 w-16 rounded border" /></Field>
+                      <Button size="icon" variant="ghost" className="text-destructive" onClick={() => upd(i, { colors: f.colors.filter((_, k) => k !== ci) })}><Trash2 className="h-4 w-4" /></Button>
+                    </div>
+                    <MediaUploader accept="image/*" value={c.images.map((url) => ({ url, type: "image" as const }))} onChange={(m: Media[]) => uc({ images: m.map((x) => x.url) })} label="Photos de cette couleur" />
+                  </div>
+                );
+              })}
+              <Button size="sm" variant="ghost" onClick={() => upd(i, { colors: [...f.colors, { label: "Couleur", images: [] }] })}><Plus className="h-4 w-4" /> Ajouter une couleur</Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }
