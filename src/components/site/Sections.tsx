@@ -2,6 +2,7 @@ import type { Section, Slider, Product, CustomButton } from "@/lib/data";
 import { MediaSlider } from "./MediaSlider";
 import { ProductCard } from "./ProductCard";
 import { FeatureIcon } from "./FeatureIcons";
+import { Link } from "@tanstack/react-router";
 
 export function SectionView({ s, sliders, products }: { s: Section; sliders: Slider[]; products: Product[] }) {
   const c = s.config ?? {};
@@ -69,6 +70,34 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
             {c.button_text && <a href={c.button_link || "#products"} className="mt-8 inline-block rounded-full bg-brand px-8 py-3 font-bold text-primary-foreground shadow-brand">{c.button_text}</a>}
           </div>
           {c.image && <img src={c.image} alt="" loading="lazy" className="mx-auto max-h-[420px] w-full rounded-2xl object-cover shadow-brand" />}
+        </div>
+      </section>
+    );
+  }
+  if (s.type === "categories") {
+    const active = products.filter((p) => p.active);
+    const all = Array.from(new Set(active.map((p: any) => (p.category ?? "").trim()).filter(Boolean))) as string[];
+    const sel: string[] = c.categories?.length ? c.categories.filter((x: string) => all.includes(x)) : all;
+    if (!sel.length) return null;
+    return (
+      <section className="mx-auto max-w-7xl px-4 py-14">
+        {c.title && (
+          <div className="mb-8 text-center">
+            <h2 className="font-display text-3xl font-bold md:text-4xl">{c.title}</h2>
+            <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-brand" />
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {sel.map((name) => {
+            const p = active.find((x: any) => (x.category ?? "").trim() === name);
+            const img = p?.media?.find((m) => m.type === "image")?.url;
+            return (
+              <Link key={name} to="/category/$name" params={{ name }} className="group block overflow-hidden border bg-card">
+                <div className="aspect-square overflow-hidden bg-muted">{img && <img src={img} alt={name} loading="lazy" className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />}</div>
+                <div className="flex items-center justify-between px-4 py-3 text-sm font-bold uppercase tracking-wide group-hover:text-brand">{name}<span className="h-0.5 w-6 bg-brand" /></div>
+              </Link>
+            );
+          })}
         </div>
       </section>
     );

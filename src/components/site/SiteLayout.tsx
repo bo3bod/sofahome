@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight } from "lucide-react";
+import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useSettings, useProducts } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { OfferPopup } from "./OfferPopup";
@@ -12,6 +13,8 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
   const { data: products } = useProducts();
   const [menu, setMenu] = useState(false);
   const [showTop, setShowTop] = useState(false);
+  const [activeHash, setActiveHash] = useState("");
+  useEffect(() => { setActiveHash(window.location.hash.slice(1)); }, []);
   useEffect(() => {
     const on = () => setShowTop(window.scrollY > 400);
     on(); window.addEventListener("scroll", on, { passive: true });
@@ -51,8 +54,17 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
           </Link>
           <nav className="hidden flex-1 items-center gap-8 px-8 text-sm font-medium uppercase md:flex">
             <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>Accueil</Link>
-            <a href="/#products" className="hover:text-brand">Produits</a>
+            <a href="/#products" onClick={() => setActiveHash("products")} className={`hover:text-brand ${activeHash === "products" ? "text-brand" : ""}`}>Produits</a>
             <Link to="/offers" className="hover:text-brand" activeProps={{ className: "text-brand" }}>Offres</Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-1 uppercase outline-none hover:text-brand data-[state=open]:text-brand">Catégories <ChevronDown className="h-4 w-4" /></DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="min-w-52">
+                {cats.map((c) => (
+                  <DropdownMenuItem key={c} asChild><Link to="/category/$name" params={{ name: c }} className="cursor-pointer" activeProps={{ className: "text-brand" }}>{c}</Link></DropdownMenuItem>
+                ))}
+                {!cats.length && <div className="px-2 py-2 text-sm text-muted-foreground">Aucune catégorie</div>}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
           <div className="ml-auto flex items-center gap-2 px-4 md:ml-0">
             {s?.whatsapp && (
@@ -102,18 +114,22 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name ?? "SOFAMAROC"}, tous droits réservés</div>
       </footer>
       <Sheet open={menu} onOpenChange={setMenu}>
-        <SheetContent side="left" className="w-72 p-0">
+        <SheetContent side="left" className="w-72 p-0 [&>button:last-child]:hidden">
           <SheetHeader className="bg-header p-5 text-header-foreground">
-            <SheetTitle className="font-display text-xl text-header-foreground">Catégories</SheetTitle>
+            <div className="flex items-center justify-between">
+              <SheetTitle className="font-display text-xl text-header-foreground">Catégories</SheetTitle>
+              <SheetClose className="rounded-full p-1.5 transition hover:bg-brand" aria-label="Fermer"><X className="h-5 w-5" /></SheetClose>
+            </div>
           </SheetHeader>
           <nav className="flex flex-col py-2">
-            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Accueil <ChevronRight className="h-4 w-4" /></Link>
+            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>Accueil <ChevronRight className="h-4 w-4" /></Link>
+            <a href="/#products" onClick={() => { setMenu(false); setActiveHash("products"); }} className={`flex items-center justify-between border-b px-5 py-4 hover:text-brand ${activeHash === "products" ? "text-brand" : ""}`}>Produits <ChevronRight className="h-4 w-4" /></a>
             {cats.map((c) => (
               <Link key={c} to="/category/$name" params={{ name: c }} onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }}>
                 {c} <ChevronRight className="h-4 w-4" />
               </Link>
             ))}
-            <Link to="/offers" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Offres <ChevronRight className="h-4 w-4" /></Link>
+            <Link to="/offers" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }}>Offres <ChevronRight className="h-4 w-4" /></Link>
             {cats.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">Ajoutez une catégorie à chaque produit depuis le tableau de bord.</p>}
           </nav>
         </SheetContent>
