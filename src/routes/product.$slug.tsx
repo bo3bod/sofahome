@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useState } from "react";
 import { normalizeLayout, layoutRows } from "@/lib/productLayout";
-import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
+import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText, Ruler } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useProducts, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
@@ -52,6 +52,7 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const [ar, setAr] = useState(false);
   const [wa, setWa] = useState(false);
+  const [dims, setDims] = useState(false);
   const [busy, setBusy] = useState(false);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
