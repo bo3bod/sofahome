@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronLeft } from "lucide-react";
+import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useSettings, useProducts } from "@/lib/data";
@@ -54,7 +54,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <a href="/#products" className="hover:text-brand">Produits</a>
             <Link to="/offers" className="hover:text-brand" activeProps={{ className: "text-brand" }}>Offres</Link>
           </nav>
-          <div className="mr-auto flex items-center gap-2 px-4 md:mr-0">
+          <div className="ml-auto flex items-center gap-2 px-4 md:ml-0">
             {s?.whatsapp && (
               <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="hidden items-center gap-2 bg-muted px-4 py-3 text-sm font-medium uppercase hover:text-brand lg:flex">
                 <Headset className="h-5 w-5" /> Parler à un conseiller
@@ -107,13 +107,13 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <SheetTitle className="font-display text-xl text-header-foreground">Catégories</SheetTitle>
           </SheetHeader>
           <nav className="flex flex-col py-2">
-            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Accueil <ChevronLeft className="h-4 w-4" /></Link>
+            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Accueil <ChevronRight className="h-4 w-4" /></Link>
             {cats.map((c) => (
               <Link key={c} to="/category/$name" params={{ name: c }} onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }}>
-                {c} <ChevronLeft className="h-4 w-4" />
+                {c} <ChevronRight className="h-4 w-4" />
               </Link>
             ))}
-            <Link to="/offers" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Offres <ChevronLeft className="h-4 w-4" /></Link>
+            <Link to="/offers" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand">Offres <ChevronRight className="h-4 w-4" /></Link>
             {cats.length === 0 && <p className="px-5 py-4 text-sm text-muted-foreground">Ajoutez une catégorie à chaque produit depuis le tableau de bord.</p>}
           </nav>
         </SheetContent>

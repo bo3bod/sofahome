@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, Save, ArrowRight, ImagePlus } from "lucide-react";
+import { Plus, Trash2, Save, ArrowLeft, ImagePlus } from "lucide-react";
 import { db, useProducts, useInvalidate, slugify, uploadMedia, type Product, type Media } from "@/lib/data";
 import type { VariantGroup } from "@/lib/pricing";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
@@ -51,7 +51,7 @@ function EditProduct() {
   return (
     <div className="mx-auto max-w-5xl space-y-5 pb-24">
       <div className="flex items-center justify-between">
-        <Link to="/admin/products" className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowRight className="h-4 w-4" /> Produits</Link>
+        <Link to="/admin/products" className="flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" /> Produits</Link>
         <h1 className="font-display text-2xl font-bold">{isNew ? "Nouveau produit" : p.title}</h1>
       </div>
 
@@ -98,7 +98,7 @@ function EditProduct() {
                 <div className="flex gap-1">
                   {["Couleur", "Forme", "Tissu", "Taille"].map((n) => <button key={n} className="rounded bg-muted px-2 py-1 text-xs" onClick={() => setGroups(p.variant_groups.map((x, j) => (j === gi ? { ...x, name: n } : x)))}>{n}</button>)}
                 </div>
-                <Button size="icon" variant="ghost" className="mr-auto text-destructive" onClick={() => setGroups(p.variant_groups.filter((_, j) => j !== gi))}><Trash2 className="h-4 w-4" /></Button>
+                <Button size="icon" variant="ghost" className="ml-auto text-destructive" onClick={() => setGroups(p.variant_groups.filter((_, j) => j !== gi))}><Trash2 className="h-4 w-4" /></Button>
               </div>
               <div className="space-y-2">
                 {g.values.map((v, vi) => {

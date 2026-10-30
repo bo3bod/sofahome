@@ -113,9 +113,9 @@ export function MediaUploader({
               {m.type === "video" && <span className="absolute left-1 top-1 rounded bg-secondary px-1.5 text-[10px] text-secondary-foreground">Vidéo</span>}
               <button type="button" aria-label="Supprimer" onClick={() => onChange(value.filter((_, x) => x !== i))} className="absolute left-1 bottom-8 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"><Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} /></button>
               <div className="absolute inset-x-0 bottom-0 flex justify-between bg-secondary/80 p-1">
-                <button type="button" onClick={() => move(i, -1)} className="text-secondary-foreground"><ArrowRight className="h-4 w-4" /></button>
+                <button type="button" onClick={() => move(i, -1)} className="text-secondary-foreground"><ArrowLeft className="h-4 w-4" /></button>
                 <button type="button" onClick={() => onChange(value.filter((_, x) => x !== i))} className="text-destructive"><X className="h-4 w-4" /></button>
-                <button type="button" onClick={() => move(i, 1)} className="text-secondary-foreground"><ArrowLeft className="h-4 w-4" /></button>
+                <button type="button" onClick={() => move(i, 1)} className="text-secondary-foreground"><ArrowRight className="h-4 w-4" /></button>
               </div>
             </div>
           ))}
