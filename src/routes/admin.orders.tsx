@@ -47,12 +47,19 @@ function Orders() {
     qc.invalidateQueries({ queryKey: ["orders"] });
     if (open?.id === id) setOpen({ ...open, status });
   };
-  const del = async (id: string) => {
-    if (!confirm("Supprimer la commande ?")) return;
-    await db.from("orders").delete().eq("id", id);
-    setOpen(null);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const delMany = async (ids: string[]) => {
+    if (!ids.length) return;
+    if (!confirm(ids.length === 1 ? "Supprimer la commande ?" : `Supprimer ${ids.length} commandes ?`)) return;
+    const { error } = await db.from("orders").delete().in("id", ids);
+    if (error) return toast.error(error.message);
+    toast.success(ids.length === 1 ? "Commande supprimée" : `${ids.length} commandes supprimées`);
+    setSel((s) => { const n = new Set(s); ids.forEach((i) => n.delete(i)); return n; });
+    if (open && ids.includes(open.id)) setOpen(null);
     qc.invalidateQueries({ queryKey: ["orders"] });
   };
+  const del = (id: string) => delMany([id]);
 
   const needle = search.trim().toLowerCase().replace(/^#/, "");
   const list = orders.filter(
@@ -77,14 +84,27 @@ function Orders() {
           </Select>
         </div>
       </div>
+      {sel.size > 0 && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm">
+          <span className="font-semibold">{sel.size} commande(s) sélectionnée(s)</span>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => setSel(new Set())}>Annuler</Button>
+            <Button size="sm" variant="destructive" onClick={() => delMany([...sel])}><Trash2 className="h-4 w-4" /> Supprimer</Button>
+          </div>
+        </div>
+      )}
       <div className="overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted text-muted-foreground">
-            <tr>{["N° de suivi", "Client", "Téléphone", "Ville", "Source", "Total", "Statut", "Date", "Actions"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}</tr>
+            <tr>
+              <th className="p-3"><input type="checkbox" aria-label="Tout sélectionner" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={!!list.length && list.every((o) => sel.has(o.id))} onChange={(e) => setSel(e.target.checked ? new Set(list.map((o) => o.id)) : new Set())} /></th>
+              {["N° de suivi", "Client", "Téléphone", "Ville", "Source", "Total", "Statut", "Date", "Actions"].map((h) => <th key={h} className="p-3 text-start font-medium">{h}</th>)}
+            </tr>
           </thead>
           <tbody className="divide-y">
             {list.map((o) => (
-              <tr key={o.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setOpen(o)}>
+              <tr key={o.id} className={`cursor-pointer hover:bg-muted/50 ${sel.has(o.id) ? "bg-primary/5" : ""}`} onClick={() => setOpen(o)}>
+                <td className="p-3" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Sélectionner" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={sel.has(o.id)} onChange={() => toggle(o.id)} /></td>
                 <td className="p-3 font-mono text-xs">{orderNo(o.id)}</td>
                 <td className="p-3 font-semibold">{o.customer_name}</td>
                 <td className="p-3" dir="ltr">{o.phone}</td>
@@ -97,11 +117,12 @@ function Orders() {
                   <div className="flex gap-1">
                     <Button size="icon" variant="outline" onClick={() => waOrder(o)} aria-label="WhatsApp"><WhatsAppIcon className="h-4 w-4 text-[#25D366]" /></Button>
                     <Button size="icon" variant="outline" onClick={() => printOrder(o)} aria-label="Imprimer"><Printer className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="outline" className="text-destructive hover:bg-destructive hover:text-destructive-foreground" onClick={() => del(o.id)} aria-label="Supprimer"><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </td>
               </tr>
             ))}
-            {!list.length && <tr><td colSpan={9} className="p-10 text-center text-muted-foreground">Aucune commande</td></tr>}
+            {!list.length && <tr><td colSpan={10} className="p-10 text-center text-muted-foreground">Aucune commande</td></tr>}
           </tbody>
         </table>
       </div>
