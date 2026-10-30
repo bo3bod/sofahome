@@ -114,7 +114,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name ?? "SOFAMAROC"}, tous droits réservés</div>
       </footer>
       <Sheet open={menu} onOpenChange={setMenu}>
-        <SheetContent side="left" className="w-72 p-0 [&>button:last-child]:hidden">
+        <SheetContent side="left" className="w-72 p-0 [&>button:first-child]:hidden">
           <SheetHeader className="bg-header p-5 text-header-foreground">
             <div className="flex items-center justify-between">
               <SheetTitle className="font-display text-xl text-header-foreground">Catégories</SheetTitle>
