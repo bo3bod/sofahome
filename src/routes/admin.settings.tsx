@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { TrustCard } from "@/components/admin/TrustCard";
 
 export const Route = createFileRoute("/admin/settings")({ component: SettingsPage });
 
@@ -44,6 +45,7 @@ function SettingsPage() {
           <div className="flex-1"><Field label="E-mail qui reçoit les nouvelles commandes"><Input type="email" dir="ltr" value={f.notify_email ?? ""} onChange={(e) => setF({ ...f, notify_email: e.target.value || null })} /></Field></div>
         </div>
       </Card>
+      <TrustCard />
       <PushCard />
       <Card title="Son et notifications des nouvelles commandes">
         <div className="flex items-start gap-3">

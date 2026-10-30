@@ -64,6 +64,13 @@
       "when": 1793376260054,
       "tag": "0008_product_page_reviews_maps",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793379117921,
+      "tag": "0009_trust_items",
+      "breakpoints": true
     }
   ]
 }

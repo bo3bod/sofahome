@@ -1,0 +1,1 @@
+ALTER TABLE public.settings ADD COLUMN IF NOT EXISTS trust_title text, ADD COLUMN IF NOT EXISTS trust_items jsonb;
