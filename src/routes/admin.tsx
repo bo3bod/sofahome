@@ -1,12 +1,13 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu } from "lucide-react";
+import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/admin/fields";
-import { OrderNotifier } from "@/components/admin/OrderNotifier";
+import { OrderNotifier, getOrdersSeen } from "@/components/admin/OrderNotifier";
+import { useQuery } from "@tanstack/react-query";
 import { NativePush } from "@/components/admin/NativePush";
 
 export const Route = createFileRoute("/admin")({
@@ -40,11 +41,28 @@ const GESTION = [
   { to: "/admin/echues", label: "Factures échues", icon: AlarmClock },
 ] as const;
 
+function useUnseenOrders(enabled: boolean) {
+  return useQuery({
+    queryKey: ["orders", "unseen"],
+    enabled,
+    queryFn: async () => {
+      const { count } = await supabase.from("orders").select("id", { count: "exact", head: true }).gt("created_at", getOrdersSeen());
+      return count ?? 0;
+    },
+  }).data ?? 0;
+}
+
+function CountBadge({ n }: { n: number }) {
+  if (!n) return null;
+  return <span className="ml-auto min-w-5 rounded-full bg-brand px-1.5 text-center text-[11px] font-bold leading-5 text-primary-foreground">{n > 99 ? "99+" : n}</span>;
+}
+
 function AdminLayout() {
   const [state, setState] = useState<"loading" | "out" | "denied" | "ok">("loading");
   const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
   const nav = useNavigate();
+  const unseen = useUnseenOrders(state === "ok");
 
   const check = async () => {
     const { data } = await supabase.auth.getUser();
@@ -87,6 +105,7 @@ function AdminLayout() {
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: "exact" in n }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm opacity-75 transition hover:bg-sidebar-accent hover:opacity-100" activeProps={{ className: "!opacity-100 bg-sidebar-primary text-sidebar-primary-foreground hover:!bg-sidebar-primary" }}>
               <n.icon className="h-4 w-4" /> {n.label}
+              {n.to === "/admin/orders" && <CountBadge n={unseen} />}
             </Link>
           ))}
           <div className="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-widest opacity-50">Gestion</div>
@@ -104,6 +123,10 @@ function AdminLayout() {
           <div className="flex-1" />
           <div className="flex items-center gap-2">
             <a href="/" target="_blank" className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm hover:bg-muted"><ExternalLink className="h-4 w-4" /> Site</a>
+            <Link to="/admin/orders" className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Notifications">
+              <Bell className="h-5 w-5" />
+              {unseen > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-5 text-primary-foreground">{unseen > 99 ? "99+" : unseen}</span>}
+            </Link>
             <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="Mode">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
             <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); nav({ to: "/admin", replace: true }); }} aria-label="Déconnexion"><LogOut className="h-4 w-4" /></Button>
           </div>
