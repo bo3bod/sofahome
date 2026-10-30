@@ -19,7 +19,7 @@ function Categories() {
   const [picked, setPicked] = useState<string[]>([]);
   const cats = Array.from(new Set(products.map(catOf).filter(Boolean)));
 
-  const setCat = async (ids: string[], value: string | null) => {
+  const setCat = async (ids: string[], value: string) => {
     const { error } = await db.from("products").update({ category: value }).in("id", ids);
     if (error) { toast.error(error.message); return false; }
     inv("products"); return true;
@@ -32,7 +32,7 @@ function Categories() {
   };
   const remove = async (c: string) => {
     if (!confirm(`Supprimer la catégorie « ${c}» ? Les produits resteront sans catégorie.`)) return;
-    if (await setCat(idsIn(c), null)) toast.success("Supprimé");
+    if (await setCat(idsIn(c), "")) toast.success("Supprimé");
   };
   const create = async () => {
     if (!newName.trim() || picked.length === 0) return toast.error("Saisissez un nom et choisissez au moins un produit");
