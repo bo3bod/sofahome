@@ -32,6 +32,8 @@ import { Route as AdminSlidersRouteImport } from './routes/admin.sliders'
 import { Route as AdminStockRouteImport } from './routes/admin.stock'
 import { Route as CategoryNameRouteImport } from './routes/category.$name'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as SuiviIndexRouteImport } from './routes/suivi.index'
+import { Route as SuiviIdRouteImport } from './routes/suivi.$id'
 import { Route as AdminDocsKindRouteImport } from './routes/admin.docs.$kind'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
 import { Route as AdminProductsIdRouteImport } from './routes/admin.products.$id'
@@ -151,6 +153,16 @@ const ProductSlugRoute = ProductSlugRouteImport.update({
   path: '/product/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuiviIndexRoute = SuiviIndexRouteImport.update({
+  id: '/suivi/',
+  path: '/suivi/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuiviIdRoute = SuiviIdRouteImport.update({
+  id: '/suivi/$id',
+  path: '/suivi/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminDocsKindRoute = AdminDocsKindRouteImport.update({
   id: '/docs/$kind',
   path: '/docs/$kind',
@@ -190,7 +202,9 @@ export interface FileRoutesByFullPath {
   '/admin/stock': typeof AdminStockRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
+  '/suivi/$id': typeof SuiviIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/suivi/': typeof SuiviIndexRoute
   '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
@@ -217,7 +231,9 @@ export interface FileRoutesByTo {
   '/admin/stock': typeof AdminStockRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
+  '/suivi/$id': typeof SuiviIdRoute
   '/admin': typeof AdminIndexRoute
+  '/suivi': typeof SuiviIndexRoute
   '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products': typeof AdminProductsIndexRoute
@@ -246,7 +262,9 @@ export interface FileRoutesById {
   '/admin/stock': typeof AdminStockRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
+  '/suivi/$id': typeof SuiviIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/suivi/': typeof SuiviIndexRoute
   '/admin/docs/$kind': typeof AdminDocsKindRoute
   '/admin/products/$id': typeof AdminProductsIdRoute
   '/admin/products/': typeof AdminProductsIndexRoute
@@ -276,7 +294,9 @@ export interface FileRouteTypes {
     | '/admin/stock'
     | '/category/$name'
     | '/product/$slug'
+    | '/suivi/$id'
     | '/admin/'
+    | '/suivi/'
     | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products/'
@@ -303,7 +323,9 @@ export interface FileRouteTypes {
     | '/admin/stock'
     | '/category/$name'
     | '/product/$slug'
+    | '/suivi/$id'
     | '/admin'
+    | '/suivi'
     | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products'
@@ -331,7 +353,9 @@ export interface FileRouteTypes {
     | '/admin/stock'
     | '/category/$name'
     | '/product/$slug'
+    | '/suivi/$id'
     | '/admin/'
+    | '/suivi/'
     | '/admin/docs/$kind'
     | '/admin/products/$id'
     | '/admin/products/'
@@ -348,6 +372,8 @@ export interface RootRouteChildren {
   ThankYouRoute: typeof ThankYouRoute
   CategoryNameRoute: typeof CategoryNameRoute
   ProductSlugRoute: typeof ProductSlugRoute
+  SuiviIdRoute: typeof SuiviIdRoute
+  SuiviIndexRoute: typeof SuiviIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -513,6 +539,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/suivi/': {
+      id: '/suivi/'
+      path: '/suivi'
+      fullPath: '/suivi/'
+      preLoaderRoute: typeof SuiviIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suivi/$id': {
+      id: '/suivi/$id'
+      path: '/suivi/$id'
+      fullPath: '/suivi/$id'
+      preLoaderRoute: typeof SuiviIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/docs/$kind': {
       id: '/admin/docs/$kind'
       path: '/docs/$kind'
@@ -588,6 +628,8 @@ const rootRouteChildren: RootRouteChildren = {
   ThankYouRoute: ThankYouRoute,
   CategoryNameRoute: CategoryNameRoute,
   ProductSlugRoute: ProductSlugRoute,
+  SuiviIdRoute: SuiviIdRoute,
+  SuiviIndexRoute: SuiviIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -175,6 +175,7 @@ export type Database = {
           city: string
           created_at: string
           customer_name: string
+          delivered_at: string | null
           id: string
           items: Json
           notes: string | null
@@ -188,6 +189,7 @@ export type Database = {
           city: string
           created_at?: string
           customer_name: string
+          delivered_at?: string | null
           id?: string
           items?: Json
           notes?: string | null
@@ -201,6 +203,7 @@ export type Database = {
           city?: string
           created_at?: string
           customer_name?: string
+          delivered_at?: string | null
           id?: string
           items?: Json
           notes?: string | null
@@ -344,6 +347,8 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          order_id: string | null
+          photos: Json
           product_id: string
           quality: number | null
           rating: number
@@ -358,6 +363,8 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          order_id?: string | null
+          photos?: Json
           product_id: string
           quality?: number | null
           rating: number
@@ -372,6 +379,8 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          order_id?: string | null
+          photos?: Json
           product_id?: string
           quality?: number | null
           rating?: number
@@ -401,6 +410,7 @@ export type Database = {
           maps_query: string | null
           notify_email: string | null
           notify_sound_url: string | null
+          review_delay_minutes: number
           store_address: string | null
           store_name: string
           theme: Json
@@ -422,6 +432,7 @@ export type Database = {
           maps_query?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
+          review_delay_minutes?: number
           store_address?: string | null
           store_name?: string
           theme?: Json
@@ -443,6 +454,7 @@ export type Database = {
           maps_query?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
+          review_delay_minutes?: number
           store_address?: string | null
           store_name?: string
           theme?: Json
