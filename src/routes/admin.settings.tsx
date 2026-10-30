@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Save, MessageCircle, Mail, Store, KeyRound } from "lucide-react";
-import { db, useSettings, useInvalidate } from "@/lib/data";
+import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload } from "lucide-react";
+import { db, useSettings, useInvalidate, uploadMedia } from "@/lib/data";
+import { playOrderSound } from "@/components/admin/OrderNotifier";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
@@ -13,8 +14,8 @@ export const Route = createFileRoute("/admin/settings")({ component: SettingsPag
 function SettingsPage() {
   const { data: s } = useSettings();
   const inv = useInvalidate();
-  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", notify_email: "" as string | null });
-  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, notify_email: s.notify_email }); }, [s]);
+  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", notify_email: "" as string | null, notify_sound_url: null as string | null });
+  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, notify_email: s.notify_email, notify_sound_url: s.notify_sound_url ?? null }); }, [s]);
   const save = async () => {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
     const { error } = await db.from("settings").update({ ...f, whatsapp, updated_at: new Date().toISOString() }).eq("id", 1);
@@ -38,6 +39,28 @@ function SettingsPage() {
         <div className="flex items-start gap-3">
           <Mail className="mt-7 h-6 w-6 text-primary" />
           <div className="flex-1"><Field label="E-mail qui reçoit les nouvelles commandes"><Input type="email" dir="ltr" value={f.notify_email ?? ""} onChange={(e) => setF({ ...f, notify_email: e.target.value || null })} /></Field></div>
+        </div>
+      </Card>
+      <Card title="Son et notifications des nouvelles commandes">
+        <div className="flex items-start gap-3">
+          <Bell className="mt-1 h-6 w-6 text-primary" />
+          <div className="flex-1 space-y-3 text-sm">
+            <p className="text-muted-foreground">Quand l'admin est ouvert, chaque nouvelle commande joue ce son et affiche une notification sur l'appareil.</p>
+            <div>Son actuel : <b>{f.notify_sound_url ? "Personnalisé" : "Bip par défaut"}</b></div>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 hover:bg-muted">
+                <Upload className="h-4 w-4" /> Choisir un son depuis l'appareil
+                <input type="file" accept="audio/*" className="hidden" onChange={async (e) => {
+                  const file = e.target.files?.[0]; if (!file) return;
+                  try { const m = await uploadMedia(file); setF((x) => ({ ...x, notify_sound_url: m.url })); toast.success("Son chargé — pensez à Enregistrer"); }
+                  catch (err: any) { toast.error(err.message ?? "Échec"); }
+                }} />
+              </label>
+              <Button variant="outline" onClick={() => playOrderSound(f.notify_sound_url)}><Play className="h-4 w-4" /> Tester</Button>
+              {f.notify_sound_url && <Button variant="ghost" onClick={() => setF({ ...f, notify_sound_url: null })}>Revenir au bip</Button>}
+              <Button variant="outline" onClick={async () => { if (!("Notification" in window)) return toast.error("Non supporté sur cet appareil"); const r = await Notification.requestPermission(); r === "granted" ? new Notification("Notifications activées", { body: "SOFAMAROC" }) : toast.error("Notifications refusées dans le navigateur"); }}><Bell className="h-4 w-4" /> Activer les notifications</Button>
+            </div>
+          </div>
         </div>
       </Card>
       <Card title="Boutique">
