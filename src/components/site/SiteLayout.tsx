@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X } from "lucide-react";
+import { ShoppingBag, Tag, Phone, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X, Facebook, Instagram, Youtube, Mail } from "lucide-react";
+import { WhatsAppIcon, TikTokIcon } from "./BrandIcons";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -88,11 +89,33 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             {s?.logo_url && <img src={s.logo_url} alt={s.store_name} className="mb-4 h-16 w-16 object-contain" />}
             <div className="font-display text-3xl font-light tracking-[0.3em]">{s?.store_name ?? "SOFAMAROC"}</div>
             <div className="mt-2 text-xs tracking-[0.4em] opacity-70">SOFA DESIGNS</div>
-            {s?.whatsapp && (
-              <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="WhatsApp">
-                <Phone className="h-4 w-4" strokeWidth={1.5} />
-              </a>
-            )}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+              {s?.whatsapp && (
+                <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="WhatsApp">
+                  <WhatsAppIcon className="h-4 w-4" />
+                </a>
+              )}
+              {s?.facebook && (
+                <a href={s.facebook} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="Facebook">
+                  <Facebook className="h-4 w-4" strokeWidth={1.5} />
+                </a>
+              )}
+              {s?.instagram && (
+                <a href={s.instagram} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="Instagram">
+                  <Instagram className="h-4 w-4" strokeWidth={1.5} />
+                </a>
+              )}
+              {s?.tiktok && (
+                <a href={s.tiktok} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="TikTok">
+                  <TikTokIcon className="h-4 w-4" />
+                </a>
+              )}
+              {s?.youtube && (
+                <a href={s.youtube} target="_blank" rel="noreferrer" className="flex h-10 w-10 items-center justify-center rounded-full border border-header-foreground/30 hover:border-brand hover:text-brand" aria-label="YouTube">
+                  <Youtube className="h-4 w-4" strokeWidth={1.5} />
+                </a>
+              )}
+            </div>
           </div>
           <FooterCol title="Liens utiles">
             <Link to="/" className="hover:text-brand">Accueil</Link>
@@ -107,6 +130,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
           </FooterCol>
           <FooterCol title="Service client">
             <Link to="/cart" className="hover:text-brand">Panier</Link>
+            {s?.contact_email && <a href={`mailto:${s.contact_email}`} className="flex items-center gap-2 hover:text-brand" dir="ltr"><Mail className="h-4 w-4 shrink-0" strokeWidth={1.5} /> {s.contact_email}</a>}
             {s?.whatsapp && <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" className="hover:text-brand">Contactez-nous</a>}
             {s?.whatsapp && <span className="font-bold">Appelez-nous : <span dir="ltr">+{s.whatsapp}</span></span>}
           </FooterCol>
