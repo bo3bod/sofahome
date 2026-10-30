@@ -34,7 +34,7 @@ function Stock() {
     await db.from("products").update({ [k]: v }).eq("id", p.id);
     qc.invalidateQueries({ queryKey: ["products"] });
   };
-  const print = () => printDocument({ title: "État du stock", number: new Date().toLocaleDateString("fr-FR"), date: "", store: s?.store_name ?? "SOFAMAROC",
+  const print = () => printDocument({ title: "État du stock", number: new Date().toLocaleDateString("fr-FR"), date: "", store: s?.store_name || cachedStoreName(),
     customer: { name: "—", phone: "", city: "", address: "" }, items: (products as any[]).map((p) => ({ title: p.title, qty: p.stock ?? 0, price: Number(p.price) })), total: value });
 
   return (

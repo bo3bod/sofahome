@@ -30,10 +30,10 @@ function DocsPage() {
   const list = all.filter((d) => d.kind === kind && (!search || `${d.number} ${d.customer_name} ${d.phone}`.toLowerCase().includes(search.toLowerCase())));
   const refresh = () => qc.invalidateQueries({ queryKey: ["documents"] });
 
-  const print = (d: Doc) => printDocument({ title: KINDS[d.kind].title, number: d.number, date: new Date(d.doc_date).toLocaleDateString("fr-FR"), store: s?.store_name ?? "SOFAMAROC",
+  const print = (d: Doc) => printDocument({ title: KINDS[d.kind].title, number: d.number, date: new Date(d.doc_date).toLocaleDateString("fr-FR"), store: s?.store_name || cachedStoreName(),
     customer: { name: d.customer_name, phone: d.phone, city: d.city, address: d.address }, items: d.items, total: Number(d.total),
     extra: d.due_date ? `Échéance : ${new Date(d.due_date).toLocaleDateString("fr-FR")}` : d.notes });
-  const wa = (d: Doc) => window.open(waLink(d.phone, `Bonjour ${d.customer_name},\n${KINDS[d.kind].title} N° ${d.number}\n${d.items.map((i) => `• ${i.title} × ${i.qty} — ${formatMAD(i.qty * i.price)}`).join("\n")}\nTotal : ${formatMAD(Number(d.total))}\n${s?.store_name ?? "SOFAMAROC"}`), "_blank");
+  const wa = (d: Doc) => window.open(waLink(d.phone, `Bonjour ${d.customer_name},\n${KINDS[d.kind].title} N° ${d.number}\n${d.items.map((i) => `• ${i.title} × ${i.qty} — ${formatMAD(i.qty * i.price)}`).join("\n")}\nTotal : ${formatMAD(Number(d.total))}\n${s?.store_name || cachedStoreName()}`), "_blank");
   const convert = async (d: Doc, to: DocKind) => {
     const due = to === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null;
     const { error } = await db.from("documents").insert({ kind: to, number: nextNumber(to, all), customer_name: d.customer_name, phone: d.phone, city: d.city, address: d.address, items: d.items, total: d.total, status: KINDS[to].statuses[0], due_date: due, source_id: d.id, notes: `Depuis ${d.number}` });

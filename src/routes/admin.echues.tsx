@@ -1,3 +1,4 @@
+import { cachedStoreName } from "@/lib/data";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, Printer, Banknote } from "lucide-react";
 import { useSettings } from "@/lib/data";
@@ -38,8 +39,8 @@ function Echues() {
                 <td className="p-3 font-bold text-destructive">{days} j</td>
                 <td className="whitespace-nowrap p-3 font-bold">{formatMAD(due)}</td>
                 <td className="p-3"><div className="flex gap-1">
-                  <Button size="icon" variant="outline" disabled={!d.phone} aria-label="Relance WhatsApp" onClick={() => window.open(waLink(d.phone, `Bonjour ${d.customer_name},\nNous vous rappelons que la facture N° ${d.number} est échue depuis ${days} jours.\nReste à payer : ${formatMAD(due)}.\nMerci — ${s?.store_name ?? "SOFAMAROC"}`), "_blank")}><WhatsAppIcon className="h-4 w-4 text-[#25D366]" /></Button>
-                  <Button size="icon" variant="outline" aria-label="Imprimer" onClick={() => printDocument({ title: "Relance — Facture échue", number: d.number, date: new Date().toLocaleDateString("fr-FR"), store: s?.store_name ?? "SOFAMAROC", customer: { name: d.customer_name, phone: d.phone, city: d.city, address: d.address }, items: d.items, total: due, extra: `Échue depuis ${days} jours` })}><Printer className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="outline" disabled={!d.phone} aria-label="Relance WhatsApp" onClick={() => window.open(waLink(d.phone, `Bonjour ${d.customer_name},\nNous vous rappelons que la facture N° ${d.number} est échue depuis ${days} jours.\nReste à payer : ${formatMAD(due)}.\nMerci — ${s?.store_name || cachedStoreName()}`), "_blank")}><WhatsAppIcon className="h-4 w-4 text-[#25D366]" /></Button>
+                  <Button size="icon" variant="outline" aria-label="Imprimer" onClick={() => printDocument({ title: "Relance — Facture échue", number: d.number, date: new Date().toLocaleDateString("fr-FR"), store: s?.store_name || cachedStoreName(), customer: { name: d.customer_name, phone: d.phone, city: d.city, address: d.address }, items: d.items, total: due, extra: `Échue depuis ${days} jours` })}><Printer className="h-4 w-4" /></Button>
                   <Link to="/admin/encaissements"><Button size="sm"><Banknote className="h-4 w-4" /> Encaisser</Button></Link>
                 </div></td>
               </tr>

@@ -36,10 +36,10 @@ function Releves() {
   let run = 0;
   const withBal = lines.map((l) => ({ ...l, bal: (run += l.debit - l.credit) }));
 
-  const printReleve = () => printDocument({ title: "Relevé de compte", number: client, date: new Date().toLocaleDateString("fr-FR"), store: s?.store_name ?? "SOFAMAROC",
+  const printReleve = () => printDocument({ title: "Relevé de compte", number: client, date: new Date().toLocaleDateString("fr-FR"), store: s?.store_name || cachedStoreName(),
     customer: { name: client, phone: "", city: "", address: "" },
     items: withBal.map((l) => ({ title: `${new Date(l.date).toLocaleDateString("fr-FR")} — ${l.label}`, qty: 1, price: l.debit - l.credit })), total: run, extra: "Solde restant dû" });
-  const printBalance = () => printDocument({ title: "Balance âgée", number: new Date().toLocaleDateString("fr-FR"), date: "", store: s?.store_name ?? "SOFAMAROC",
+  const printBalance = () => printDocument({ title: "Balance âgée", number: new Date().toLocaleDateString("fr-FR"), date: "", store: s?.store_name || cachedStoreName(),
     customer: { name: "Tous les clients", phone: "", city: "", address: "" },
     items: rows.map((r) => ({ title: r.c, detail: BUCKETS.map((n, i) => `${n}: ${formatMAD(r.b[i])}`).join(" · "), qty: 1, price: r.total })), total: rows.reduce((t, r) => t + r.total, 0) });
 
