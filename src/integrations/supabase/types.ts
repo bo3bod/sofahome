@@ -410,6 +410,7 @@ export type Database = {
           maps_query: string | null
           notify_email: string | null
           notify_sound_url: string | null
+          product_layout: Json | null
           review_delay_minutes: number
           store_address: string | null
           store_name: string
@@ -432,6 +433,7 @@ export type Database = {
           maps_query?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
+          product_layout?: Json | null
           review_delay_minutes?: number
           store_address?: string | null
           store_name?: string
@@ -454,6 +456,7 @@ export type Database = {
           maps_query?: string | null
           notify_email?: string | null
           notify_sound_url?: string | null
+          product_layout?: Json | null
           review_delay_minutes?: number
           store_address?: string | null
           store_name?: string

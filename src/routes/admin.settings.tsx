@@ -12,6 +12,7 @@ import { Card, Field, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { TrustCard } from "@/components/admin/TrustCard";
+import { LayoutCard } from "@/components/admin/LayoutCard";
 
 export const Route = createFileRoute("/admin/settings")({ component: SettingsPage });
 
@@ -45,6 +46,7 @@ function SettingsPage() {
           <div className="flex-1"><Field label="E-mail qui reçoit les nouvelles commandes"><Input type="email" dir="ltr" value={f.notify_email ?? ""} onChange={(e) => setF({ ...f, notify_email: e.target.value || null })} /></Field></div>
         </div>
       </Card>
+      <LayoutCard />
       <TrustCard />
       <PushCard />
       <Card title="Son et notifications des nouvelles commandes">

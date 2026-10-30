@@ -17,3 +17,4 @@
 - `/admin` is a client-only layout that shows its own login; the first account to sign up becomes admin via a DB trigger.
 - Customer reviews are inserted directly by anonymous visitors with `approved=false` (RLS-enforced) and only appear after admin approval in `/admin/reviews`.
 - Favorites are device-local (localStorage via `src/lib/favorites.tsx`); no customer accounts exist.
+- Product page section order/visibility comes from `settings.product_layout` via `src/lib/productLayout.ts`; new product-page blocks must be registered there so the admin can place them.
