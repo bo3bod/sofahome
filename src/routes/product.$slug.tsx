@@ -149,6 +149,7 @@ function ProductPage() {
                 </div>
               )}
             </div>
+          </div>
           </div>),
           options: (<div key="options">
 
@@ -221,6 +222,7 @@ function ProductPage() {
                 <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
               </div>
             </div>
+          </div>
           </div>
           </div>),
           buttons: (<div key="buttons">
@@ -301,6 +303,7 @@ function ProductPage() {
               ))}
             </div>
           )}
+        </div>
           ),
           info: <div>{layout.info.filter((x) => !x.hidden).map((x) => info[x.key])}</div>,
           trust: <TrustBadges />,
