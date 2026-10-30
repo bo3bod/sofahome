@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { MessageSquareQuote, createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ const NAV = [
   { to: "/admin/orders", label: "Commandes", icon: ClipboardList },
   { to: "/admin/products", label: "Produits", icon: Package },
   { to: "/admin/categories", label: "Catégories", icon: Tags },
+  { to: "/admin/reviews", label: "Avis clients", icon: MessageSquareQuote },
   { to: "/admin/sliders", label: "Sliders", icon: Images },
   { to: "/admin/home", label: "Design de la page d'accueil", icon: LayoutTemplate },
   { to: "/admin/appearance", label: "Couleurs et boutons", icon: Palette },
