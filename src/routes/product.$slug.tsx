@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Box, ShoppingCart, Zap, Check, Banknote, Truck, ShieldCheck, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
+import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useProducts, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
@@ -8,6 +8,7 @@ import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
 import { WhatsAppIcon, CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
+import { TrustBadges } from "@/components/site/TrustBadges";
 import { ModelViewer } from "@/components/site/ModelViewer";
 import { ARCamera } from "@/components/site/ARCamera";
 import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
@@ -290,11 +291,8 @@ function ProductPage() {
               )}
             </div>
           )}
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Banknote className="h-5 w-5" strokeWidth={1.5} />Paiement à la livraison</div>
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><Truck className="h-5 w-5" strokeWidth={1.5} />Livraison dans toutes les villes</div>
-            <div className="flex flex-col items-center gap-1 rounded-xl border p-3"><ShieldCheck className="h-5 w-5" strokeWidth={1.5} />Qualité garantie</div>
-          </div>
+          <TrustBadges />
+
         </div>
       </div>
 
