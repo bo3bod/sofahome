@@ -67,21 +67,49 @@ function SliderEditor({ initial }: { initial: Slider }) {
           <div className="text-sm font-semibold">Textes des diapositives (optionnel)</div>
           {s.items.map((m, i) => {
             const upd = (patch: any) => setS({ ...s, items: s.items.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+            const brand = m.brand ?? [];
+            const setBrand = (b: typeof brand) => upd({ brand: b });
             return (
-              <div key={i} className="grid gap-2 rounded-lg bg-muted/50 p-2 md:grid-cols-[48px_1fr_1fr_1fr_1fr]">
-                {m.type === "video" ? <video src={m.url} muted className="h-12 w-12 rounded object-cover" /> : <img src={m.url} alt="" className="h-12 w-12 rounded object-cover" />}
-                <Input placeholder="Titre" value={m.title ?? ""} onChange={(e) => upd({ title: e.target.value })} />
-                <Input placeholder="Sous-titre" value={m.subtitle ?? ""} onChange={(e) => upd({ subtitle: e.target.value })} />
-                <Input placeholder="Texte du bouton" value={m.button_text ?? ""} onChange={(e) => upd({ button_text: e.target.value })} />
-                <Input placeholder="Lien du bouton" dir="ltr" value={m.button_link ?? ""} onChange={(e) => upd({ button_link: e.target.value })} />
+              <div key={i} className="space-y-2 rounded-lg bg-muted/50 p-2">
+                <div className="grid gap-2 md:grid-cols-[48px_1fr_1fr_1fr_1fr]">
+                  {m.type === "video" ? <video src={m.url} muted className="h-12 w-12 rounded object-cover" /> : <img src={m.url} alt="" className="h-12 w-12 rounded object-cover" />}
+                  <Input placeholder="Titre" value={m.title ?? ""} onChange={(e) => upd({ title: e.target.value })} />
+                  <Input placeholder="Sous-titre" value={m.subtitle ?? ""} onChange={(e) => upd({ subtitle: e.target.value })} />
+                  <Input placeholder="Texte du bouton" value={m.button_text ?? ""} onChange={(e) => upd({ button_text: e.target.value })} />
+                  <Input placeholder="Lien du bouton" dir="ltr" value={m.button_link ?? ""} onChange={(e) => upd({ button_link: e.target.value })} />
+                </div>
+                <div className="rounded-md border bg-background p-2">
+                  <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    Nom de marque (chaque morceau a sa couleur)
+                    <label className="ml-auto flex items-center gap-1 font-normal">Taille px <Input type="number" className="h-7 w-20" value={m.brand_size ?? 64} onChange={(e) => upd({ brand_size: Number(e.target.value) })} /></label>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {brand.map((seg, k) => (
+                      <div key={k} className="flex items-center gap-1 rounded border p-1">
+                        <Input className="h-7 w-28" value={seg.text} onChange={(e) => setBrand(brand.map((x, j) => (j === k ? { ...x, text: e.target.value } : x)))} />
+                        <input type="color" className="h-7 w-8 cursor-pointer rounded" value={seg.color} onChange={(e) => setBrand(brand.map((x, j) => (j === k ? { ...x, color: e.target.value } : x)))} />
+                        <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => setBrand(brand.filter((_, j) => j !== k))}><Trash2 className="h-3 w-3" /></Button>
+                      </div>
+                    ))}
+                    <Button size="sm" variant="outline" onClick={() => setBrand(brand.length ? [...brand, { text: "", color: "#d90429" }] : [{ text: "SOFA", color: "#ffffff" }, { text: "MAROC", color: "#d90429" }])}><Plus className="h-4 w-4" /> Morceau de texte</Button>
+                    <Button size="sm" variant="outline" disabled={!brand.length} onClick={() => setBrand(brand.flatMap((x) => [...x.text].map((ch) => ({ text: ch, color: x.color }))))}>Séparer en lettres</Button>
+                  </div>
+                </div>
               </div>
             );
           })}
         </div>
       )}
       <div className="mt-5 overflow-hidden rounded-xl border">
-        <div className="bg-muted px-3 py-1 text-xs text-muted-foreground">Aperçu</div>
-        <MediaSlider slider={s} />
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-muted px-3 py-1 text-xs text-muted-foreground">
+          <span>Aperçu — faites glisser les textes et boutons à la souris, ou utilisez les flèches (Maj = pas de 5)</span>
+          <button className="underline" onClick={() => setS({ ...s, items: s.items.map((x) => ({ ...x, pos: undefined })) })}>Réinitialiser les positions</button>
+        </div>
+        <MediaSlider
+          slider={s}
+          editable
+          onMove={(idx, key, pos) => setS((cur) => ({ ...cur, items: cur.items.map((x, j) => (j === idx ? { ...x, pos: { ...x.pos, [key]: pos } } : x)) }))}
+        />
       </div>
     </Card>
   );
