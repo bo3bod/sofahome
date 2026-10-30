@@ -9,6 +9,7 @@ import { Field } from "@/components/admin/fields";
 import { OrderNotifier, getOrdersSeen } from "@/components/admin/OrderNotifier";
 import { useQuery } from "@tanstack/react-query";
 import { NativePush } from "@/components/admin/NativePush";
+import logoAsset from "@/assets/sofamaroc-logo.png.asset.json";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -81,7 +82,18 @@ function AdminLayout() {
   const toggleDark = () => { localStorage.setItem("admin-dark", dark ? "0" : "1"); setDark(!dark); };
 
   const wrap = (c: React.ReactNode) => <div className={`${dark ? "dark" : ""}`}><div className="min-h-screen bg-background text-foreground">{c}</div></div>;
-  if (state === "loading") return wrap(<div className="flex min-h-screen items-center justify-center text-muted-foreground">...</div>);
+  if (state === "loading")
+    return (
+      <>
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-secondary md:hidden">
+          <div className="absolute h-56 w-56 animate-pulse rounded-full bg-brand/25 blur-3xl" />
+          <img src={logoAsset.url} alt="SOFAMAROC" className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
+          <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-secondary-foreground animate-in fade-in slide-in-from-bottom-2 duration-1000">SOFAMAROC</div>
+          <div className="relative mt-4 h-0.5 w-16 animate-pulse rounded-full bg-brand" />
+        </div>
+        <div className="hidden md:block">{wrap(<div className="flex min-h-screen items-center justify-center text-muted-foreground">...</div>)}</div>
+      </>
+    );
   if (state === "out") return wrap(<Login />);
   if (state === "denied")
     return wrap(
