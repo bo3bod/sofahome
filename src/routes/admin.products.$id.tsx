@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { FoamIcon, WoodFoamIcon, SpringIcon } from "@/components/site/Composition";
 
 export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
 
@@ -84,6 +85,38 @@ function EditProduct() {
           </div>
         )}
         <div className="mt-4"><Field label="Description"><Textarea rows={6} value={p.description} onChange={(e) => set("description", e.target.value)} /></Field></div>
+      </Card>
+
+      <Card title="Composition (icônes affichées sur la page du produit)">
+        {(() => {
+          const c = p.composition ?? {};
+          const setC = (patch: Partial<NonNullable<Product["composition"]>>) => set("composition", { ...c, ...patch });
+          const opt = (on: boolean, onClick: () => void, icon: React.ReactNode, label: string) => (
+            <button key={label} type="button" onClick={onClick} className={`flex w-32 flex-col items-center gap-1.5 rounded-xl border-2 p-3 text-xs font-semibold transition ${on ? "border-brand bg-brand/5" : "border-border"}`}>
+              <span className="text-brand">{icon}</span>{label}
+              <span className={`mt-1 h-4 w-4 rounded border-2 ${on ? "border-brand bg-brand" : "border-muted-foreground"}`} />
+            </button>
+          );
+          return (
+            <div className="space-y-4">
+              <div>
+                <div className="mb-2 text-sm font-medium">Rembourrage</div>
+                <div className="flex flex-wrap gap-3">
+                  {opt(c.filling === "foam", () => setC({ filling: c.filling === "foam" ? null : "foam" }), <FoamIcon />, "100% mousse")}
+                  {opt(c.filling === "wood_foam", () => setC({ filling: c.filling === "wood_foam" ? null : "wood_foam" }), <WoodFoamIcon />, "Bois & mousse")}
+                </div>
+              </div>
+              <div>
+                <div className="mb-2 text-sm font-medium">Ressorts</div>
+                <div className="flex flex-wrap gap-3">
+                  {opt(c.springs === true, () => setC({ springs: c.springs === true ? null : true }), <SpringIcon />, "Avec ressorts")}
+                  {opt(c.springs === false, () => setC({ springs: c.springs === false ? null : false }), <SpringIcon off />, "Sans ressorts")}
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">Cliquez à nouveau sur une case cochée pour la décocher (rien ne s'affichera).</p>
+            </div>
+          );
+        })()}
       </Card>
 
       <Card title="Caractéristiques (tableau des spécifications)" actions={<Button size="sm" variant="outline" onClick={() => set("specs", [...(p.specs ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> Ligne</Button>}>

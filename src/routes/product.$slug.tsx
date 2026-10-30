@@ -9,6 +9,7 @@ import { useCart } from "@/lib/cart";
 import { WhatsAppIcon, CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
 import { TrustBadges } from "@/components/site/TrustBadges";
+import { CompositionBadges } from "@/components/site/Composition";
 import { ModelViewer } from "@/components/site/ModelViewer";
 import { ARCamera } from "@/components/site/ARCamera";
 import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
@@ -168,6 +169,7 @@ function ProductPage() {
           </div>
           <div className="mt-5 border-t pt-4">
             {p.sku && <div className="text-sm"><span className="border-b border-brand">Réf</span> : {p.sku}</div>}
+            <CompositionBadges c={p.composition} />
             <div className="mt-2 flex items-start justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
