@@ -25,9 +25,9 @@ export const getTracking = createServerFn({ method: "GET" })
       status: o.status as string,
       total: Number(o.total),
       created_at: o.created_at as string,
-      items: (o.items ?? []).map((i: any): { product_id: string; title: string; qty: number; image: string | null } => ({ product_id: String(i.product_id), title: String(i.title), qty: Number(i.qty), image: i.image ?? null })),
+      items: ((o.items ?? []) as any[]).map((i): { product_id: string; title: string; qty: number; image: string | null } => ({ product_id: String(i.product_id), title: String(i.title), qty: Number(i.qty), image: i.image ?? null })),
       reviewOpensAt: opens,
-      reviewed: (done ?? []).map((r: any) => r.product_id as string),
+      reviewed: ((done ?? []) as any[]).map((r) => String(r.product_id)),
     };
   });
 
