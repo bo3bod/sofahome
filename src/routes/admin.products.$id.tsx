@@ -134,6 +134,19 @@ function EditProduct() {
         </div>
       </Card>
 
+      <Card title="Dimensions (mesures sur l'image du produit)" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => set("dimensions", [...(p.dimensions ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> Ligne</Button>}>
+        <div className="space-y-2">
+          {(p.dimensions ?? []).map((x, i) => (
+            <div key={i} className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+              <Input placeholder="Ex. : Longueur totale" value={x.label} onChange={(e) => set("dimensions", p.dimensions!.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
+              <Input placeholder="Ex. : 220 cm" value={x.value} onChange={(e) => set("dimensions", p.dimensions!.map((y, j) => (j === i ? { ...y, value: e.target.value } : y)))} />
+              <Button size="icon" variant="ghost" className="text-destructive" onClick={() => set("dimensions", p.dimensions!.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+            </div>
+          ))}
+          {!p.dimensions?.length && <p className="text-xs text-muted-foreground">Ajoutez les mesures à afficher (ex. : Longueur totale, Largeur, Hauteur d'assise...). Une icône de mètre apparaît sur l'image du produit ; le client appuie dessus pour voir ces mesures.</p>}
+        </div>
+      </Card>
+
       <Card title="Images et vidéos" collapsible defaultOpen={false}>
         <MediaUploader value={p.media} onChange={(m) => set("media", m)} />
       </Card>
