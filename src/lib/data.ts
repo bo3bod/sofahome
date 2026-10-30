@@ -56,6 +56,7 @@ export type Product = {
   delivery_note?: string;
   sku?: string | null;
   composition?: { filling?: "foam" | "wood_foam" | null; springs?: boolean | null };
+  dimensions?: { label: string; value: string }[];
   category?: string;
   active: boolean;
   position: number;
