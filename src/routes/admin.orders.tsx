@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { MessageCircle, Phone, Trash2 } from "lucide-react";
 import { db, type Order } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
-import { formatMAD } from "@/lib/pricing";
+import { formatMAD, orderNo } from "@/lib/pricing";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ function Orders() {
     const ch = supabase
       .channel(`orders-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (p) => {
-        if (p.eventType === "INSERT") toast.success(`Nouvelle commande de ${(p.new as any).customer_name}`);
+        
         qc.invalidateQueries({ queryKey: ["orders"] });
       })
       .subscribe();
@@ -70,14 +70,14 @@ function Orders() {
           <tbody className="divide-y">
             {list.map((o) => (
               <tr key={o.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setOpen(o)}>
-                <td className="p-3 font-mono text-xs">{o.id.slice(0, 6).toUpperCase()}</td>
+                <td className="p-3 font-mono text-xs">#{orderNo(o.id)}</td>
                 <td className="p-3 font-semibold">{o.customer_name}</td>
                 <td className="p-3" dir="ltr">{o.phone}</td>
                 <td className="p-3">{o.city}</td>
                 <td className="p-3">{o.source === "whatsapp" ? "WhatsApp" : "Site"}</td>
                 <td className="p-3 font-bold">{formatMAD(o.total)}</td>
                 <td className="p-3"><StatusBadge s={o.status} /></td>
-                <td className="p-3 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("ar-MA")}</td>
+                <td className="p-3 text-xs text-muted-foreground">{new Date(o.created_at).toLocaleString("fr-FR")}</td>
               </tr>
             ))}
             {!list.length && <tr><td colSpan={8} className="p-10 text-center text-muted-foreground">Aucune commande</td></tr>}
@@ -89,7 +89,7 @@ function Orders() {
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
           {open && (
             <>
-              <SheetHeader><SheetTitle>Commande #{open.id.slice(0, 8).toUpperCase()}</SheetTitle></SheetHeader>
+              <SheetHeader><SheetTitle>Commande #{orderNo(open.id)}</SheetTitle></SheetHeader>
               <div className="mt-4 space-y-4 text-sm">
                 <div className="space-y-1 rounded-xl bg-muted p-4">
                   <div><b>Nom :</b> {open.customer_name}</div>

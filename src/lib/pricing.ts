@@ -56,3 +56,6 @@ export function buildWhatsAppMessage(input: {
   ];
   return lines.join("\n");
 }
+
+/** Numéro de commande affiché au client et dans l'admin (identique partout). */
+export const orderNo = (id: string) => id.slice(0, 8).toUpperCase();
