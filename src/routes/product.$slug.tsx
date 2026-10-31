@@ -76,7 +76,7 @@ function ProductPage() {
   const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
   const color = fabric?.colors.find((c) => c.label === sel[COLOR]);
   const colorImgs = (color?.images ?? []).map((url) => ({ url, type: "image" as const }));
-  const media = [...colorImgs, ...(p.media ?? []), ...dirImgs.map((url) => ({ url, type: "image" as const }))];
+  const media = colorImgs.length ? colorImgs : [...(p.media ?? []), ...dirImgs.map((url) => ({ url, type: "image" as const }))];
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
