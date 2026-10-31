@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Pencil, Trash2, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
-import { db, useProducts, useInvalidate, type Product } from "@/lib/data";
+import { db, useProducts, useSettings, useInvalidate, type Product } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -17,7 +17,14 @@ function Categories() {
   const [name, setName] = useState("");
   const [newName, setNewName] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
-  const cats = Array.from(new Set(products.map(catOf).filter(Boolean)));
+  const { data: settings } = useSettings();
+  const saved: string[] = ((settings as any)?.categories ?? []) as string[];
+  const cats = Array.from(new Set([...saved, ...products.map(catOf)].filter(Boolean)));
+  const saveList = async (list: string[]) => {
+    const { error } = await db.from("settings").update({ categories: Array.from(new Set(list.filter(Boolean))) } as any).eq("id", 1);
+    if (error) { toast.error(error.message); return false; }
+    inv("settings"); return true;
+  };
 
   const setCat = async (ids: string[], value: string) => {
     const { error } = await db.from("products").update({ category: value }).in("id", ids);
@@ -28,15 +35,21 @@ function Categories() {
 
   const rename = async (c: string) => {
     if (!name.trim()) return;
-    if (await setCat(idsIn(c), name.trim())) { toast.success("Modifié"); setEditing(null); }
+    const ids = idsIn(c);
+    if (ids.length && !(await setCat(ids, name.trim()))) return;
+    if (await saveList(cats.map((x) => (x === c ? name.trim() : x)))) { toast.success("Modifié"); setEditing(null); }
   };
   const remove = async (c: string) => {
     if (!confirm(`Supprimer la catégorie « ${c}» ? Les produits resteront sans catégorie.`)) return;
-    if (await setCat(idsIn(c), "")) toast.success("Supprimé");
+    const ids = idsIn(c);
+    if (ids.length && !(await setCat(ids, ""))) return;
+    if (await saveList(cats.filter((x) => x !== c))) toast.success("Supprimé");
   };
   const create = async () => {
-    if (!newName.trim() || picked.length === 0) return toast.error("Saisissez un nom et choisissez au moins un produit");
-    if (await setCat(picked, newName.trim())) { toast.success("Ajouté"); setNewName(""); setPicked([]); }
+    const n = newName.trim();
+    if (!n) return toast.error("Saisissez un nom de catégorie");
+    if (picked.length && !(await setCat(picked, n))) return;
+    if (await saveList([...cats, n])) { toast.success("Ajouté"); setNewName(""); setPicked([]); }
   };
 
   return (
@@ -44,7 +57,8 @@ function Categories() {
       <h1 className="font-display text-3xl font-bold">Catégories</h1>
 
       <div className="rounded-2xl border bg-card p-5 space-y-4">
-        <h2 className="font-bold">Ajouter une catégorie ou des produits à une catégorie</h2>
+        <h2 className="font-bold">Ajouter une catégorie</h2>
+        <p className="text-xs text-muted-foreground">Les produits sont facultatifs : vous pouvez les ajouter plus tard.</p>
         <Input placeholder="Nom de la catégorie" value={newName} onChange={(e) => setNewName(e.target.value)} list="cats" />
         <datalist id="cats">{cats.map((c) => <option key={c} value={c} />)}</datalist>
         <div className="flex flex-wrap gap-2">
