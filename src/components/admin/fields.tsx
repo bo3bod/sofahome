@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Upload, X, ArrowRight, ArrowLeft, Loader2, Link2, Film, Trash2, ChevronDown } from "lucide-react";
+import { Upload, X, ArrowRight, ArrowLeft, Loader2, Link2, Film, Trash2, ChevronDown, Box } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -58,17 +58,23 @@ export function MediaUploader({
   accept = "image/*,video/*",
   multiple = true,
   label = "Ajouter images / vidéo",
+  models3d = false,
 }: {
   value: Media[];
   onChange: (m: Media[]) => void;
   accept?: string;
   multiple?: boolean;
   label?: string;
+  /** Show a button to add a 3D model file (GLB / GLTF / USDZ). */
+  models3d?: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const vref = useRef<HTMLInputElement>(null);
+  const mref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
   const [url, setUrl] = useState("");
+
+  const MODEL_URL = /\.(glb|gltf|usdz)(\?|$)/i;
 
   const handle = async (files: FileList | null) => {
     if (!files?.length) return;
