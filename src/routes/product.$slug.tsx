@@ -54,6 +54,7 @@ function ProductPage() {
   const [wa, setWa] = useState(false);
   const touchX = useRef<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [colorIdx, setColorIdx] = useState(0);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
 
@@ -64,6 +65,7 @@ function ProductPage() {
     if (p.has_direction) init[DIRECTION] = "Droite";
     const f0 = p.fabrics?.[0];
     if (f0) { init[FABRIC] = f0.name; if (f0.colors[0]) init[COLOR] = f0.colors[0].label; }
+    setColorIdx(0);
     setSel(init);
   }, [p?.id]);
 
@@ -74,14 +76,14 @@ function ProductPage() {
 
   const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !(p.media ?? []).some((m) => m.url === u)) : [];
   const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
-  const color = fabric?.colors.find((c) => c.label === sel[COLOR]);
+  const color = sel[COLOR] ? fabric?.colors[colorIdx] : undefined;
   const colorImgs = (color?.images ?? []).map((url) => ({ url, type: "image" as const }));
   const media = colorImgs.length ? colorImgs : [...(p.media ?? []), ...dirImgs.map((url) => ({ url, type: "image" as const }))];
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
-  const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
-  const pickColor = (label: string) => { const on = sel[COLOR] === label; setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
+  const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setColorIdx(0); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
+  const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const cur = media[active];
   const has3d = !!p.model_url || p.spin_images.length > 1;
@@ -165,8 +167,8 @@ function ProductPage() {
                 <div className="mt-5">
                   <div className="mb-2 text-sm"><span className="font-bold">Couleur :</span> <span className="text-muted-foreground">{sel[COLOR]}</span></div>
                   <div className="flex flex-wrap gap-3">
-                    {(fabric.colors ?? []).map((c) => { const on = sel[COLOR] === c.label; return (
-                      <button key={c.label} type="button" onClick={() => pickColor(c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-full border transition sm:h-16 sm:w-16 lg:h-20 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
+                    {(fabric.colors ?? []).map((c, i) => { const on = sel[COLOR] === c.label && colorIdx === i; return (
+                      <button key={`${c.label}-${i}`} type="button" onClick={() => pickColor(i, c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-full border transition sm:h-16 sm:w-16 lg:h-20 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
                         {c.swatch && <img src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
                         {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-background shadow-sm"><Check className="h-5 w-5 text-brand" strokeWidth={3.5} /></span></span>}
                       </button>); })}
