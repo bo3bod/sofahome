@@ -17,8 +17,6 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
   const [menu, setMenu] = useState(false);
   const favs = useFavorites();
   const [showTop, setShowTop] = useState(false);
-  const [activeHash, setActiveHash] = useState("");
-  useEffect(() => { setActiveHash(window.location.hash.slice(1)); }, []);
   useEffect(() => {
     const on = () => setShowTop(window.scrollY > 400);
     on(); window.addEventListener("scroll", on, { passive: true });
@@ -57,8 +55,8 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <span className="flex items-center px-2 font-display text-xl font-bold tracking-[0.15em] sm:px-8 sm:text-2xl sm:tracking-[0.3em]">{s?.store_name || cachedStoreName()}</span>
           </Link>
           <nav className="hidden flex-1 items-center gap-8 px-8 text-sm font-medium uppercase md:flex">
-            <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>Accueil</Link>
-            <a href="/#products" onClick={() => setActiveHash("products")} className={`hover:text-brand ${activeHash === "products" ? "text-brand" : ""}`}>Produits</a>
+            <Link to="/" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true, includeHash: true }}>Accueil</Link>
+            <Link to="/" hash="products" className="hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true, includeHash: true }}>Produits</Link>
             <Link to="/offers" className="hover:text-brand" activeProps={{ className: "text-brand" }}>Offres</Link>
             <DropdownMenu>
               <DropdownMenuTrigger className="flex items-center gap-1 uppercase outline-none hover:text-brand data-[state=open]:text-brand">Catégories <ChevronDown className="h-4 w-4" /></DropdownMenuTrigger>
@@ -77,7 +75,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
               </a>
             )}
             <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="Offres"><Tag className="h-5 w-5" /></Link>
-            <a href="/#products" className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></a>
+            <Link to="/" hash="products" className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
             <Link to="/favoris" className="relative p-2 hover:text-brand" aria-label="Favoris" activeProps={{ className: "text-brand" }}>
               <Heart className="h-5 w-5" strokeWidth={1.75} />
               {favs.ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-primary-foreground">{favs.ids.length}</span>}
@@ -127,7 +125,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
           </div>
           <FooterCol title="Liens utiles">
             <Link to="/" className="hover:text-brand">Accueil</Link>
-            <a href="/#products" className="hover:text-brand">Produits</a>
+            <Link to="/" hash="products" className="hover:text-brand">Produits</Link>
             <Link to="/offers" className="hover:text-brand">Offres</Link>
             {cats.map((c) => <Link key={c} to="/category/$name" params={{ name: c }} className="hover:text-brand">{c}</Link>)}
           </FooterCol>
@@ -154,8 +152,8 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             </div>
           </SheetHeader>
           <nav className="flex flex-col py-2">
-            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true }}>Accueil <ChevronRight className="h-4 w-4" /></Link>
-            <a href="/#products" onClick={() => { setMenu(false); setActiveHash("products"); }} className={`flex items-center justify-between border-b px-5 py-4 hover:text-brand ${activeHash === "products" ? "text-brand" : ""}`}>Produits <ChevronRight className="h-4 w-4" /></a>
+            <Link to="/" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true, includeHash: true }}>Accueil <ChevronRight className="h-4 w-4" /></Link>
+            <Link to="/" hash="products" onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }} activeOptions={{ exact: true, includeHash: true }}>Produits <ChevronRight className="h-4 w-4" /></Link>
             {cats.map((c) => (
               <Link key={c} to="/category/$name" params={{ name: c }} onClick={() => setMenu(false)} className="flex items-center justify-between border-b px-5 py-4 hover:text-brand" activeProps={{ className: "text-brand" }}>
                 {c} <ChevronRight className="h-4 w-4" />

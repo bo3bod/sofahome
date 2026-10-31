@@ -18,3 +18,4 @@
 - Customer reviews are inserted directly by anonymous visitors with `approved=false` (RLS-enforced) and only appear after admin approval in `/admin/reviews`.
 - Favorites are device-local (localStorage via `src/lib/favorites.tsx`); no customer accounts exist.
 - Product page section order/visibility comes from `settings.product_layout` via `src/lib/productLayout.ts`; new product-page blocks must be registered there so the admin can place them.
+- Storefront home and product-section navigation uses hash-aware TanStack Links so only the matching destination is active, including after history navigation.
