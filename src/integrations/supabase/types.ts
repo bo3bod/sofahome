@@ -404,6 +404,7 @@ export type Database = {
       settings: {
         Row: {
           buttons: Json
+          categories: Json
           contact_email: string | null
           facebook: string | null
           google_review_url: string | null
@@ -427,6 +428,7 @@ export type Database = {
         }
         Insert: {
           buttons?: Json
+          categories?: Json
           contact_email?: string | null
           facebook?: string | null
           google_review_url?: string | null
@@ -450,6 +452,7 @@ export type Database = {
         }
         Update: {
           buttons?: Json
+          categories?: Json
           contact_email?: string | null
           facebook?: string | null
           google_review_url?: string | null
