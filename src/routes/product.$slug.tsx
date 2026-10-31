@@ -133,12 +133,12 @@ function ProductPage() {
       {(() => {
         const info: Record<string, React.ReactNode> = {
           title: (<div key="title">
-          <div className="flex items-start justify-between gap-3">
-            <h1 className="font-display text-2xl font-bold uppercase tracking-wide md:text-3xl">{p.title}</h1>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <div className="min-w-0">
+              <h1 className="break-words font-display text-2xl font-bold uppercase md:text-3xl">{p.title}</h1>
+              {p.sku && <div className="mt-1 break-words text-sm text-muted-foreground">Réf : {p.sku}</div>}
+            </div>
             <FavButton id={p.id} className="shrink-0" />
-          </div>
-          <div className="mt-5 border-t pt-4">
-            {p.sku && <div className="text-sm"><span className="border-b border-brand">Réf</span> : {p.sku}</div>}
           </div>
           </div>),
           header: (<div key="header">
@@ -205,7 +205,7 @@ function ProductPage() {
                 </div>
               </div>
             ))}
-            <div className="flex flex-wrap items-end gap-6">
+            <div className="flex flex-wrap items-end gap-3">
             {p.has_direction && (
               <div>
                 <div className="mb-2 text-sm font-bold">{DIRECTION}: <span className="font-normal text-muted-foreground">{sel[DIRECTION] === "Gauche" ? "Angle à gauche" : "Angle à droite"}</span></div>
@@ -213,7 +213,7 @@ function ProductPage() {
                   {(["Droite", "Gauche"] as const).map((d) => {
                     const on = sel[DIRECTION] === d;
                     return (
-                      <button key={d} onClick={() => pick(DIRECTION, d, p.direction_images?.[d])} aria-label={d === "Droite" ? "Angle à droite" : "Angle à gauche"} className={`flex h-14 w-20 items-center justify-center border-2 transition ${on ? "border-header bg-header text-header-foreground" : "border-border bg-background text-foreground hover:border-foreground/40"}`}>
+                      <button key={d} onClick={() => pick(DIRECTION, d, p.direction_images?.[d])} aria-label={d === "Droite" ? "Angle à droite" : "Angle à gauche"} className={`flex h-20 w-24 shrink-0 items-center justify-center rounded-lg border-2 transition ${on ? "border-header bg-header text-header-foreground" : "border-border bg-background text-foreground hover:border-foreground/40"}`}>
                         <CornerSofaIcon side={d === "Droite" ? "right" : "left"} />
                       </button>
                     );
@@ -359,15 +359,15 @@ function ProductPage() {
           reviews: <ProductReviews productId={p.id} />,
         };
         return layoutRows(layout).map((row) => row.length === 2 ? (
-          <div key={row.join()} className="mx-auto max-w-7xl px-4 py-8 md:py-12">
-            {row.includes("info") && <div className="mb-6 md:hidden">{info.title}</div>}
+          <div key={row.join()} className="mx-auto max-w-7xl px-4 py-4 md:py-12">
+            {row.includes("info") && <div className="mb-3 md:hidden">{info.title}</div>}
             <div className={`grid gap-10 ${row[0] === "gallery" ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"}`}>
               {row.map((k) => <div key={k} className={`min-w-0 ${k === "gallery" ? "md:sticky md:top-24 md:self-start" : ""}`}>{blocks[k]}</div>)}
             </div>
           </div>
         ) : ["gallery", "info"].includes(row[0]) ? (
-          <div key={row[0]} className="mx-auto max-w-3xl px-4 py-8">
-            {row[0] === "info" && <div className="mb-6 md:hidden">{info.title}</div>}
+          <div key={row[0]} className="mx-auto max-w-3xl px-4 py-4 md:py-8">
+            {row[0] === "info" && <div className="mb-3 md:hidden">{info.title}</div>}
             {blocks[row[0]]}
           </div>
         ) : <div key={row[0]}>{blocks[row[0]]}</div>);

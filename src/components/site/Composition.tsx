@@ -40,11 +40,11 @@ export function CompositionBadges({ c }: { c?: Composition | null }) {
   if (c.springs === true) items.push({ icon: <SpringIcon />, label: "Avec ressorts" });
   if (c.springs === false) items.push({ icon: <SpringIcon off />, label: "Sans ressorts" });
   return (
-    <div className="mt-5">
+    <div>
       <div className="mb-2 text-sm font-semibold uppercase tracking-wide">Composition</div>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2">
         {items.map((it) => (
-          <div key={it.label} className="flex min-w-24 flex-col items-center gap-1.5 rounded-xl border bg-card px-3 py-3 text-center">
+          <div key={it.label} className="flex h-20 w-24 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border-2 bg-card px-1 text-center">
             <span className="text-brand">{it.icon}</span>
             <span className="text-xs font-semibold">{it.label}</span>
           </div>
