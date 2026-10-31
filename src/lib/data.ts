@@ -9,7 +9,7 @@ export type SlidePos = { x: number; y: number };
 export type BrandSeg = { text: string; color: string };
 export type SlideKey = "title" | "subtitle" | "button" | "brand";
 export type Media = {
-  url: string; type: "image" | "video"; title?: string; subtitle?: string; button_text?: string; button_link?: string;
+  url: string; type: "image" | "video" | "model"; title?: string; subtitle?: string; button_text?: string; button_link?: string;
   brand?: BrandSeg[]; brand_size?: number;
   pos?: Partial<Record<SlideKey, SlidePos>>;
 };
@@ -127,11 +127,12 @@ export function isOfferLive(o: Offer, now = Date.now()) {
 export async function uploadMedia(file: File): Promise<Media> {
   const ext = file.name.split(".").pop() || "bin";
   const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
+  const isModel = /\.(glb|gltf|usdz)$/i.test(file.name) || file.type.startsWith("model");
+  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type || (isModel ? "model/gltf-binary" : "application/octet-stream"), upsert: false });
   if (error) throw error;
   const { data, error: e2 } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 365 * 20);
   if (e2 || !data) throw e2;
-  return { url: data.signedUrl, type: file.type.startsWith("video") ? "video" : "image" };
+  return { url: data.signedUrl, type: file.type.startsWith("video") ? "video" : isModel ? "model" : "image" };
 }
 
 export function slugify(s: string) {
