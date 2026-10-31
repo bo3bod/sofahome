@@ -357,11 +357,17 @@ function ProductPage() {
           reviews: <ProductReviews productId={p.id} />,
         };
         return layoutRows(layout).map((row) => row.length === 2 ? (
-          <div key={row.join()} className={`mx-auto grid max-w-7xl gap-10 px-4 py-8 md:py-12 ${row[0] === "gallery" ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"}`}>
-            {row.map((k) => <div key={k} className={`min-w-0 ${k === "gallery" ? "md:sticky md:top-24 md:self-start" : ""}`}>{blocks[k]}</div>)}
+          <div key={row.join()} className="mx-auto max-w-7xl px-4 py-8 md:py-12">
+            {row.includes("info") && <div className="mb-6 md:hidden">{info.title}</div>}
+            <div className={`grid gap-10 ${row[0] === "gallery" ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"}`}>
+              {row.map((k) => <div key={k} className={`min-w-0 ${k === "gallery" ? "md:sticky md:top-24 md:self-start" : ""}`}>{blocks[k]}</div>)}
+            </div>
           </div>
         ) : ["gallery", "info"].includes(row[0]) ? (
-          <div key={row[0]} className="mx-auto max-w-3xl px-4 py-8">{blocks[row[0]]}</div>
+          <div key={row[0]} className="mx-auto max-w-3xl px-4 py-8">
+            {row[0] === "info" && <div className="mb-6 md:hidden">{info.title}</div>}
+            {blocks[row[0]]}
+          </div>
         ) : <div key={row[0]}>{blocks[row[0]]}</div>);
       })()}
 
