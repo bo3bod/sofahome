@@ -139,7 +139,6 @@ function ProductPage() {
           </div>
           <div className="mt-5 border-t pt-4">
             {p.sku && <div className="text-sm"><span className="border-b border-brand">Réf</span> : {p.sku}</div>}
-            <CompositionBadges c={p.composition} />
           </div>
           </div>),
           header: (<div key="header">
@@ -206,6 +205,7 @@ function ProductPage() {
                 </div>
               </div>
             ))}
+            <div className="flex flex-wrap items-end gap-6">
             {p.has_direction && (
               <div>
                 <div className="mb-2 text-sm font-bold">{DIRECTION}: <span className="font-normal text-muted-foreground">{sel[DIRECTION] === "Gauche" ? "Angle à gauche" : "Angle à droite"}</span></div>
@@ -221,6 +221,8 @@ function ProductPage() {
                 </div>
               </div>
             )}
+            <CompositionBadges c={p.composition} />
+            </div>
           </div>
           </div>),
           buttons: (<div key="buttons">
