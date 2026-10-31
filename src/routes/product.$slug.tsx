@@ -322,7 +322,16 @@ function ProductPage() {
           )}
         </div>
           ),
-          info: <div>{layout.info.filter((x) => !x.hidden).map((x) => info[x.key])}</div>,
+          info: (() => {
+            const visible = layout.info.filter((x) => !x.hidden).map((x) => x.key);
+            const mobileOrder = ["options", "header", "buttons", "links", "bundle"].filter((k) => visible.includes(k));
+            return (
+              <div>
+                <div className="md:hidden">{mobileOrder.map((k) => info[k])}</div>
+                <div className="hidden md:block">{info.title}{visible.map((k) => info[k])}</div>
+              </div>
+            );
+          })(),
           trust: <TrustBadges />,
           specs: (<>
       {(!!p.specs?.length || !!p.dimensions?.length) && (
