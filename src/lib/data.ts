@@ -17,6 +17,7 @@ export type ButtonStyle = { bg: string; fg: string };
 export type Settings = {
   id: number;
   store_name: string;
+  categories?: string[] | null;
   logo_url: string | null;
   whatsapp: string;
   facebook?: string | null;

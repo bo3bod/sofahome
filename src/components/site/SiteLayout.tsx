@@ -24,7 +24,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  const cats = Array.from(new Set((products ?? []).filter((p) => p.active).map((p) => ((p as any).category ?? "").trim()).filter(Boolean))) as string[];
+  const cats = Array.from(new Set([...((s as any)?.categories ?? []), ...(products ?? []).filter((p) => p.active).map((p) => ((p as any).category ?? "").trim())].filter(Boolean))) as string[];
   const t = s?.theme ?? {};
   const announcement = (t.announcement ?? "").replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").trim();
   const vars = {
@@ -129,7 +129,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <Link to="/" className="hover:text-brand">Accueil</Link>
             <a href="/#products" className="hover:text-brand">Produits</a>
             <Link to="/offers" className="hover:text-brand">Offres</Link>
-            {cats.slice(0, 3).map((c) => <Link key={c} to="/category/$name" params={{ name: c }} className="hover:text-brand">{c}</Link>)}
+            {cats.map((c) => <Link key={c} to="/category/$name" params={{ name: c }} className="hover:text-brand">{c}</Link>)}
           </FooterCol>
           <FooterCol title="Informations générales">
             <span className="flex items-center gap-2"><Banknote className="h-4 w-4" strokeWidth={1.5} /> Paiement à la livraison</span>
