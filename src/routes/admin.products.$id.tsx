@@ -28,6 +28,7 @@ function EditProduct() {
   const { data: settingsRow } = useSettings();
   const allCats = Array.from(new Set([...(((settingsRow as any)?.categories ?? []) as string[]), ...(products ?? []).map((x: any) => (x.category ?? "").trim())].filter(Boolean))) as string[];
   const [p, setP] = useState<Omit<Product, "id">>(empty);
+  const [specBulk, setSpecBulk] = useState("");
   const [busy, setBusy] = useState(false);
   const inv = useInvalidate();
   const nav = useNavigate();
