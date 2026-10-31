@@ -29,6 +29,7 @@ export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolea
         {off > 0 && <span className="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">-{off}%</span>}
         <FavButton id={p.id} className="absolute left-3 top-3" />
         {p.media.some((m) => m.type === "video") && <span className="absolute bottom-3 left-3 rounded-full bg-secondary/80 p-1.5 text-secondary-foreground"><Play className="h-3 w-3" /></span>}
+        {p.media.some((m) => m.type === "model") && <span className="absolute bottom-3 right-3 rounded-full bg-secondary/80 p-1.5 text-secondary-foreground"><Box className="h-3 w-3" /></span>}
         {thumbs && imgs.length > 1 && (
           <div className="absolute inset-x-3 bottom-3 flex gap-1.5">
             {imgs.slice(0, 4).map((m, i) => (
