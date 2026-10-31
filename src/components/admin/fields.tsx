@@ -110,22 +110,29 @@ export function MediaUploader({
             <Film className="h-4 w-4" /> Télécharger une vidéo
           </Button>
         )}
+        {models3d && (
+          <Button type="button" variant="outline" onClick={() => mref.current?.click()} disabled={busy > 0}>
+            <Box className="h-4 w-4" /> Fichier 3D (GLB)
+          </Button>
+        )}
         <div className="flex flex-1 gap-1 min-w-48">
           <Input dir="ltr" placeholder="ou lien https://..." value={url} onChange={(e) => setUrl(e.target.value)} />
-          <Button type="button" variant="ghost" size="icon" onClick={() => { if (!url) return; const t = /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image"; onChange(multiple ? [...value, { url, type: t }] : [{ url, type: t }]); setUrl(""); }}>
+          <Button type="button" variant="ghost" size="icon" onClick={() => { if (!url) return; const t = MODEL_URL.test(url) ? "model" : /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image"; onChange(multiple ? [...value, { url, type: t }] : [{ url, type: t }]); setUrl(""); }}>
             <Link2 className="h-4 w-4" />
           </Button>
         </div>
         <input ref={ref} type="file" hidden accept={accept} multiple={multiple} onChange={(e) => { handle(e.target.files); e.target.value = ""; }} />
         <input ref={vref} type="file" hidden accept="video/*" multiple={multiple} onChange={(e) => { handle(e.target.files); e.target.value = ""; }} />
+        {models3d && <input ref={mref} type="file" hidden accept=".glb,.gltf,.usdz,model/gltf-binary" multiple={multiple} onChange={(e) => { handle(e.target.files); e.target.value = ""; }} />}
       </div>
       {value.length > 0 && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {value.map((m, i) => (
             <div key={m.url + i} className="group relative aspect-square overflow-hidden rounded-lg border bg-muted">
-              {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
+              {m.type === "model" ? <div className="flex h-full w-full items-center justify-center bg-secondary"><Box className="h-6 w-6 text-secondary-foreground" /></div> : m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
               {i === 0 && <span className="absolute right-1 top-1 rounded bg-primary px-1.5 text-[10px] text-primary-foreground">Principal</span>}
               {m.type === "video" && <span className="absolute left-1 top-1 rounded bg-secondary px-1.5 text-[10px] text-secondary-foreground">Vidéo</span>}
+              {m.type === "model" && <span className="absolute left-1 top-1 rounded bg-primary px-1.5 text-[10px] text-primary-foreground">3D</span>}
               <button type="button" aria-label="Supprimer" onClick={() => onChange(value.filter((_, x) => x !== i))} className="absolute left-1 bottom-8 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow"><Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} /></button>
               <div className="absolute inset-x-0 bottom-0 flex justify-between bg-secondary/80 p-1">
                 <button type="button" onClick={() => move(i, -1)} className="text-secondary-foreground"><ArrowLeft className="h-4 w-4" /></button>
