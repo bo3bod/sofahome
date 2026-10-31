@@ -132,7 +132,7 @@ function ProductPage() {
       </nav>
       {(() => {
         const info: Record<string, React.ReactNode> = {
-          header: (<div key="header">
+          title: (<div key="title">
           <div className="flex items-start justify-between gap-3">
             <h1 className="font-display text-2xl font-bold uppercase tracking-wide md:text-3xl">{p.title}</h1>
             <FavButton id={p.id} className="shrink-0" />
@@ -140,6 +140,10 @@ function ProductPage() {
           <div className="mt-5 border-t pt-4">
             {p.sku && <div className="text-sm"><span className="border-b border-brand">Réf</span> : {p.sku}</div>}
             <CompositionBadges c={p.composition} />
+          </div>
+          </div>),
+          header: (<div key="header">
+          <div className="mt-5 border-t pt-4">
             <div className="mt-2 flex items-start justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
