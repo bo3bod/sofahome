@@ -8,7 +8,7 @@ import { useFavorites } from "@/lib/favorites";
 export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolean }) {
   const imgs = p.media.filter((m) => m.type === "image");
   const [hover, setHover] = useState<number | null>(null);
-  const first = hover != null ? imgs[hover] : imgs[0] ?? p.media[0];
+  const first = hover != null ? imgs[hover] : imgs[0] ?? p.media.find((m) => m.type === "video") ?? p.media.find((m) => m.type === "model") ?? p.media[0];
   const second = imgs[1];
   const off = p.compare_price && p.compare_price > p.price ? Math.round((1 - p.price / p.compare_price) * 100) : 0;
   const { data: stats } = useReviewStats();
@@ -18,6 +18,8 @@ export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolea
       <div className="relative aspect-square overflow-hidden bg-card">
         {first?.type === "video" ? (
           <video src={first.url} muted playsInline className="h-full w-full object-contain" />
+        ) : first?.type === "model" ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-secondary"><Box className="h-8 w-8 text-secondary-foreground" /><span className="text-[10px] font-bold uppercase text-secondary-foreground">Vue 3D</span></div>
         ) : first ? (
           <>
             <img src={first.url} alt={p.title} loading="lazy" className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105" />
