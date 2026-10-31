@@ -345,7 +345,11 @@ function ProductPage() {
           <h2 className="mb-5 font-display text-2xl font-bold">Caractéristiques techniques</h2>
           <dl className="divide-y border-y text-sm">
             {[...(p.specs ?? []), ...(p.dimensions ?? [])].map((x, i) => (
-              <div key={i} className="grid grid-cols-3 gap-3 py-3"><dt className="font-bold">{x.label}</dt><dd className="col-span-2 text-muted-foreground">{x.value}</dd></div>
+              x.label ? (
+                <div key={i} className="grid grid-cols-3 gap-3 py-3"><dt className="font-bold">{x.label}</dt><dd className="col-span-2 text-muted-foreground">{x.value}</dd></div>
+              ) : (
+                <div key={i} className="py-3 text-muted-foreground">{x.value}</div>
+              )
             ))}
           </dl>
         </section>
