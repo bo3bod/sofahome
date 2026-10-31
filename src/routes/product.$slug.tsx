@@ -139,7 +139,6 @@ function ProductPage() {
           </div>
           <div className="mt-5 border-t pt-4">
             {p.sku && <div className="text-sm"><span className="border-b border-brand">Réf</span> : {p.sku}</div>}
-            <CompositionBadges c={p.composition} />
           </div>
           </div>),
           header: (<div key="header">
