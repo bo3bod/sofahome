@@ -221,6 +221,10 @@ function ProductPage() {
                 </div>
               </div>
             )}
+          </div>
+          </div>),
+          buttons: (<div key="buttons">
+          <div className="mt-8 grid gap-3">
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold">Quantité</span>
               <div className="flex items-center rounded-xl border">
@@ -229,10 +233,6 @@ function ProductPage() {
                 <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
               </div>
             </div>
-          </div>
-          </div>),
-          buttons: (<div key="buttons">
-          <div className="mt-8 grid gap-3">
             <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="flex items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
               <Zap className="h-5 w-5" /> {DEFAULT_BUTTONS.order.label}
             </button>
