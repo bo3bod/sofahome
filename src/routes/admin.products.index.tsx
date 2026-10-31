@@ -26,7 +26,7 @@ function ProductsList() {
         {products.map((p) => (
           <div key={p.id} className="overflow-hidden rounded-2xl border bg-card">
             <div className="relative aspect-video bg-muted">
-              {p.media[0] && (p.media[0].type === "video" ? <video src={p.media[0].url} muted className="h-full w-full object-cover" /> : <img src={p.media[0].url} alt="" className="h-full w-full object-cover" />)}
+              {(() => { const m = p.media.find((x) => x.type === "image") ?? p.media[0]; return m ? (m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : m.type === "model" ? <div className="flex h-full w-full items-center justify-center bg-secondary"><Box className="h-8 w-8 text-secondary-foreground" /></div> : <img src={m.url} alt="" className="h-full w-full object-cover" />) : null; })()}
               {!p.active && <span className="absolute right-2 top-2 flex items-center gap-1 rounded bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"><EyeOff className="h-3 w-3" /> Masqué</span>}
             </div>
             <div className="flex items-center justify-between p-4">

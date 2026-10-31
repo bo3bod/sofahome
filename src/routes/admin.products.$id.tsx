@@ -150,7 +150,7 @@ function EditProduct() {
       </Card>
 
       <Card title="Images et vidéos" collapsible defaultOpen={false}>
-        <MediaUploader value={p.media} onChange={(m) => set("media", m)} />
+        <MediaUploader value={p.media} onChange={(m) => set("media", m)} models3d />
       </Card>
 
       <FabricsEditor value={p.fabrics ?? []} onChange={(f) => set("fabrics", f)} extra={<div className="mt-6 border-t pt-4">
@@ -247,7 +247,7 @@ function ProductPicker({ all, value, onChange, ordered }: { all: Product[]; valu
           {chosen.map((x, i) => (
             <div key={x.id} className="flex items-center gap-2 rounded-lg border bg-muted/40 p-2 text-sm">
               {ordered && <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-foreground text-xs font-bold">{i + 1}</span>}
-              {x.media[0] && <img src={x.media[0].url} alt="" className="h-9 w-9 rounded object-cover" />}
+              {(x.media.find((m) => m.type === "image") ?? x.media[0]) && <img src={(x.media.find((m) => m.type === "image") ?? x.media[0])!.url} alt="" className="h-9 w-9 rounded object-cover" />}
               <span className="min-w-0 flex-1 truncate font-medium">{x.title}</span>
               {ordered && <Button size="icon" variant="ghost" disabled={i === 0} onClick={() => { const n = [...value]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; onChange(n); }}><ArrowLeft className="h-4 w-4 rotate-90" /></Button>}
               <Button size="icon" variant="ghost" className="text-destructive" onClick={() => onChange(value.filter((v) => v !== x.id))}><Trash2 className="h-4 w-4" /></Button>
@@ -260,7 +260,7 @@ function ProductPicker({ all, value, onChange, ordered }: { all: Product[]; valu
         {rest.map((x) => (
           <button key={x.id} type="button" onClick={() => onChange([...value, x.id])} className="flex items-center gap-2 rounded-lg border p-2 text-left text-sm hover:border-brand">
             <Plus className="h-4 w-4 shrink-0 text-brand" />
-            {x.media[0] && <img src={x.media[0].url} alt="" className="h-8 w-8 rounded object-cover" />}
+            {(x.media.find((m) => m.type === "image") ?? x.media[0]) && <img src={(x.media.find((m) => m.type === "image") ?? x.media[0])!.url} alt="" className="h-8 w-8 rounded object-cover" />}
             <span className="min-w-0 truncate">{x.title}</span>
           </button>
         ))}
