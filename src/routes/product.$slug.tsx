@@ -132,7 +132,7 @@ function ProductPage() {
       </nav>
       {(() => {
         const info: Record<string, React.ReactNode> = {
-          header: (<div key="header">
+          title: (<div key="title">
           <div className="flex items-start justify-between gap-3">
             <h1 className="font-display text-2xl font-bold uppercase tracking-wide md:text-3xl">{p.title}</h1>
             <FavButton id={p.id} className="shrink-0" />
@@ -140,6 +140,10 @@ function ProductPage() {
           <div className="mt-5 border-t pt-4">
             {p.sku && <div className="text-sm"><span className="border-b border-brand">Réf</span> : {p.sku}</div>}
             <CompositionBadges c={p.composition} />
+          </div>
+          </div>),
+          header: (<div key="header">
+          <div className="mt-5 border-t pt-4">
             <div className="mt-2 flex items-start justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
@@ -217,6 +221,10 @@ function ProductPage() {
                 </div>
               </div>
             )}
+          </div>
+          </div>),
+          buttons: (<div key="buttons">
+          <div className="mt-8 grid gap-3">
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold">Quantité</span>
               <div className="flex items-center rounded-xl border">
@@ -225,10 +233,6 @@ function ProductPage() {
                 <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
               </div>
             </div>
-          </div>
-          </div>),
-          buttons: (<div key="buttons">
-          <div className="mt-8 grid gap-3">
             <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="flex items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
               <Zap className="h-5 w-5" /> {DEFAULT_BUTTONS.order.label}
             </button>
@@ -318,7 +322,16 @@ function ProductPage() {
           )}
         </div>
           ),
-          info: <div>{layout.info.filter((x) => !x.hidden).map((x) => info[x.key])}</div>,
+          info: (() => {
+            const visible = layout.info.filter((x) => !x.hidden).map((x) => x.key);
+            const mobileOrder = ["options", "header", "buttons", "links", "bundle"].filter((k) => visible.includes(k));
+            return (
+              <div>
+                <div className="md:hidden">{mobileOrder.map((k) => info[k])}</div>
+                <div className="hidden md:block">{info.title}{visible.map((k) => info[k])}</div>
+              </div>
+            );
+          })(),
           trust: <TrustBadges />,
           specs: (<>
       {(!!p.specs?.length || !!p.dimensions?.length) && (
@@ -344,11 +357,17 @@ function ProductPage() {
           reviews: <ProductReviews productId={p.id} />,
         };
         return layoutRows(layout).map((row) => row.length === 2 ? (
-          <div key={row.join()} className={`mx-auto grid max-w-7xl gap-10 px-4 py-8 md:py-12 ${row[0] === "gallery" ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"}`}>
-            {row.map((k) => <div key={k} className={`min-w-0 ${k === "gallery" ? "md:sticky md:top-24 md:self-start" : ""}`}>{blocks[k]}</div>)}
+          <div key={row.join()} className="mx-auto max-w-7xl px-4 py-8 md:py-12">
+            {row.includes("info") && <div className="mb-6 md:hidden">{info.title}</div>}
+            <div className={`grid gap-10 ${row[0] === "gallery" ? "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"}`}>
+              {row.map((k) => <div key={k} className={`min-w-0 ${k === "gallery" ? "md:sticky md:top-24 md:self-start" : ""}`}>{blocks[k]}</div>)}
+            </div>
           </div>
         ) : ["gallery", "info"].includes(row[0]) ? (
-          <div key={row[0]} className="mx-auto max-w-3xl px-4 py-8">{blocks[row[0]]}</div>
+          <div key={row[0]} className="mx-auto max-w-3xl px-4 py-8">
+            {row[0] === "info" && <div className="mb-6 md:hidden">{info.title}</div>}
+            {blocks[row[0]]}
+          </div>
         ) : <div key={row[0]}>{blocks[row[0]]}</div>);
       })()}
 

@@ -11,7 +11,7 @@ export const SECTION_LABELS: Record<string, string> = {
   reviews: "Avis clients",
 };
 export const INFO_LABELS: Record<string, string> = {
-  header: "Titre, référence & prix",
+  header: "Prix",
   options: "Tissus, couleurs & options",
   buttons: "Boutons de commande",
   links: "Livraison & liens",
