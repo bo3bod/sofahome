@@ -44,7 +44,7 @@ export const createOrder = createServerFn({ method: "POST" })
       if (!p) throw new Error("Produit introuvable");
       const offer = (offers ?? []).find((o: any) => o.product_id === p.id);
       const price = computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], i.options);
-      return { product_id: p.id, title: p.title, qty: i.qty, price, options: i.options, image: p.media?.[0]?.url };
+      return { product_id: p.id, title: p.title, qty: i.qty, price, options: i.options, image: (p.media?.find((m: { type: string }) => m.type === "image") ?? p.media?.[0])?.url };
     });
     const total = items.reduce((s: number, x: any) => s + x.price * x.qty, 0);
     const { data: order, error: e2 } = await sb

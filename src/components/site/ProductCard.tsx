@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Heart, Play, Star } from "lucide-react";
+import { Heart, Play, Star, Box } from "lucide-react";
 import { useReviewStats, type Product } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { useFavorites } from "@/lib/favorites";
@@ -8,7 +8,7 @@ import { useFavorites } from "@/lib/favorites";
 export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolean }) {
   const imgs = p.media.filter((m) => m.type === "image");
   const [hover, setHover] = useState<number | null>(null);
-  const first = hover != null ? imgs[hover] : imgs[0] ?? p.media[0];
+  const first = hover != null ? imgs[hover] : imgs[0] ?? p.media.find((m) => m.type === "video") ?? p.media.find((m) => m.type === "model") ?? p.media[0];
   const second = imgs[1];
   const off = p.compare_price && p.compare_price > p.price ? Math.round((1 - p.price / p.compare_price) * 100) : 0;
   const { data: stats } = useReviewStats();
@@ -18,6 +18,8 @@ export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolea
       <div className="relative aspect-square overflow-hidden bg-card">
         {first?.type === "video" ? (
           <video src={first.url} muted playsInline className="h-full w-full object-contain" />
+        ) : first?.type === "model" ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-secondary"><Box className="h-8 w-8 text-secondary-foreground" /><span className="text-[10px] font-bold uppercase text-secondary-foreground">Vue 3D</span></div>
         ) : first ? (
           <>
             <img src={first.url} alt={p.title} loading="lazy" className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105" />
@@ -27,6 +29,7 @@ export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolea
         {off > 0 && <span className="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">-{off}%</span>}
         <FavButton id={p.id} className="absolute left-3 top-3" />
         {p.media.some((m) => m.type === "video") && <span className="absolute bottom-3 left-3 rounded-full bg-secondary/80 p-1.5 text-secondary-foreground"><Play className="h-3 w-3" /></span>}
+        {p.media.some((m) => m.type === "model") && <span className="absolute bottom-3 right-3 rounded-full bg-secondary/80 p-1.5 text-secondary-foreground"><Box className="h-3 w-3" /></span>}
         {thumbs && imgs.length > 1 && (
           <div className="absolute inset-x-3 bottom-3 flex gap-1.5">
             {imgs.slice(0, 4).map((m, i) => (

@@ -78,7 +78,8 @@ function ProductPage() {
   const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
   const color = sel[COLOR] ? fabric?.colors[colorIdx] : undefined;
   const colorImgs = (color?.images ?? []).map((url) => ({ url, type: (/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image") as "video" | "image" }));
-  const media = colorImgs.length ? colorImgs : [...(p.media ?? []), ...dirImgs.map((url) => ({ url, type: "image" as const }))];
+  const modelItems = (p.media ?? []).filter((m) => m.type === "model");
+  const media = colorImgs.length ? [...colorImgs, ...modelItems] : [...(p.media ?? []), ...dirImgs.map((url) => ({ url, type: "image" as const }))];
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
@@ -294,6 +295,8 @@ function ProductPage() {
           >
             {view === "3d" ? (
               p.model_url ? <ModelViewer src={p.model_url} poster={media[0]?.url} alt={p.title} /> : <Spin360 images={p.spin_images} />
+            ) : cur?.type === "model" ? (
+              <ModelViewer src={cur.url} poster={media.find((m) => m.type === "image")?.url} alt={p.title} />
             ) : cur?.type === "video" ? (
               <video key={cur.url} src={cur.url} controls autoPlay muted playsInline className="h-full w-full object-contain bg-secondary" />
             ) : cur ? (
@@ -316,7 +319,7 @@ function ProductPage() {
             <div className="mt-3 flex flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {media.map((m, idx) => (
                 <button key={idx} onClick={(e) => { setActive(idx); setView("media"); const s = e.currentTarget.parentElement; if (s) s.scrollTo({ left: e.currentTarget.offsetLeft - (s.clientWidth - e.currentTarget.offsetWidth) / 2, behavior: "smooth" }); }} className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-muted transition sm:h-20 sm:w-20 ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
-                  {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
+                  {m.type === "model" ? <span className="flex h-full w-full items-center justify-center bg-secondary"><Box className="h-5 w-5 text-secondary-foreground" /></span> : m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
                   {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
                 </button>
               ))}
