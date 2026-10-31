@@ -285,7 +285,7 @@ function FabricColors({ f, onColors }: { f: Fabric; onColors: (c: Fabric["colors
               <Field label="Couleur"><input type="color" value={c.color ?? "#cccccc"} onChange={(e) => uc({ color: e.target.value })} className="h-10 w-16 rounded border" /></Field>
               <Button size="icon" variant="ghost" className="text-destructive" onClick={() => onColors(f.colors.filter((_, k) => k !== ci))}><Trash2 className="h-4 w-4" /></Button>
             </div>
-            <MediaUploader accept="image/*" value={c.images.map((url) => ({ url, type: "image" as const }))} onChange={(m: Media[]) => uc({ images: m.map((x) => x.url) })} label="Photos de cette couleur" />
+            <MediaUploader value={c.images.map((url) => ({ url, type: (/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image") as "video" | "image" }))} onChange={(m: Media[]) => uc({ images: m.map((x) => x.url) })} label="Photos et vidéos de cette couleur" />
           </div>
         );
       })}

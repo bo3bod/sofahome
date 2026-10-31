@@ -77,7 +77,7 @@ function ProductPage() {
   const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !(p.media ?? []).some((m) => m.url === u)) : [];
   const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
   const color = sel[COLOR] ? fabric?.colors[colorIdx] : undefined;
-  const colorImgs = (color?.images ?? []).map((url) => ({ url, type: "image" as const }));
+  const colorImgs = (color?.images ?? []).map((url) => ({ url, type: (/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image") as "video" | "image" }));
   const media = colorImgs.length ? colorImgs : [...(p.media ?? []), ...dirImgs.map((url) => ({ url, type: "image" as const }))];
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
