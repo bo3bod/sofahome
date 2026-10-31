@@ -126,6 +126,32 @@ function EditProduct() {
 
       <Card title="Caractéristiques (tableau des spécifications)" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => set("specs", [...(p.specs ?? []), { label: "", value: "" }])}><Plus className="h-4 w-4" /> Ligne</Button>}>
         <div className="space-y-2">
+          <div className="rounded-lg border bg-muted/40 p-3">
+            <p className="mb-2 text-xs font-medium">Coller tout d'un coup : chaque ligne du texte = une ligne du tableau. Format « Tissu - Velours anti-taches » ; une ligne sans « - » devient une phrase complète.</p>
+            <Textarea
+              rows={5}
+              placeholder={"Tissu - Velours anti-taches\nGarnissage - Mousse haute densité\nStructure - Bois de hêtre massif"}
+              value={specBulk}
+              onChange={(e) => setSpecBulk(e.target.value)}
+            />
+            <Button
+              size="sm"
+              className="mt-2"
+              onClick={() => {
+                const lines = specBulk.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+                if (!lines.length) return;
+                const rows = lines.map((l) => {
+                  const idx = l.indexOf("-");
+                  return idx > 0 ? { label: l.slice(0, idx).trim(), value: l.slice(idx + 1).trim() } : { label: "", value: l };
+                });
+                set("specs", [...(p.specs ?? []), ...rows]);
+                setSpecBulk("");
+                toast.success(`${rows.length} ligne(s) ajoutée(s) au tableau`);
+              }}
+            >
+              Ajouter ces lignes
+            </Button>
+          </div>
           {(p.specs ?? []).map((x, i) => (
             <div key={i} className="grid gap-2 md:grid-cols-[200px_1fr_auto]">
               <Input placeholder="Ex. : Tissu" value={x.label} onChange={(e) => set("specs", p.specs.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
