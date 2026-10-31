@@ -356,17 +356,28 @@ function ProductPage() {
         <section id="desc" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
           <h2 className="mb-5 font-display text-2xl font-bold">Descriptif</h2>
           <div className="whitespace-pre-line leading-relaxed text-muted-foreground">
-            {p.description.split(/\n+/).map((para, pi) => (
-              <p key={pi} className={pi > 0 ? "mt-4" : undefined}>
-                {para.split(/(\*\*[^*]+\*\*)/g).map((part, si) =>
-                  part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-                    <strong key={si} className="font-display text-foreground font-bold uppercase">{part.slice(2, -2)}</strong>
-                  ) : (
-                    <span key={si}>{part}</span>
-                  )
-                )}
-              </p>
-            ))}
+            {p.description.split(/\n+/).map((para, pi) => {
+              const t = para.trim();
+              if (/^#{1,3}\s+/.test(t)) {
+                const h1 = t.startsWith("# ") && !t.startsWith("##");
+                return (
+                  <h3 key={pi} className={`font-display font-bold text-foreground ${h1 ? "mt-2 text-xl" : "mt-6 mb-1 text-lg"}`}>
+                    {t.replace(/^#+\s+/, "")}
+                  </h3>
+                );
+              }
+              return (
+                <p key={pi} className={pi > 0 ? "mt-4" : undefined}>
+                  {t.split(/(\*\*[^*]+\*\*)/g).map((part, si) =>
+                    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+                      <strong key={si} className="font-bold text-foreground">{part.slice(2, -2)}</strong>
+                    ) : (
+                      <span key={si}>{part}</span>
+                    )
+                  )}
+                </p>
+              );
+            })}
           </div>
         </section>
       )}
