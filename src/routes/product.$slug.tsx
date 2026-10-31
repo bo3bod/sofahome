@@ -318,7 +318,7 @@ function ProductPage() {
             <div className="mt-3 flex flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {media.map((m, idx) => (
                 <button key={idx} onClick={(e) => { setActive(idx); setView("media"); const s = e.currentTarget.parentElement; if (s) s.scrollTo({ left: e.currentTarget.offsetLeft - (s.clientWidth - e.currentTarget.offsetWidth) / 2, behavior: "smooth" }); }} className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-muted transition sm:h-20 sm:w-20 ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
-                  {m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
+                  {m.type === "model" ? <span className="flex h-full w-full items-center justify-center bg-secondary"><Box className="h-5 w-5 text-secondary-foreground" /></span> : m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
                   {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
                 </button>
               ))}

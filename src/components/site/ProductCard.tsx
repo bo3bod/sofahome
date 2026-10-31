@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Heart, Play, Star } from "lucide-react";
+import { Heart, Play, Star, Box } from "lucide-react";
 import { useReviewStats, type Product } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { useFavorites } from "@/lib/favorites";
