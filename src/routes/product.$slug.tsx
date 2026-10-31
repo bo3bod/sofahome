@@ -294,6 +294,8 @@ function ProductPage() {
           >
             {view === "3d" ? (
               p.model_url ? <ModelViewer src={p.model_url} poster={media[0]?.url} alt={p.title} /> : <Spin360 images={p.spin_images} />
+            ) : cur?.type === "model" ? (
+              <ModelViewer src={cur.url} poster={media.find((m) => m.type === "image")?.url} alt={p.title} />
             ) : cur?.type === "video" ? (
               <video key={cur.url} src={cur.url} controls autoPlay muted playsInline className="h-full w-full object-contain bg-secondary" />
             ) : cur ? (

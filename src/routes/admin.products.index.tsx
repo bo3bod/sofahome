@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, Pencil, Trash2, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, EyeOff, Box } from "lucide-react";
 import { toast } from "sonner";
 import { db, useProducts, useInvalidate } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
