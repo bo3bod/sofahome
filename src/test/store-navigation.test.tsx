@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 describe("Store navigation selection", () => {
   it("selects only Accueil at / and only Produits at /#products, then restores Accueil", async () => {
-    const root = createRootRoute({ component: () => <SiteLayout popup={false}><div id="products" /></SiteLayout> });
+    const root = createRootRoute({ component: () => <SiteLayout popup={false}><div /></SiteLayout> });
     const home = createRoute({ getParentRoute: () => root, path: "/" });
     const router = createRouter({ routeTree: root.addChildren([home]), history: createMemoryHistory({ initialEntries: ["/"] }) });
     render(<RouterProvider router={router} />);
