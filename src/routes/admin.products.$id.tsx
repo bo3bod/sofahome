@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Trash2, Save, ArrowLeft, ImagePlus, ChevronDown } from "lucide-react";
 import { useSortable, Grip } from "@/components/admin/useSortable";
-import { db, useProducts, useInvalidate, slugify, uploadMedia, type Product, type Media, type Fabric } from "@/lib/data";
+import { db, useProducts, useSettings, useInvalidate, slugify, uploadMedia, type Product, type Media, type Fabric } from "@/lib/data";
 import type { VariantGroup } from "@/lib/pricing";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,8 @@ function EditProduct() {
   const { id } = Route.useParams();
   const isNew = id === "new";
   const { data: products } = useProducts();
+  const { data: settingsRow } = useSettings();
+  const allCats = Array.from(new Set([...(((settingsRow as any)?.categories ?? []) as string[]), ...(products ?? []).map((x: any) => (x.category ?? "").trim())].filter(Boolean))) as string[];
   const [p, setP] = useState<Omit<Product, "id">>(empty);
   const [busy, setBusy] = useState(false);
   const inv = useInvalidate();
@@ -66,7 +68,7 @@ function EditProduct() {
           <Field label="Prix (MAD)"><Input type="number" value={p.price} onChange={(e) => set("price", e.target.value as any)} /></Field>
           <Field label="Prix avant remise (MAD)"><Input type="number" value={p.compare_price ?? ""} onChange={(e) => set("compare_price", (e.target.value || null) as any)} /></Field>
           <Field label="Ordre"><Input type="number" value={p.position} onChange={(e) => set("position", Number(e.target.value))} /></Field>
-          <Field label="Catégorie" hint="Ex. : Fauteuils, Canapés d'angle, Chaises"><Input value={(p as any).category ?? ""} onChange={(e) => set("category" as any, e.target.value as any)} /></Field>
+          <Field label="Catégorie" hint="Les catégories se créent dans la page Catégories"><select className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={(p as any).category ?? ""} onChange={(e) => set("category" as any, e.target.value as any)}><option value="">— Sans catégorie —</option>{Array.from(new Set([...allCats, ((p as any).category ?? "").trim()].filter(Boolean))).map((c) => <option key={c} value={c}>{c}</option>)}</select></Field>
           <Field label="Référence (Réf)" hint="Affichée sous le titre"><Input value={p.sku ?? ""} onChange={(e) => set("sku", e.target.value || null)} /></Field>
           <Field label="Délai de livraison" hint="Ex. : Livraison prévue sous 7 à 10 jours après la commande."><Input value={p.delivery_note ?? ""} onChange={(e) => set("delivery_note", e.target.value)} /></Field>
           <div className="flex items-center gap-6 pt-6">
