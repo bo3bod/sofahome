@@ -153,7 +153,8 @@ function EditProduct() {
         <MediaUploader value={p.media} onChange={(m) => set("media", m)} />
       </Card>
 
-      <Card title="Variantes" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button>}>
+      <FabricsEditor value={p.fabrics ?? []} onChange={(f) => set("fabrics", f)} extra={<div className="mt-6 border-t pt-4">
+        <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-bold">Autres options (forme, taille…)</h3><Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button></div>
         <p className="mb-4 text-xs text-muted-foreground">Ex. : couleur, forme, tissu, taille. Chaque option peut avoir son prix, son image, sa taille et sa couleur. Si le prix est vide, le prix de base s'applique.</p>
         <div className="space-y-4">
           {p.variant_groups.map((g, gi) => (
@@ -184,9 +185,7 @@ function EditProduct() {
             </div>
           ))}
         </div>
-      </Card>
-
-      <FabricsEditor value={p.fabrics ?? []} onChange={(f) => set("fabrics", f)} />
+      </div>} />
 
       <Card title="Liste des produits (composition de l'ensemble)" collapsible defaultOpen={false}>
         <p className="mb-3 text-xs text-muted-foreground">Pour un ensemble (ex. canapé d'angle modulable) : choisissez les éléments qui le composent, dans l'ordre. Ils s'affichent numérotés sur la page du produit.</p>
@@ -314,11 +313,11 @@ function FabricGroup({ f, sort, onName, onColors, onDelete }: { f: Fabric; sort:
   );
 }
 
-function FabricsEditor({ value, onChange }: { value: Fabric[]; onChange: (f: Fabric[]) => void }) {
+function FabricsEditor({ value, onChange, extra }: { value: Fabric[]; onChange: (f: Fabric[]) => void; extra?: React.ReactNode }) {
   const upd = (i: number, patch: Partial<Fabric>) => onChange(value.map((f, j) => (j === i ? { ...f, ...patch } : f)));
   const { rowProps, gripProps } = useSortable(value, onChange);
   return (
-    <Card title="Tissus et couleurs" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => onChange([...value, { name: "Nouveau tissu", colors: [] }])}><Plus className="h-4 w-4" /> Groupe de tissu</Button>}>
+    <Card title="Variantes, tissus et couleurs" collapsible defaultOpen={false} actions={<Button size="sm" variant="outline" onClick={() => onChange([...value, { name: "Nouveau tissu", colors: [] }])}><Plus className="h-4 w-4" /> Groupe de tissu</Button>}>
       <p className="mb-4 text-xs text-muted-foreground">Ex. : Bouclette, Toile, Velours côtelé. Chaque groupe a ses couleurs (pastille ronde) et chaque couleur ses propres photos, qui s'affichent quand le client la choisit.</p>
       <p className="mb-3 text-xs text-muted-foreground">Glissez un groupe ou une couleur avec la poignée ⋮⋮, ou cliquez dessus puis utilisez les flèches ↑ / ↓ du clavier.</p>
       <div className="space-y-3">
@@ -326,6 +325,7 @@ function FabricsEditor({ value, onChange }: { value: Fabric[]; onChange: (f: Fab
           <FabricGroup key={i} f={f} sort={{ row: rowProps(i), grip: gripProps(i) }} onName={(name) => upd(i, { name })} onColors={(colors) => upd(i, { colors })} onDelete={() => onChange(value.filter((_, j) => j !== i))} />
         ))}
       </div>
+      {extra}
     </Card>
   );
 }
