@@ -104,7 +104,7 @@ export function MediaSlider({ slider, editable, onMove, priority = false }: Prop
                 src={m.url}
                 preload={idx === i ? "metadata" : "none"}
                 onLoadedMetadata={(e) => setRatio(idx, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
-                className="h-full w-full object-cover"
+                className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`}
                 autoPlay={idx === i}
                 muted
                 playsInline
@@ -113,7 +113,7 @@ export function MediaSlider({ slider, editable, onMove, priority = false }: Prop
                 ref={(el) => { if (el) { if (idx === i) el.play().catch(() => {}); else el.pause(); } }}
               />
             ) : (
-              <StoreImage loading="eager" fetchPriority={priority && idx === i ? "high" : "auto"} src={m.url} onLoad={(e) => setRatio(idx, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} alt={m.title ?? ""} className="h-full w-full object-cover" />
+              <StoreImage loading="eager" fetchPriority={priority && idx === i ? "high" : "auto"} src={m.url} onLoad={(e) => setRatio(idx, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} alt={m.title ?? ""} className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`} />
             ))}
             {free(m) ? (
               <div className="absolute inset-0 bg-gradient-to-t from-secondary/40 via-transparent to-transparent">
