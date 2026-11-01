@@ -19,9 +19,9 @@ import { LayoutCard } from "@/components/admin/LayoutCard";
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
   head: () => ({ meta: [
-    { title: "Paramètres administrateur | SOFAHOME" },
+    { title: "Paramètres administrateur | SOFAHOME Manager" },
     { name: "description", content: "Gérez les paramètres de la boutique et votre compte administrateur SOFAHOME." },
-    { property: "og:title", content: "Paramètres administrateur | SOFAHOME" },
+    { property: "og:title", content: "Paramètres administrateur | SOFAHOME Manager" },
     { property: "og:description", content: "Paramètres de la boutique et compte administrateur SOFAHOME." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
