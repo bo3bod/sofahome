@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Move } from "lucide-react";
 import type { Slider, SlideKey, SlidePos, Media } from "@/lib/data";
@@ -14,10 +15,11 @@ const KEY_LABEL: Record<SlideKey, string> = { brand: "Marque", title: "Titre", s
 type Props = {
   slider: Slider;
   editable?: boolean;
+  priority?: boolean;
   onMove?: (idx: number, key: SlideKey, pos: SlidePos) => void;
 };
 
-export function MediaSlider({ slider, editable, onMove }: Props) {
+export function MediaSlider({ slider, editable, onMove, priority = false }: Props) {
   const [i, setI] = useState(0);
   const [sel, setSel] = useState<SlideKey | null>(null);
   const isMobile = useIsMobile();
@@ -28,6 +30,8 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
   const setRatio = (idx: number, w: number, h: number) => { if (w && h) setRatios((r) => (r[idx] ? r : { ...r, [idx]: w / h })); };
   const items = slider.items ?? [];
   const n = items.length;
+  const [visited, setVisited] = useState<number[]>([0]);
+  useEffect(() => { setVisited((old) => old.includes(i) ? old : [...old, i]); }, [i]);
 
   useEffect(() => { if (i >= n && n) setI(0); }, [n, i]);
   useEffect(() => {
@@ -95,9 +99,10 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
       >
         {items.map((m, idx) => (
           <div key={idx} className={`absolute inset-0 transition-opacity duration-700 ${idx === i ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-            {m.type === "video" ? (
+            {(idx === i || visited.includes(idx)) && (m.type === "video" ? (
               <video
                 src={m.url}
+                preload={idx === i ? "metadata" : "none"}
                 onLoadedMetadata={(e) => setRatio(idx, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
                 className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`}
                 autoPlay={idx === i}
@@ -108,8 +113,8 @@ export function MediaSlider({ slider, editable, onMove }: Props) {
                 ref={(el) => { if (el) { if (idx === i) el.play().catch(() => {}); else el.pause(); } }}
               />
             ) : (
-              <img src={m.url} onLoad={(e) => setRatio(idx, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} alt={m.title ?? ""} className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`} />
-            )}
+              <StoreImage loading="eager" fetchPriority={priority && idx === i ? "high" : "auto"} src={m.url} onLoad={(e) => setRatio(idx, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} alt={m.title ?? ""} className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`} />
+            ))}
             {free(m) ? (
               <div className="absolute inset-0 bg-gradient-to-t from-secondary/40 via-transparent to-transparent">
                 {m.brand?.some((s) => s.text) && movable(m, idx, "brand",

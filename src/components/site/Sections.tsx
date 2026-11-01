@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import type { Section, Slider, Product, CustomButton } from "@/lib/data";
 import { MediaSlider } from "./MediaSlider";
 import { ProductCard } from "./ProductCard";
@@ -5,12 +6,12 @@ import { FeatureIcon } from "./FeatureIcons";
 import { Link } from "@tanstack/react-router";
 import { HomeReviews } from "./HomeReviews";
 
-export function SectionView({ s, sliders, products }: { s: Section; sliders: Slider[]; products: Product[] }) {
+export function SectionView({ s, sliders, products, priority = false }: { priority?: boolean; s: Section; sliders: Slider[]; products: Product[] }) {
   const c = s.config ?? {};
   if (s.type === "reviews") return <HomeReviews title={c.title ?? "Avis clients"} products={products} />;
   if (s.type === "slider") {
     const sl = sliders.find((x) => x.id === c.slider_id);
-    return sl ? <MediaSlider slider={sl} /> : null;
+    return sl ? <MediaSlider slider={sl} priority={priority} /> : null;
   }
   if (s.type === "products") {
     const ids: string[] = c.product_ids ?? [];
@@ -71,7 +72,7 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
             {c.body && <p className="mt-4 whitespace-pre-line opacity-80">{c.body}</p>}
             {c.button_text && <a href={c.button_link || "#products"} className="mt-8 inline-block rounded-full bg-brand px-8 py-3 font-bold text-primary-foreground shadow-brand">{c.button_text}</a>}
           </div>
-          {c.image && <img src={c.image} alt="" loading="lazy" className="mx-auto max-h-[420px] w-full rounded-2xl object-cover shadow-brand" />}
+          {c.image && <StoreImage src={c.image} alt="" loading="lazy" className="mx-auto max-h-[420px] w-full rounded-2xl object-cover shadow-brand" />}
         </div>
       </section>
     );
@@ -95,7 +96,7 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
             const img = p?.media?.find((m) => m.type === "image")?.url;
             return (
               <Link key={name} to="/category/$name" params={{ name }} className="group block overflow-hidden border bg-card">
-                <div className="aspect-square overflow-hidden bg-muted">{img && <img src={img} alt={name} loading="lazy" className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />}</div>
+                <div className="aspect-square overflow-hidden bg-muted">{img && <StoreImage thumbnail src={img} alt={name} loading="lazy" className="h-full w-full object-contain transition duration-500 group-hover:scale-105" />}</div>
                 <div className="flex items-center justify-between px-4 py-3 text-sm font-bold uppercase tracking-wide group-hover:text-brand">{name}<span className="h-0.5 w-6 bg-brand" /></div>
               </Link>
             );

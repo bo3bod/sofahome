@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Flame, Truck, Banknote, ArrowRight } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -39,12 +40,12 @@ function Offers() {
             <div key={o.id} className={`relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-soft transition ${p ? "hover:-translate-y-0.5 hover:shadow-lg" : ""}`}>
               {p && <Link to="/product/$slug" params={{ slug: p.slug }} aria-label={o.title} className="absolute inset-0 z-0" />}
               <div className="pointer-events-none relative aspect-video bg-muted">
-                {img && <img src={img} alt={o.title} className="h-full w-full object-cover" />}
+                {img && <StoreImage src={img} alt={o.title} className="h-full w-full object-cover" />}
                 {o.old_price && <span className="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-sm font-bold text-primary-foreground">-{Math.round((1 - o.price / o.old_price) * 100)}%</span>}
               </div>
               {o.images.length > 1 && (
                 <div className="pointer-events-none relative z-10 flex gap-2 px-4 pt-3">
-                  {o.images.slice(1, 6).map((m, i) => <img key={i} src={m.url} loading="lazy" alt="" className="h-14 w-14 rounded-md object-cover" />)}
+                  {o.images.slice(1, 6).map((m, i) => <StoreImage thumbnail key={i} src={m.url} loading="lazy" alt="" className="h-14 w-14 rounded-md object-cover" />)}
                 </div>
               )}
               <div className="pointer-events-none relative z-10 flex flex-1 flex-col space-y-3 p-5">

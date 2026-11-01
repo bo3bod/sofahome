@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag, Tag, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X, Heart, Facebook, Instagram, Youtube, Mail } from "lucide-react";
 import { WhatsAppIcon, TikTokIcon } from "./BrandIcons";
@@ -49,7 +50,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
           <Link to="/" className="flex items-stretch">
             {s?.logo_url && (
               <span className="hidden w-20 sm:flex items-center justify-center bg-header md:w-28">
-                <img src={s.logo_url} alt={s.store_name} className="h-12 w-12 object-contain" />
+                <StoreImage thumbnail src={s.logo_url} alt={s.store_name} className="h-12 w-12 object-contain" />
               </span>
             )}
             <span className="flex items-center px-2 font-display text-xl font-bold tracking-[0.15em] sm:px-8 sm:text-2xl sm:tracking-[0.3em]">{s?.store_name || cachedStoreName()}</span>
@@ -92,7 +93,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
       <footer className="bg-header text-header-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col items-center text-center">
-            {s?.logo_url && <img src={s.logo_url} alt={s.store_name} className="mb-4 h-16 w-16 object-contain" />}
+            {s?.logo_url && <StoreImage thumbnail src={s.logo_url} alt={s.store_name} className="mb-4 h-16 w-16 object-contain" />}
             <div className="font-display text-3xl font-light tracking-[0.3em]">{s?.store_name || cachedStoreName()}</div>
             <div className="mt-2 text-xs tracking-[0.4em] opacity-70">SOFA DESIGNS</div>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">

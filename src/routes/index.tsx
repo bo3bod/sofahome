@@ -22,7 +22,7 @@ function Index() {
   const { data: sections } = useSections();
   const { data: sliders } = useSliders();
   const { data: products } = useProducts();
-  const loading = !sections || !sliders || !products;
+  const loading = !sections;
   return (
     <SiteLayout>
       {loading ? (
@@ -33,7 +33,12 @@ function Index() {
           </div>
         </div>
       ) : (
-        sections.filter((s) => s.active).map((s) => <SectionView key={s.id} s={s} sliders={sliders} products={products} />)
+        sections.filter((s) => s.active).map((s, index) => {
+          if ((s.type === "slider" && !sliders) || ((s.type === "products" || s.type === "categories" || s.type === "reviews") && !products)) {
+            return <Skeleton key={s.id} className="h-[420px] w-full rounded-none" />;
+          }
+          return <SectionView key={s.id} s={s} sliders={sliders ?? []} products={products ?? []} priority={index === 0} />;
+        })
       )}
     </SiteLayout>
   );

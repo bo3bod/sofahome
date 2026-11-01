@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { X, Flame } from "lucide-react";
@@ -35,7 +36,7 @@ export function OfferPopup() {
           <X className="h-4 w-4" />
         </button>
         <div className="relative bg-muted">
-          {img && <img src={img} alt={offer.title} className="h-60 w-full object-cover md:h-full" />}
+          {img && <StoreImage src={img} alt={offer.title} className="h-60 w-full object-cover md:h-full" />}
           <div className="absolute left-0 top-4 flex items-center gap-1 rounded-r-full bg-brand px-4 py-1.5 text-sm font-bold text-primary-foreground">
             <Flame className="h-4 w-4" /> Offre limitée
           </div>

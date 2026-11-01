@@ -13,6 +13,7 @@
 - Storefront reads go through `src/lib/data.ts` hooks with the browser client; admin writes use the same client guarded by RLS `has_role(admin)` — no separate admin API needed.
 - Orders are created only via the `createOrder` server function, which recomputes prices server-side (`src/lib/pricing.ts`) so clients can't set totals.
 - The `media` bucket is private (workspace blocks public buckets); uploads store long-lived signed URLs in jsonb columns.
+- Storefront images use StoreImage with immutable CDN display/thumbnail derivatives keyed to original media paths; retain original uploads and fall back to them on errors so product records and private storage stay unchanged.
 - Site colors live in the `settings` row and are applied as CSS variables in `SiteLayout`; components use the `header`/`brand`/`price` tokens, never hardcoded colors.
 - `/admin` is a client-only layout that shows its own login; the first account to sign up becomes admin via a DB trigger.
 - Customer reviews are inserted directly by anonymous visitors with `approved=false` (RLS-enforced) and only appear after admin approval in `/admin/reviews`.
