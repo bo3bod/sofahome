@@ -9,6 +9,7 @@ export const SECTION_LABELS: Record<string, string> = {
   video: "Vidéos du produit",
   desc: "Descriptif",
   reviews: "Avis clients",
+  faq: "Questions fréquentes",
   related: "Vous aimerez aussi",
 };
 export const INFO_LABELS: Record<string, string> = {
@@ -42,6 +43,13 @@ export function normalizeLayout(l?: Partial<ProductLayout> | null): ProductLayou
     const remaining = sections.filter((item) => !details.includes(item.key) && item.key !== "related");
     remaining.splice(Math.min(anchor, remaining.length), 0, ...details.flatMap((key) => sections.filter((item) => item.key === key)));
     sections = [...remaining, ...sections.filter((item) => item.key === "related")];
+  }
+  // Introduce FAQs without moving existing sections or displacing final recommendations.
+  if (l?.sections && !l.sections.some((item) => item.key === "faq")) {
+    const faq = sections.find((item) => item.key === "faq");
+    sections = sections.filter((item) => item.key !== "faq");
+    const relatedIndex = sections.findIndex((item) => item.key === "related");
+    if (faq) sections.splice(relatedIndex < 0 ? sections.length : relatedIndex, 0, faq);
   }
   return {
     sections,

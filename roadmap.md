@@ -1,4 +1,5 @@
 # Product page refinement
+- [ ] Add French product FAQs, register placement controls, and verify accordion interaction and existing section ordering.
 - [x] Place videos between specifications and description; place reviews after description and recommendations last.
 - [x] Remove the delivery note below the cart button; show unmarked benefits in one mobile row and a ten-year warranty.
 - [x] Verify product ordering, mobile/desktop rendering and video playback: seven tests pass; Nuvia video plays automatically without controls at 390px and 1280px; recommendations verified last on an available related-product page.
