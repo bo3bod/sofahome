@@ -49,13 +49,13 @@ export function SectionView({ s, sliders, products, priority = false }: { priori
     const items: { icon: string; title: string; text: string }[] = c.items ?? [];
     return (
       <section className="bg-muted">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 max-md:gap-x-4 max-md:gap-y-5 max-md:px-3 max-md:pb-6 max-md:pt-8 md:grid-cols-4">
+        <div className="mx-auto grid max-w-4xl grid-cols-3 items-start gap-x-2 gap-y-5 px-3 pb-6 pt-8 md:gap-8 md:px-4 md:py-12">
           {items.map((f, i) => (
             <div key={i} className="flex flex-col items-center text-center">
-              <FeatureIcon name={f.icon} className="h-16 w-16 text-foreground max-md:h-14 max-md:w-14" />
-              <div className="mt-4 h-0.5 w-8 bg-brand max-md:mt-2.5 max-md:h-[3px] max-md:w-14" />
-              <div className="mt-3 text-base font-bold uppercase tracking-wide max-md:mt-2.5 max-md:break-words max-md:px-0.5 max-md:text-[17px] max-md:font-semibold max-md:leading-snug">{f.title}</div>
-              <div className="mt-1 max-w-xs text-sm text-muted-foreground max-md:mt-1 max-md:break-words max-md:px-1 max-md:text-[15px] max-md:leading-snug">{f.text}</div>
+              <FeatureIcon name={f.icon} className="h-10 w-10 text-foreground md:h-16 md:w-16" />
+              <div className="mt-2 h-[3px] w-8 bg-brand md:mt-4" />
+              <div className="mt-1.5 text-[11px] font-semibold leading-tight md:mt-3 md:text-base md:font-bold md:uppercase md:tracking-wide">{f.title}</div>
+              <div className="mt-0.5 text-[10px] leading-tight text-muted-foreground md:mt-1 md:max-w-xs md:text-sm">{f.text}</div>
             </div>
           ))}
         </div>
