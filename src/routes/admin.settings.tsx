@@ -2,6 +2,7 @@ import { PasswordInput } from "@/components/admin/PasswordInput";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { sendTestPush } from "@/lib/push.functions";
+import { updateAdminEmail } from "@/lib/account.functions";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload, Facebook, Instagram, Youtube } from "lucide-react";
@@ -15,7 +16,17 @@ import { Button } from "@/components/ui/button";
 import { TrustCard } from "@/components/admin/TrustCard";
 import { LayoutCard } from "@/components/admin/LayoutCard";
 
-export const Route = createFileRoute("/admin/settings")({ component: SettingsPage });
+export const Route = createFileRoute("/admin/settings")({
+  component: SettingsPage,
+  head: () => ({ meta: [
+    { title: "Paramètres administrateur | SOFAHOME" },
+    { name: "description", content: "Gérez les paramètres de la boutique et votre compte administrateur SOFAHOME." },
+    { property: "og:title", content: "Paramètres administrateur | SOFAHOME" },
+    { property: "og:description", content: "Paramètres de la boutique et compte administrateur SOFAHOME." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
+});
 
 function SettingsPage() {
   const { data: s } = useSettings();
@@ -127,6 +138,7 @@ function SettingsPage() {
 }
 
 function AccountCard() {
+  const changeEmail = useServerFn(updateAdminEmail);
   const [email, setEmail] = useState("");
   const [current, setCurrent] = useState("");
   const [pw, setPw] = useState("");
@@ -134,19 +146,30 @@ function AccountCard() {
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? "")); }, []);
   const save = async () => {
     setBusy(true);
-    const { data } = await supabase.auth.getUser();
-    const upd: { email?: string; password?: string; current_password?: string } = {};
-    if (email && email !== data.user?.email) upd.email = email;
-    if (pw) {
-      if (pw.length < 8) { setBusy(false); return toast.error("Le mot de passe doit contenir au moins 8 caractères"); }
-      upd.password = pw; upd.current_password = current;
+    try {
+      const { data, error: userError } = await supabase.auth.getUser();
+      if (userError || !data.user) throw new Error("Session expirée. Reconnectez-vous");
+      const emailChanged = email.trim() !== data.user.email;
+      if (!emailChanged && !pw) return toast.info("Aucune modification");
+      if (!current) throw new Error("Saisissez votre mot de passe actuel");
+      if (pw && pw.length < 8) throw new Error("Le mot de passe doit contenir au moins 8 caractères");
+      if (emailChanged) {
+        const result = await changeEmail({ data: { email: email.trim(), currentPassword: current } });
+        setEmail(result.email);
+        toast.success("E-mail de connexion modifié, sans confirmation par e-mail");
+        await supabase.auth.refreshSession();
+      }
+      if (pw) {
+        const { error } = await supabase.auth.updateUser({ password: pw, current_password: current });
+        if (error) throw new Error(error.message);
+        toast.success("Mot de passe modifié");
+      }
+      setPw(""); setCurrent("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Impossible de modifier le compte");
+    } finally {
+      setBusy(false);
     }
-    if (!upd.email && !upd.password) { setBusy(false); return toast.info("Aucune modification"); }
-    const { error } = await supabase.auth.updateUser(upd);
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success(upd.email ? "Enregistré. Confirmez le nouvel e-mail via le message reçu" : "Mot de passe modifié");
-    setPw(""); setCurrent("");
   };
   return (
     <Card title="Compte d'accès au tableau de bord">
@@ -155,7 +178,7 @@ function AccountCard() {
           <KeyRound className="mt-7 h-6 w-6 text-primary" />
           <div className="flex-1 space-y-4">
             <Field label="E-mail de connexion"><Input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-            <Field label="Mot de passe actuel" hint="Requis uniquement pour changer le mot de passe"><PasswordInput dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
+            <Field label="Mot de passe actuel" hint="Requis pour modifier l'e-mail ou le mot de passe"><PasswordInput dir="ltr" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
             <Field label="Nouveau mot de passe"><PasswordInput dir="ltr" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
           </div>
         </div>
