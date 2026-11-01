@@ -36,7 +36,8 @@ const questions = [
 export function ProductFAQ() {
   return (
     <section id="faq" aria-labelledby="product-faq-heading" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-8 md:py-10">
-      <h2 id="product-faq-heading" className="mb-4 font-display text-2xl font-bold">Questions fréquentes</h2>
+      <h2 id="product-faq-heading" className="font-display text-2xl font-bold">Questions fréquentes</h2>
+      <div aria-hidden="true" className="mb-5 mt-3 h-[3px] w-14 bg-brand" />
       <Accordion type="multiple" className="border-t">
         {questions.map(({ id, question, answer }) => (
           <AccordionItem key={id} value={id}>
