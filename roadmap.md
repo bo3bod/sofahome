@@ -1,3 +1,7 @@
+# Image loading performance
+- [ ] Optimize existing public storefront images without replacing original files or changing the design.
+- [ ] Prioritize visible images and avoid downloading hidden media; verify mobile and product navigation.
+
 # Homepage reviews
 - [x] Add Avis clients to the existing home-section builder and append the section to the saved homepage; verify approved-only filtering, real review display, product navigation, and mobile rendering.
 - [ ] Verify adding and reordering from the signed-in admin UI: session minting failed because the requesting user has no matching app account; requires an administrator signed in to the preview.
