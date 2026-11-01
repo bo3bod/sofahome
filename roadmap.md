@@ -1,3 +1,9 @@
+# Android domain update
+- [x] Confirm checked-in manager name, unchanged application ID, canonical HTTPS entry URL, existing push presentation options, and same-origin Android navigation allowance.
+- [ ] Inspect the actual installed APK, original Android project, version code, and signing certificate: APK and native source/signing environment are not available in the mounted files.
+- [ ] Build and verify an in-place Android update with a compatible signing key; preserve Firebase configuration and increment version code in the original project. Requires original Android build/signing environment; no APK has been built.
+- [ ] Verify on-device startup, login restoration or re-login on the new origin, and native notification navigation after the update; requires the compatible APK and an Android device.
+
 # Branding update
 # Notification navigation
 - [x] Read existing order_id push payload before authentication restores; preserve Firebase and sound configuration.
