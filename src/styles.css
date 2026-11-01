@@ -158,3 +158,10 @@
 @utility animate-pop { animation: pop-in .45s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @utility animate-fade-up { animation: fade-up .6s ease both; }
+
+/* Count badges: center the digits' visible ink (not the font's tall line box). */
+@utility badge-count {
+  font-family: Arial, Helvetica, system-ui, sans-serif;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
