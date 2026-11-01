@@ -9,7 +9,7 @@ export const DEFAULT_TRUST_TITLE = "Pourquoi choisir {nom} ?";
 export const DEFAULT_TRUST: TrustItem[] = [
   { icon: "truck", title: "Livraison rapide", text: "Partout au Maroc en 1–3 jours" },
   { icon: "card", title: "Paiement sécurisé", text: "Carte, CMI ou espèce à la livraison" },
-  { icon: "shield", title: "Garantie 1 an", text: "Produits certifiés ISO et TSE (E1) selon les normes Européennes" },
+  { icon: "shield", title: "Garantie 10 ans", text: "Produits certifiés ISO et TSE (E1) selon les normes Européennes" },
   { icon: "smile", title: "Satisfait ou remboursé", text: "Retour facile sous 14 jours" },
   { icon: "package", title: "Emballage anti-choc", text: "Protection maximale pendant le transport" },
   { icon: "headset", title: "Service client", text: "Réponse rapide via WhatsApp" },
