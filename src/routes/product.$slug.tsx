@@ -81,7 +81,11 @@ function ProductPage() {
   const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !(p.media ?? []).some((m) => m.url === u) && !colorImgs.some((c) => c.url === u)) : [];
   const dirMedia = dirImgs.map((url) => ({ url, type: "image" as const }));
   const modelItems = (p.media ?? []).filter((m) => m.type === "model");
-  const media = colorImgs.length ? [...colorImgs, ...dirMedia, ...modelItems] : [...(p.media ?? []), ...dirMedia];
+  const allMedia = colorImgs.length ? [...colorImgs, ...dirMedia, ...modelItems] : [...(p.media ?? []), ...dirMedia];
+  const productVideos = allMedia.filter((m) => m.type === "video");
+  const viewerMedia = allMedia.filter((m) => m.type !== "video");
+  // Videos play in their own players below the images; only when there is nothing else to show do they occupy the main viewer.
+  const media = viewerMedia.length ? viewerMedia : allMedia;
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
