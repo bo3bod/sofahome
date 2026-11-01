@@ -46,7 +46,7 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
     const items: { icon: string; title: string; text: string }[] = c.items ?? [];
     return (
       <section className="bg-muted">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 max-md:gap-x-4 max-md:gap-y-6 max-md:px-3 max-md:py-8 md:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 max-md:gap-x-4 max-md:gap-y-5 max-md:px-3 max-md:pb-6 max-md:pt-8 md:grid-cols-4">
           {items.map((f, i) => (
             <div key={i} className="flex flex-col items-center text-center">
               <FeatureIcon name={f.icon} className="h-16 w-16 text-foreground max-md:h-14 max-md:w-14" />
