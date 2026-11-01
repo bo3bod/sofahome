@@ -372,8 +372,12 @@ function ProductPage() {
           desc: (<>
       {p.description && (
         <section id="desc" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
-          <h2 className="mb-5 font-display text-2xl font-bold">Descriptif</h2>
-          <div className="whitespace-pre-line leading-relaxed text-muted-foreground">
+          <button onClick={() => setDescOpen(!descOpen)} className="flex w-full items-center justify-between border-b pb-3 text-left">
+            <h2 className="font-display text-2xl font-bold">Descriptif</h2>
+            <ChevronDown className={`h-5 w-5 shrink-0 transition ${descOpen ? "rotate-180" : ""}`} />
+          </button>
+          {descOpen && (
+          <div className="whitespace-pre-line pt-5 leading-relaxed text-muted-foreground">
             {p.description.split(/\n+/).map((para, pi) => {
               const t = para.trim();
               if (/^#{1,3}\s+/.test(t)) {
@@ -397,6 +401,7 @@ function ProductPage() {
               );
             })}
           </div>
+          )}
         </section>
       )}
           </>),
