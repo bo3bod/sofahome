@@ -17,6 +17,7 @@
 - `/admin` is a client-only layout that shows its own login; the first account to sign up becomes admin via a DB trigger.
 - Customer reviews are inserted directly by anonymous visitors with `approved=false` (RLS-enforced) and only appear after admin approval in `/admin/reviews`.
 - Homepage reviews use the existing home-section builder ordering and review hook, explicitly filter approved reviews even in admin sessions, and retain reviews when the product is unavailable without linking to an inaccessible product.
+- The homepage review section uses the existing Embla dependency for mobile-only swipe navigation and keeps the desktop grid; this isolates carousel behavior from other homepage sections.
 - Favorites are device-local (localStorage via `src/lib/favorites.tsx`); no customer accounts exist.
 - Product page section order/visibility comes from `settings.product_layout` via `src/lib/productLayout.ts`; new product-page blocks must be registered there so the admin can place them.
 - Storefront home and product-section navigation uses hash-aware TanStack Links so only the matching destination is active, including after history navigation.
