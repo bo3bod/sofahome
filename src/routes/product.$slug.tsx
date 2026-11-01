@@ -212,26 +212,16 @@ function ProductPage() {
           </div>
           </div>),
           buttons: (<div key="buttons">
-          <div className="mt-8 grid gap-3">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-bold">Quantité</span>
-              <div className="flex items-center rounded-xl border">
-                <button className="px-4 py-2" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
-                <span className="w-8 text-center tabular-nums">{qty}</span>
-                <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
-              </div>
+          <div className="mt-8">
+            <div className="mb-2 text-sm font-bold">Quantité :</div>
+            <div className="inline-flex items-center rounded-xl border">
+              <button className="px-4 py-2" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+              <span className="w-8 text-center tabular-nums">{qty}</span>
+              <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
             </div>
-            <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="flex items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
-              <Zap className="h-5 w-5" /> {DEFAULT_BUTTONS.order.label}
+            <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
+              Ajouter au panier - {formatMAD(price * qty)}
             </button>
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => setWa(true)} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "whatsapp")}>
-                <WhatsAppIcon className="h-5 w-5" /> WhatsApp
-              </button>
-              <button onClick={addToCart} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "add_to_cart")}>
-                <ShoppingCart className="h-5 w-5" /> Panier
-              </button>
-            </div>
           </div>
           </div>),
           links: (<div key="links">
