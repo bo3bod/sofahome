@@ -1,5 +1,6 @@
 import { managerHead } from "@/lib/brand";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { notificationOrderId } from "@/lib/orderNotification";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -17,14 +18,41 @@ import { Input } from "@/components/ui/input";
 import { markOrdersSeen } from "@/components/admin/OrderNotifier";
 import { STATUSES, StatusBadge } from "@/components/admin/status";
 
-export const Route = createFileRoute("/admin/orders")({ head: () => managerHead("Gestion des commandes", "Consultez et gérez les commandes SOFAHOME."), component: Orders });
+export const Route = createFileRoute("/admin/orders")({
+  validateSearch: (search: Record<string, unknown>): { order_id?: string } => ({ order_id: notificationOrderId(search.order_id) }),
+  head: () => managerHead("Gestion des commandes", "Consultez et gérez les commandes SOFAHOME."), component: Orders,
+});
 
 function Orders() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  const { order_id } = Route.useSearch();
+  const detail = useQuery({
+    queryKey: ["orders", "detail", order_id],
+    enabled: !!order_id,
+    queryFn: async () => {
+      const { data, error } = await db.from("orders").select("*").eq("id", order_id).maybeSingle();
+      if (error) throw error;
+      return data as Order | null;
+    },
+  });
   const { data: orders = [] } = useQuery({ queryKey: ["orders"], queryFn: async () => (await db.from("orders").select("*").order("created_at", { ascending: false }).limit(1000)).data as Order[] });
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Order | null>(null);
+  useEffect(() => {
+    if (!order_id) { setOpen(null); return; }
+    setOpen(null);
+    if (detail.data) setOpen(detail.data);
+    else if (detail.isSuccess || detail.isError) {
+      toast.error(detail.isError ? "Impossible d’ouvrir la commande" : "Commande introuvable");
+      void navigate({ to: "/admin/orders", search: {}, replace: true });
+    }
+  }, [order_id, detail.data, detail.isSuccess, detail.isError, navigate]);
+  const closeDetails = () => {
+    setOpen(null);
+    if (order_id) void navigate({ to: "/admin/orders", search: {}, replace: true });
+  };
   const { data: st } = useSettings();
   const printOrder = (o: Order) => printDocument({ title: "Bon de commande", number: `#${orderNo(o.id)}`, date: new Date(o.created_at).toLocaleString("fr-FR"), store: st?.store_name || cachedStoreName(),
     customer: { name: o.customer_name, phone: o.phone, city: o.city, address: o.address },
@@ -58,7 +86,7 @@ function Orders() {
     if (error) return toast.error(error.message);
     toast.success(ids.length === 1 ? "Commande supprimée" : `${ids.length} commandes supprimées`);
     setSel((s) => { const n = new Set(s); ids.forEach((i) => n.delete(i)); return n; });
-    if (open && ids.includes(open.id)) setOpen(null);
+    if (open && ids.includes(open.id)) closeDetails();
     qc.invalidateQueries({ queryKey: ["orders"] });
   };
   const del = (id: string) => delMany([id]);
@@ -105,7 +133,7 @@ function Orders() {
           </thead>
           <tbody className="divide-y">
             {list.map((o) => (
-              <tr key={o.id} className={`cursor-pointer hover:bg-muted/50 ${sel.has(o.id) ? "bg-primary/5" : ""}`} onClick={() => setOpen(o)}>
+              <tr key={o.id} className={`cursor-pointer hover:bg-muted/50 ${sel.has(o.id) ? "bg-primary/5" : ""}`} onClick={() => { void navigate({ to: "/admin/orders", search: { order_id: o.id } }); }}>
                 <td className="p-3" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Sélectionner" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={sel.has(o.id)} onChange={() => toggle(o.id)} /></td>
                 <td className="p-3 font-mono text-xs">{orderNo(o.id)}</td>
                 <td className="p-3 font-semibold">{o.customer_name}</td>
@@ -129,7 +157,7 @@ function Orders() {
         </table>
       </div>
 
-      <Sheet open={!!open} onOpenChange={(v) => !v && setOpen(null)}>
+      <Sheet open={!!open} onOpenChange={(v) => !v && closeDetails()}>
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
           {open && (
             <>

@@ -105,6 +105,8 @@ function AdminLayout() {
     </div>
   );
   const wrap = (c: React.ReactNode) => <div className={`${dark ? "dark" : ""}`}>{hold && splash}<div className="min-h-screen bg-background text-foreground">{c}</div></div>;
+  return <><NativePush authReady={state === "ok"} />{renderContent()}</>;
+  function renderContent() {
   if (state === "loading")
     return (
       <>
@@ -161,10 +163,11 @@ function AdminLayout() {
             <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); nav({ to: "/admin", replace: true }); }} aria-label="Déconnexion"><LogOut className="h-4 w-4" /></Button>
           </div>
         </header>
-        <main className="min-w-0 flex-1 overflow-x-hidden p-4 md:p-8"><OrderNotifier /><NativePush /><Outlet /></main>
+        <main className="min-w-0 flex-1 overflow-x-hidden p-4 md:p-8"><OrderNotifier /><Outlet /></main>
       </div>
     </div>,
   );
+  }
 }
 
 function Login() {
