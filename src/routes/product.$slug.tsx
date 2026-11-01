@@ -17,6 +17,7 @@ import { ARCamera } from "@/components/site/ARCamera";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductCard, FavButton, StarRow } from "@/components/site/ProductCard";
 import { ProductReviews } from "@/components/site/Reviews";
+import { ProductFAQ } from "@/components/site/ProductFAQ";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -381,6 +382,7 @@ function ProductPage() {
           </>),
           related: related.length > 0 ? <Related items={related} /> : null,
           reviews: <ProductReviews productId={p.id} />,
+          faq: <ProductFAQ />,
         };
         return layoutRows(layout).map((row) => row.length === 2 ? (
           <div key={row.join()} className="mx-auto max-w-7xl px-4 py-4 md:py-12">
