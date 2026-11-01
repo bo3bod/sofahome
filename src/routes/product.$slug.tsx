@@ -84,10 +84,7 @@ function ProductPage() {
   const dirMedia = dirImgs.map((url) => ({ url, type: "image" as const }));
   const modelItems = (p.media ?? []).filter((m) => m.type === "model");
   const allMedia = colorImgs.length ? [...colorImgs, ...dirMedia, ...modelItems] : [...(p.media ?? []), ...dirMedia];
-  const productVideos = allMedia.filter((m) => m.type === "video");
-  const viewerMedia = allMedia.filter((m) => m.type !== "video");
-  // Videos play in their own players below the images; only when there is nothing else to show do they occupy the main viewer.
-  const media = viewerMedia.length ? viewerMedia : allMedia;
+  const media = allMedia;
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
@@ -331,13 +328,6 @@ function ProductPage() {
                   {m.type === "model" ? <span className="flex h-full w-full items-center justify-center bg-secondary"><Box className="h-5 w-5 text-secondary-foreground" /></span> : m.type === "video" ? <video src={m.url} preload="none" muted className="h-full w-full object-cover" /> : <StoreImage thumbnail loading="lazy" src={m.url} alt="" className="h-full w-full object-cover" />}
                   {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
                 </button>
-              ))}
-            </div>
-          )}
-          {viewerMedia.length > 0 && productVideos.length > 0 && (
-            <div className="mt-3 space-y-3">
-              {productVideos.map((v, vi) => (
-                <video key={v.url + vi} src={v.url} autoPlay muted loop playsInline preload="metadata" disablePictureInPicture controlsList="nodownload noplaybackrate" className="pointer-events-none block aspect-video w-full select-none overflow-hidden rounded-2xl border bg-muted object-cover" />
               ))}
             </div>
           )}
