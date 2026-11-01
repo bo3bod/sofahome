@@ -216,7 +216,8 @@ function ProductPage() {
           </div>
           </div>),
           buttons: (<div key="buttons">
-          <div className="mt-8 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3" data-purchase-row>
+          {p.dimensions_image_url && <div className="mb-2"><StoreImage src={p.dimensions_image_url} alt={`Dimensions de ${p.title}`} loading="lazy" className="mx-auto h-auto w-full max-w-md rounded-lg object-contain" /></div>}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3" data-purchase-row>
             <div>
               <div className="mb-2 text-sm font-bold">Quantité :</div>
               <div className="inline-flex h-14 items-center rounded-lg border">
@@ -229,7 +230,6 @@ function ProductPage() {
               Ajouter au panier - {formatMAD(price * qty)}
             </Button>
           </div>
-          {p.dimensions_image_url && <div className="mt-5"><StoreImage src={p.dimensions_image_url} alt={`Dimensions de ${p.title}`} loading="lazy" className="mx-auto h-auto w-full max-w-md rounded-lg object-contain" /></div>}
           </div>),
           links: (<div key="links">
           <div className="mt-8 border-t pt-6">
