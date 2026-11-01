@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { useRef, useState } from "react";
 import { Rotate3d } from "lucide-react";
 
@@ -18,7 +19,7 @@ export function Spin360({ images }: { images: string[] }) {
       onPointerUp={() => (start.current = null)}
     >
       {images.map((src, idx) => (
-        <img key={idx} src={src} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-contain ${idx === i ? "" : "invisible"}`} />
+        <StoreImage key={idx} loading={idx === i ? "eager" : "lazy"} src={src} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-contain ${idx === i ? "" : "invisible"}`} />
       ))}
       <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-secondary/80 px-3 py-1 text-xs text-secondary-foreground">
         <Rotate3d className="h-3.5 w-3.5" /> Glissez pour pivoter à 360°

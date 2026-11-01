@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeLayout, layoutRows } from "@/lib/productLayout";
@@ -174,7 +175,7 @@ function ProductPage() {
                   <div className="flex flex-wrap gap-3">
                     {(fabric.colors ?? []).map((c, i) => { const on = sel[COLOR] === c.label && colorIdx === i; return (
                       <button key={`${c.label}-${i}`} type="button" onClick={() => pickColor(i, c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-full border transition sm:h-16 sm:w-16 lg:h-20 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
-                        {c.swatch && <img src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
+                        {c.swatch && <StoreImage thumbnail loading="lazy" src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
                         {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-background shadow-sm"><Check className="h-5 w-5 text-brand" strokeWidth={3.5} /></span></span>}
                       </button>); })}
                   </div>
@@ -193,7 +194,7 @@ function ProductPage() {
                     const on = sel[g.name] === v.label;
                     return (
                       <button key={v.label} onClick={() => pick(g.name, v.label, v.image)} className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm transition ${on ? "border-brand bg-accent" : "border-border hover:border-foreground/30"}`}>
-                        {v.image ? <img src={v.image} alt="" className="h-9 w-9 rounded-md object-cover" /> : v.color ? <span className="h-6 w-6 rounded-full border" style={{ backgroundColor: v.color }} /> : null}
+                        {v.image ? <StoreImage thumbnail loading="lazy" src={v.image} alt="" className="h-9 w-9 rounded-md object-cover" /> : v.color ? <span className="h-6 w-6 rounded-full border" style={{ backgroundColor: v.color }} /> : null}
                         <span className="text-start">
                           <span className="block font-medium">{v.label}</span>
                           {(v.size || v.price != null) && (
@@ -301,7 +302,7 @@ function ProductPage() {
             ) : cur?.type === "video" ? (
               <video key={cur.url} src={cur.url} controls autoPlay muted playsInline className="h-full w-full object-contain bg-secondary" />
             ) : cur ? (
-              <img src={cur.url} alt={p.title} className="h-full w-full object-contain" />
+              <StoreImage loading="eager" fetchPriority="high" src={cur.url} alt={p.title} className="h-full w-full object-contain" />
             ) : null}
             <div className="absolute bottom-3 right-3 flex gap-2">
               {has3d && (
@@ -320,7 +321,7 @@ function ProductPage() {
             <div className="mt-3 flex flex-nowrap gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {media.map((m, idx) => (
                 <button key={idx} onClick={(e) => { setActive(idx); setView("media"); const s = e.currentTarget.parentElement; if (s) s.scrollTo({ left: e.currentTarget.offsetLeft - (s.clientWidth - e.currentTarget.offsetWidth) / 2, behavior: "smooth" }); }} className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-muted transition sm:h-20 sm:w-20 ${idx === active && view === "media" ? "border-brand" : "border-transparent opacity-70 hover:opacity-100"}`}>
-                  {m.type === "model" ? <span className="flex h-full w-full items-center justify-center bg-secondary"><Box className="h-5 w-5 text-secondary-foreground" /></span> : m.type === "video" ? <video src={m.url} muted className="h-full w-full object-cover" /> : <img src={m.url} alt="" className="h-full w-full object-cover" />}
+                  {m.type === "model" ? <span className="flex h-full w-full items-center justify-center bg-secondary"><Box className="h-5 w-5 text-secondary-foreground" /></span> : m.type === "video" ? <video src={m.url} preload="none" muted className="h-full w-full object-cover" /> : <StoreImage thumbnail loading="lazy" src={m.url} alt="" className="h-full w-full object-cover" />}
                   {m.type === "video" && <span className="absolute inset-0 flex items-center justify-center text-lg text-primary-foreground">▶</span>}
                 </button>
               ))}

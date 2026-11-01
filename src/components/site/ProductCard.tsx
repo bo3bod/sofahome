@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Heart, Play, Star, Box } from "lucide-react";
@@ -7,6 +8,7 @@ import { useFavorites } from "@/lib/favorites";
 
 export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolean }) {
   const imgs = p.media.filter((m) => m.type === "image");
+  const [hovered, setHovered] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const first = hover != null ? imgs[hover] : imgs[0] ?? p.media.find((m) => m.type === "video") ?? p.media.find((m) => m.type === "model") ?? p.media[0];
   const second = imgs[1];
@@ -14,16 +16,16 @@ export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolea
   const { data: stats } = useReviewStats();
   const st = stats?.[p.id];
   return (
-    <Link to="/product/$slug" params={{ slug: p.slug }} className="group block overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-1 hover:shadow-soft">
+    <Link to="/product/$slug" params={{ slug: p.slug }} onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)} className="group block overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-1 hover:shadow-soft">
       <div className="relative aspect-square overflow-hidden bg-card">
         {first?.type === "video" ? (
-          <video src={first.url} muted playsInline className="h-full w-full object-contain" />
+          <video src={first.url} preload="none" muted playsInline className="h-full w-full object-contain" />
         ) : first?.type === "model" ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-secondary"><Box className="h-8 w-8 text-secondary-foreground" /><span className="text-[10px] font-bold uppercase text-secondary-foreground">Vue 3D</span></div>
         ) : first ? (
           <>
-            <img src={first.url} alt={p.title} loading="lazy" className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105" />
-            {second && hover == null && <img src={second.url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-2 bg-card opacity-0 transition duration-500 group-hover:opacity-100" />}
+            <StoreImage thumbnail src={first.url} alt={p.title} loading="lazy" className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105" />
+            {second && hovered && hover == null && <StoreImage thumbnail src={second.url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-2 bg-card opacity-0 transition duration-500 group-hover:opacity-100" />}
           </>
         ) : null}
         {off > 0 && <span className="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">-{off}%</span>}
@@ -33,7 +35,7 @@ export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolea
         {thumbs && imgs.length > 1 && (
           <div className="absolute inset-x-3 bottom-3 flex gap-1.5">
             {imgs.slice(0, 4).map((m, i) => (
-              <span key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className="h-9 w-9 overflow-hidden rounded border bg-card"><img src={m.url} alt="" className="h-full w-full object-contain" /></span>
+              <span key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className="h-9 w-9 overflow-hidden rounded border bg-card"><StoreImage thumbnail loading="lazy" src={m.url} alt="" className="h-full w-full object-contain" /></span>
             ))}
           </div>
         )}

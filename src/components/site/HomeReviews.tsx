@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/site/StoreImage";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
@@ -56,9 +57,9 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
               {r.title && <h3 className="mt-3 break-words font-display font-semibold">{r.title}</h3>}
               {r.body && <p className={`mt-2 whitespace-pre-line break-words text-base leading-relaxed text-muted-foreground md:text-sm ${r.body.length > 220 && !isExpanded ? "line-clamp-4" : ""}`}>{r.body}</p>}
               {r.body?.length > 220 && <Button variant="link" className="h-auto self-start px-0 py-1 text-xs text-muted-foreground" aria-expanded={isExpanded} onClick={() => setExpanded((ids) => isExpanded ? ids.filter((id) => id !== r.id) : [...ids, r.id])}>{isExpanded ? "Réduire l’avis" : "Lire la suite"}</Button>}
-              {!!r.photos?.length && <div className="mt-3 flex gap-2 overflow-x-auto">{r.photos.map((photo, i) => <a key={i} href={photo.url} target="_blank" rel="noreferrer" className="shrink-0" aria-label={`Photo ${i + 1} de l’avis de ${r.name}`}><img src={photo.url} alt={`Photo client ${i + 1}`} loading="lazy" className="h-16 w-16 rounded object-cover" /></a>)}</div>}
+              {!!r.photos?.length && <div className="mt-3 flex gap-2 overflow-x-auto">{r.photos.map((photo, i) => <a key={i} href={photo.url} target="_blank" rel="noreferrer" className="shrink-0" aria-label={`Photo ${i + 1} de l’avis de ${r.name}`}><StoreImage thumbnail src={photo.url} alt={`Photo client ${i + 1}`} loading="lazy" className="h-16 w-16 rounded object-cover" /></a>)}</div>}
               {product && <div className="mt-auto pt-4"><div className="flex min-h-11 items-center gap-3 border-t pt-3 text-sm font-semibold">
-                {photo && <img src={photo.url} alt={product.title} loading="lazy" className="h-14 w-14 shrink-0 object-contain" />}
+                {photo && <StoreImage thumbnail src={photo.url} alt={product.title} loading="lazy" className="h-14 w-14 shrink-0 object-contain" />}
                 <div className="min-w-0">
                   <p className="break-words leading-snug">{product.title}</p>
                   {product.active && <Link to="/product/$slug" params={{ slug: product.slug }} className="mt-1 inline-flex min-h-8 items-center text-brand underline-offset-4 hover:underline">Voir le produit →</Link>}
