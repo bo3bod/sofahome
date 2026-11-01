@@ -50,9 +50,7 @@ function ProductPage() {
   const [sel, setSel] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [ar, setAr] = useState(false);
-  const [wa, setWa] = useState(false);
   const touchX = useRef<number | null>(null);
-  const [busy, setBusy] = useState(false);
   const [colorIdx, setColorIdx] = useState(0);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
@@ -86,6 +84,9 @@ function ProductPage() {
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
+  const approvedReviews = prodReviews.filter((r: any) => r.approved);
+  const reviewCount = approvedReviews.length;
+  const reviewAvg = reviewCount ? approvedReviews.reduce((a: number, r: any) => a + (r.rating || 0), 0) / reviewCount : 0;
   const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setColorIdx(0); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
   const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -109,22 +110,6 @@ function ProductPage() {
   };
 
   const item = { product_id: p.id, slug: p.slug, title: p.title, image: arImage, price, qty, options: sel };
-  const addToCart = () => { cart.add(item); toast.success("Ajouté au panier"); };
-
-  const orderWhatsApp = async (c: Customer) => {
-    setBusy(true);
-    try {
-      const r = await createOrder({ data: { ...c, source: "whatsapp", items: [{ product_id: p.id, qty, options: sel }] } });
-      const msg = buildWhatsAppMessage({ name: c.customer_name, city: c.city, address: c.address, phone: c.phone, items: [{ title: p.title, qty, price, options: sel }], total: r.total });
-      window.open(`https://wa.me/${s?.whatsapp ?? ""}?text=${encodeURIComponent(msg)}`, "_blank");
-      setWa(false);
-      nav({ to: "/thank-you", search: { id: r.id } });
-    } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <SiteLayout popup={false}>
