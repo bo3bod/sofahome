@@ -14,11 +14,8 @@ import { TrustBadges } from "@/components/site/TrustBadges";
 import { CompositionBadges } from "@/components/site/Composition";
 import { ModelViewer } from "@/components/site/ModelViewer";
 import { ARCamera } from "@/components/site/ARCamera";
-import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createOrder } from "@/lib/orders.functions";
-import { ProductCard, FavButton } from "@/components/site/ProductCard";
+import { ProductCard, FavButton, StarRow } from "@/components/site/ProductCard";
 import { ProductReviews } from "@/components/site/Reviews";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -49,6 +46,7 @@ function ProductPage() {
   const nav = useNavigate();
   const [active, setActive] = useState(0);
   const [view, setView] = useState<"media" | "3d">("media");
+  const { data: prodReviews = [] } = useReviews(p?.id);
   const [sel, setSel] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [ar, setAr] = useState(false);
