@@ -106,6 +106,13 @@
       "when": 1793405853143,
       "tag": "0014_settings_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793561145099,
+      "tag": "0015_product_dimensions_image",
+      "breakpoints": true
     }
   ]
 }

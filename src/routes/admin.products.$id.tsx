@@ -181,6 +181,12 @@ function EditProduct() {
         <MediaUploader value={p.media} onChange={(m) => set("media", m)} models3d />
       </Card>
 
+      <Card title="Image des dimensions" collapsible>
+        <Field label="Illustration du produit et de ses mesures" hint="Affichée sous la ligne Quantité / Ajouter au panier. Choisissez une image correspondant à ce produit, puis enregistrez.">
+          <MediaUploader accept="image/*" multiple={false} label={p.dimensions_image_url ? "Remplacer l’image des dimensions" : "Ajouter l’image des dimensions"} value={p.dimensions_image_url ? [{ url: p.dimensions_image_url, type: "image" }] : []} onChange={(images) => { const image = images.find((item) => item.type === "image"); set("dimensions_image_url", image?.url ?? null); }} />
+        </Field>
+      </Card>
+
       <FabricsEditor value={p.fabrics ?? []} onChange={(f) => set("fabrics", f)} extra={<div className="mt-6 border-t pt-4">
         <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-bold">Autres options (forme, taille…)</h3><Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button></div>
         <p className="mb-4 text-xs text-muted-foreground">Ex. : couleur, forme, tissu, taille. Chaque option peut avoir son prix, son image, sa taille et sa couleur. Si le prix est vide, le prix de base s'applique.</p>
