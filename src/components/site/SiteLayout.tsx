@@ -78,7 +78,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             <Link to="/" hash="products" className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
             <Link to="/favoris" className="relative p-2 hover:text-brand" aria-label="Favoris" activeProps={{ className: "text-brand" }}>
               <Heart className="h-5 w-5" strokeWidth={1.75} />
-              {favs.ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold tabular-nums text-primary-foreground"><span className="badge-count block translate-y-[0.5px]">{favs.ids.length}</span></span>}
+              {favs.ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold tabular-nums text-primary-foreground"><span className="badge-count block translate-y-px">{favs.ids.length}</span></span>}
             </Link>
             <Link to="/cart" className="relative p-2 hover:text-brand" aria-label="Panier">
               <ShoppingBag className="h-6 w-6" />
