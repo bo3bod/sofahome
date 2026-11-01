@@ -5,6 +5,6 @@ export function coverCrop(sourceWidth: number, sourceHeight: number, width: numb
   return { x: (sourceWidth - cropWidth) / 2, y: (sourceHeight - cropHeight) / 2, width: cropWidth, height: cropHeight };
 }
 
-export function productFilter(clarity: number) {
-  return `brightness(${clarity / 100}) contrast(${1 + (clarity - 100) / 200})`;
+export function productOpacity(visibility: number) {
+  return Math.min(100, Math.max(0, visibility)) / 100;
 }
