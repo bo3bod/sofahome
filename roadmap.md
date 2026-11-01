@@ -1,6 +1,6 @@
 # Image loading performance
-- [ ] Optimize existing public storefront images without replacing original files or changing the design.
-- [ ] Prioritize visible images and avoid downloading hidden media; verify mobile and product navigation.
+- [x] Optimize 139 existing public storefront images with immutable CDN display/thumbnail copies; original files and records unchanged, display payload reduced 84% in aggregate.
+- [x] Prioritize visible images, avoid hidden slider/hover media downloads, and remove homepage's all-data loading gate; six tests and mobile/desktop product navigation with thumbnail selection verified.
 
 # Homepage reviews
 - [x] Add Avis clients to the existing home-section builder and append the section to the saved homepage; verify approved-only filtering, real review display, product navigation, and mobile rendering.
