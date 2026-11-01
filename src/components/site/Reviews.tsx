@@ -1,6 +1,10 @@
 import { StoreImage } from "@/components/site/StoreImage";
-import { useMemo, useState } from "react";
-import { Star, CheckCircle2, Search } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Star, CheckCircle2, Search, Camera, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { MAX_REVIEW_PHOTOS, prepareReviewPhoto } from "@/lib/reviewPhotos";
+import { uploadReviewPhotos } from "@/lib/reviewPhotos.functions";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { db, useReviews, useInvalidate } from "@/lib/data";
 import { StarRow } from "./ProductCard";
@@ -122,7 +126,7 @@ export function ProductReviews({ productId }: { productId: string }) {
               {r.title && <h3 className="mt-1 font-bold">{r.title}</h3>}
               <div className="text-xs text-muted-foreground">{ago(r.created_at)}</div>
               <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{r.body}</p>
-              {!!r.photos?.length && <div className="mt-2 flex flex-wrap gap-2">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer"><StoreImage thumbnail src={p.url} alt="" loading="lazy" className="h-20 w-20 rounded object-cover" /></a>)}</div>}
+              {!!r.photos?.length && <div className="mt-3 flex flex-wrap gap-2">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer" aria-label={`Photo ${i + 1} de l’avis de ${r.name}`}><StoreImage thumbnail src={p.url} alt={`Photo ${i + 1} partagée par ${r.name}`} loading="lazy" className="h-24 w-24 rounded border object-cover" /></a>)}</div>}
               {r.recommend && <p className="mt-3 flex items-center gap-1.5 text-sm"><CheckCircle2 className="h-4 w-4 text-brand" /> Oui, je recommande ce produit.</p>}
             </div>
             {(r.quality != null || r.value != null) && (
@@ -157,23 +161,46 @@ function Pick({ label, value, onChange }: { label: string; value: number; onChan
 function ReviewForm({ productId, initial, onClose }: { productId: string; initial: number | null; onClose: () => void }) {
   const [f, setF] = useState({ rating: 5, quality: 5, value: 5, name: "", city: "", title: "", body: "", recommend: true });
   const [busy, setBusy] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [photos, setPhotos] = useState<Awaited<ReturnType<typeof prepareReviewPhoto>>[]>([]);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const uploadPhotos = useServerFn(uploadReviewPhotos);
   const inv = useInvalidate();
   const open = initial != null;
   const [lastInit, setLastInit] = useState<number | null>(null);
-  if (open && initial !== lastInit) { setLastInit(initial); setF((x) => ({ ...x, rating: initial! })); }
+  if (initial != null && initial !== lastInit) { setLastInit(initial); setF((x) => ({ ...x, rating: initial })); }
   if (!open && lastInit != null) setLastInit(null);
+
+  const addPhotos = async (files: FileList | null) => {
+    if (!files || preparing || busy) return;
+    setPreparing(true);
+    const selected = Array.from(files);
+    if (photos.length + selected.length > MAX_REVIEW_PHOTOS) toast.error("Vous pouvez ajouter jusqu’à 4 photos.");
+    const added: Awaited<ReturnType<typeof prepareReviewPhoto>>[] = [];
+    for (const file of selected.slice(0, MAX_REVIEW_PHOTOS - photos.length)) {
+      try { added.push(await prepareReviewPhoto(file)); }
+      catch (error) { toast.error(error instanceof Error ? error.message : "Image non prise en charge"); }
+    }
+    setPhotos((previous) => [...previous, ...added]);
+    setPreparing(false);
+    if (photoInput.current) photoInput.current.value = "";
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.name.trim() || !f.body.trim()) return toast.error("Nom et avis requis");
     setBusy(true);
-    const { error } = await db.from("reviews").insert({ product_id: productId, ...f, name: f.name.trim().slice(0, 80), city: f.city.trim().slice(0, 80), title: f.title.trim().slice(0, 150), body: f.body.trim().slice(0, 2000), approved: false });
-    setBusy(false);
-    if (error) return toast.error(error.message);
+    try {
+    const uploaded = photos.length ? await uploadPhotos({ data: { product_id: productId, photos: photos.map(({ data, type }) => ({ data, type })) } }) : [];
+    const { error } = await db.from("reviews").insert({ product_id: productId, ...f, name: f.name.trim().slice(0, 80), city: f.city.trim().slice(0, 80), title: f.title.trim().slice(0, 150), body: f.body.trim().slice(0, 2000), photos: uploaded, approved: false });
+    if (error) throw error;
     toast.success("Merci ! Votre avis sera publié après vérification.");
     inv("reviews");
     setF({ rating: 5, quality: 5, value: 5, name: "", city: "", title: "", body: "", recommend: true });
+    setPhotos([]);
     onClose();
+    } catch { toast.error("Impossible d’envoyer votre avis. Vos photos sont conservées pour réessayer."); }
+    finally { setBusy(false); }
   };
 
   return (
@@ -192,8 +219,21 @@ function ReviewForm({ productId, initial, onClose }: { productId: string; initia
           </div>
           <Input placeholder="Titre de votre avis" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={150} />
           <Textarea rows={5} placeholder="Votre avis *" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} maxLength={2000} />
+          <div className="space-y-3">
+            <div className="text-sm font-semibold">Photos de votre produit <span className="font-normal text-muted-foreground">({photos.length}/{MAX_REVIEW_PHOTOS})</span></div>
+            <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple className="hidden" aria-label="Ajouter des photos à votre avis" onChange={(e) => void addPhotos(e.target.files)} />
+            <div className="flex flex-wrap gap-3">
+              {photos.map((photo, index) => (
+                <div key={index} className="relative">
+                  <img src={photo.preview} alt={`Photo sélectionnée ${index + 1}`} className="h-20 w-20 rounded border object-cover" />
+                  <Button type="button" size="icon" variant="secondary" disabled={busy || preparing} onClick={() => setPhotos((previous) => previous.filter((_, i) => i !== index))} aria-label={`Retirer la photo ${index + 1}`} className="absolute -right-2 -top-2 h-6 w-6 rounded-full"><X /></Button>
+                </div>
+              ))}
+            </div>
+            {photos.length < MAX_REVIEW_PHOTOS && <Button type="button" variant="outline" disabled={busy || preparing} onClick={() => photoInput.current?.click()}><Camera /> {preparing ? "Préparation…" : "Ajouter des photos"}</Button>}
+          </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.recommend} onChange={(e) => setF({ ...f, recommend: e.target.checked })} className="accent-[var(--color-brand)]" /> Je recommande ce produit</label>
-          <button disabled={busy} className="w-full rounded-xl bg-brand py-3 font-bold text-primary-foreground disabled:opacity-60">{busy ? "Envoi..." : "Publier mon avis"}</button>
+          <Button type="submit" disabled={busy || preparing} className="h-12 w-full bg-brand font-bold text-primary-foreground hover:bg-brand/90">{busy ? "Envoi..." : "Publier mon avis"}</Button>
         </form>
       </DialogContent>
     </Dialog>

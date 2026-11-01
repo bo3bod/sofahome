@@ -56,7 +56,7 @@ function ProductPage() {
   const [colorIdx, setColorIdx] = useState(0);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
-  const [specsOpen, setSpecsOpen] = useState(false);
+  const [specsOpen, setSpecsOpen] = useState(true);
   const [descOpen, setDescOpen] = useState(false);
 
   useEffect(() => {
@@ -67,6 +67,8 @@ function ProductPage() {
     const f0 = p.fabrics?.[0];
     if (f0) { init[FABRIC] = f0.name; if (f0.colors[0]) init[COLOR] = f0.colors[0].label; }
     setColorIdx(0);
+    setSpecsOpen(true);
+    setDescOpen(false);
     setSel(init);
   }, [p?.id]);
 
