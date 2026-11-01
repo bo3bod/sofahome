@@ -7,6 +7,7 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useProducts, useSettings, useOffers, useReviews, isOfferLive, btnStyle } from "@/lib/data";
 import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
+import { CartDrawer } from "@/components/site/CartDrawer";
 import { CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
 import { TrustBadges } from "@/components/site/TrustBadges";
@@ -42,6 +43,7 @@ function ProductPage() {
   const layout = normalizeLayout(s?.product_layout);
   const { data: offers } = useOffers();
   const cart = useCart();
+  const [cartOpen, setCartOpen] = useState(false);
   const nav = useNavigate();
   const [active, setActive] = useState(0);
   const [view, setView] = useState<"media" | "3d">("media");
@@ -125,7 +127,6 @@ function ProductPage() {
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
             <div className="min-w-0">
               <h1 className="break-words font-display text-2xl font-bold uppercase md:text-3xl">{p.title}</h1>
-              {p.sku && <div className="mt-1 break-words text-sm text-muted-foreground">Réf : {p.sku}</div>}
               {reviewCount > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <StarRow rating={reviewAvg} size="h-4 w-4" />
@@ -218,7 +219,7 @@ function ProductPage() {
               <span className="w-8 text-center tabular-nums">{qty}</span>
               <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
             </div>
-            <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
+            <button onClick={() => { cart.add(item); setCartOpen(true); }} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
               Ajouter au panier - {formatMAD(price * qty)}
             </button>
           </div>
@@ -388,6 +389,7 @@ function ProductPage() {
       })()}
 
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
+    <CartDrawer open={cartOpen} onOpenChange={setCartOpen} settings={s} />
     </SiteLayout>
   );
 }
