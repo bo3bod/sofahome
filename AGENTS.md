@@ -21,3 +21,4 @@
 - Storefront home and product-section navigation uses hash-aware TanStack Links so only the matching destination is active, including after history navigation.
 - Admin login email changes use an authenticated server function scoped to the caller, with a database admin-role check and current-password verification before the privileged update; this avoids requiring email delivery without opening account takeover paths.
 - Camera try-on captures are composed locally from the camera crop and transformed product image, using the same single visibility opacity and normal source-over compositing as the preview; photos are never uploaded and object URLs and camera tracks are released on close.
+- Branding changes affect display names and public website links only; preserve native app IDs, storage keys, asset references, database identifiers, and Firebase resources so installed apps and saved data remain compatible.
