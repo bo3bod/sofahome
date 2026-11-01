@@ -55,6 +55,15 @@ const ICONS: Record<string, { label: string; svg: ReactNode }> = {
       </g>
     ),
   },
+  warranty: {
+    label: "Garantie",
+    svg: (
+      <g {...P}>
+        <path d="M32 6 L54 14 V30 Q54 48 32 58 Q10 48 10 30 V14 Z" />
+        <path d="M22 32 L29 39 L43 25" />
+      </g>
+    ),
+  },
 };
 
 export const FEATURE_ICON_KEYS = Object.keys(ICONS);
