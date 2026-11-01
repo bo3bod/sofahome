@@ -24,6 +24,7 @@
 - Product page section order/visibility comes from `settings.product_layout` via `src/lib/productLayout.ts`; new product-page blocks must be registered there so the admin can place them.
 - Product videos render in a separate registered layout block; normalization upgrades pre-video layouts once while preserving subsequent admin ordering and visibility.
 - Product FAQs use a shared accordion registered in the product layout; insert it before recommendations once for older layouts and preserve later admin positioning and visibility.
+- Product dimensions illustrations use the optional per-product dimensions_image_url field and existing single-image admin uploader; display inside the purchase block and never reuse another product's illustration automatically.
 - Storefront home and product-section navigation uses hash-aware TanStack Links so only the matching destination is active, including after history navigation.
 - Admin login email changes use an authenticated server function scoped to the caller, with a database admin-role check and current-password verification before the privileged update; this avoids requiring email delivery without opening account takeover paths.
 - Camera try-on captures are composed locally from the camera crop and transformed product image, using the same single visibility opacity and normal source-over compositing as the preview; photos are never uploaded and object URLs and camera tracks are released on close.

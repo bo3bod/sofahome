@@ -41,7 +41,7 @@ export function ProductFAQ() {
       <Accordion type="multiple" className="border-t">
         {questions.map(({ id, question, answer }) => (
           <AccordionItem key={id} value={id}>
-            <AccordionTrigger className="gap-4 py-5 text-base font-semibold hover:text-brand hover:no-underline">{question}</AccordionTrigger>
+            <AccordionTrigger className="gap-4 py-5 text-base font-semibold hover:text-brand hover:no-underline [&>svg]:text-brand">{question}</AccordionTrigger>
             <AccordionContent className="max-w-3xl pr-6 text-sm leading-relaxed text-muted-foreground md:text-base">{answer}</AccordionContent>
           </AccordionItem>
         ))}

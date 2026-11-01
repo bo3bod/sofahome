@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ProductCard, FavButton, StarRow } from "@/components/site/ProductCard";
 import { ProductReviews } from "@/components/site/Reviews";
 import { ProductFAQ } from "@/components/site/ProductFAQ";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -170,7 +171,6 @@ function ProductPage() {
               )}
             </div>
           )}
-          {p.category && <div className="mt-5 border-t pt-4 font-bold">Modèle : <span className="uppercase text-brand">{p.category}</span></div>}
 
           <div className="mt-6 space-y-5">
             {(p.variant_groups ?? []).map((g) => (
@@ -216,17 +216,20 @@ function ProductPage() {
           </div>
           </div>),
           buttons: (<div key="buttons">
-          <div className="mt-8">
-            <div className="mb-2 text-sm font-bold">Quantité :</div>
-            <div className="inline-flex items-center rounded-xl border">
-              <button className="px-4 py-2" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
-              <span className="w-8 text-center tabular-nums">{qty}</span>
-              <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
+          <div className="mt-8 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3" data-purchase-row>
+            <div>
+              <div className="mb-2 text-sm font-bold">Quantité :</div>
+              <div className="inline-flex h-14 items-center rounded-lg border">
+                <Button variant="ghost" size="icon" aria-label="Diminuer la quantité" className="h-full w-8" onClick={() => setQty(Math.max(1, qty - 1))}>−</Button>
+                <span className="w-6 text-center tabular-nums">{qty}</span>
+                <Button variant="ghost" size="icon" aria-label="Augmenter la quantité" className="h-full w-8" onClick={() => setQty(qty + 1)}>+</Button>
+              </div>
             </div>
-            <button onClick={() => { cart.add(item); setCartOpen(true); }} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
+            <Button onClick={() => { cart.add(item); setCartOpen(true); }} className="h-14 w-full min-w-0 whitespace-normal rounded-lg px-2 text-sm font-bold shadow-soft transition hover:opacity-90 sm:text-base" style={btnStyle(s, "order")}>
               Ajouter au panier - {formatMAD(price * qty)}
-            </button>
+            </Button>
           </div>
+          {p.dimensions_image_url && <div className="mt-5"><StoreImage src={p.dimensions_image_url} alt={`Dimensions de ${p.title}`} loading="lazy" className="mx-auto h-auto w-full max-w-md rounded-lg object-contain" /></div>}
           </div>),
           links: (<div key="links">
           <div className="mt-8 border-t pt-6">
