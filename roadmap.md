@@ -1,3 +1,8 @@
+# Product page refinement
+- [ ] Place videos between specifications and description; place reviews after description and recommendations last.
+- [ ] Remove the delivery note below the cart button; show unmarked benefits in one mobile row and a ten-year warranty.
+- [ ] Verify product ordering, mobile/desktop rendering and video playback.
+
 # Image loading performance
 - [x] Optimize 139 existing public storefront images with immutable CDN display/thumbnail copies; original files and records unchanged, display payload reduced 84% in aggregate.
 - [x] Prioritize visible images, avoid hidden slider/hover media downloads, and remove homepage's all-data loading gate; six tests and mobile/desktop product navigation with thumbnail selection verified.
