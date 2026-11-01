@@ -389,13 +389,6 @@ function ProductPage() {
       })()}
 
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
-      <Dialog open={wa} onOpenChange={setWa}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Commande via WhatsApp</DialogTitle></DialogHeader>
-          <div className="mb-2 text-sm text-muted-foreground">{p.title} × {qty} — <b className="text-price">{formatMAD(price * qty)}</b></div>
-          <CustomerForm onSubmit={orderWhatsApp} busy={busy} submitLabel="Envoyer la commande sur WhatsApp" submitStyle={btnStyle(s, "whatsapp")} />
-        </DialogContent>
-      </Dialog>
     </SiteLayout>
   );
 }
