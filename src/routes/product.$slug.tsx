@@ -58,6 +58,7 @@ function ProductPage() {
   const [colorIdx, setColorIdx] = useState(0);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
+  const [descOpen, setDescOpen] = useState(false);
 
   useEffect(() => {
     if (!p) return;
@@ -92,6 +93,7 @@ function ProductPage() {
   const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setColorIdx(0); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
   const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const openDesc = () => { setDescOpen(true); setTimeout(() => go("desc"), 60); };
   const cur = media[active] ?? media[0];
   const has3d = !!p.model_url || p.spin_images.length > 1;
   const arImage = (() => {
