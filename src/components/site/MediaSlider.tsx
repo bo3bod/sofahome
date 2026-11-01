@@ -95,7 +95,7 @@ export function MediaSlider({ slider, editable, onMove, priority = false }: Prop
           if (Math.abs(dx) > 40) setI((x) => (dx < 0 ? (x + 1) % n : (x - 1 + n) % n));
         }}
         className={`relative w-full overflow-hidden outline-none ${isMobile ? "" : "bg-secondary"}`}
-        style={isMobile ? { aspectRatio: String(ratios[i] || 16 / 9) } : { height }}
+        style={isMobile ? { aspectRatio: String(Math.min(ratios[i] || 16 / 9, 2)) } : { height }}
       >
         {items.map((m, idx) => (
           <div key={idx} className={`absolute inset-0 transition-opacity duration-700 ${idx === i ? "opacity-100" : "pointer-events-none opacity-0"}`}>
@@ -104,7 +104,7 @@ export function MediaSlider({ slider, editable, onMove, priority = false }: Prop
                 src={m.url}
                 preload={idx === i ? "metadata" : "none"}
                 onLoadedMetadata={(e) => setRatio(idx, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
-                className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`}
+                className="h-full w-full object-cover"
                 autoPlay={idx === i}
                 muted
                 playsInline
@@ -113,7 +113,7 @@ export function MediaSlider({ slider, editable, onMove, priority = false }: Prop
                 ref={(el) => { if (el) { if (idx === i) el.play().catch(() => {}); else el.pause(); } }}
               />
             ) : (
-              <StoreImage loading="eager" fetchPriority={priority && idx === i ? "high" : "auto"} src={m.url} onLoad={(e) => setRatio(idx, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} alt={m.title ?? ""} className={`h-full w-full ${isMobile ? "object-contain" : "object-cover"}`} />
+              <StoreImage loading="eager" fetchPriority={priority && idx === i ? "high" : "auto"} src={m.url} onLoad={(e) => setRatio(idx, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)} alt={m.title ?? ""} className="h-full w-full object-cover" />
             ))}
             {free(m) ? (
               <div className="absolute inset-0 bg-gradient-to-t from-secondary/40 via-transparent to-transparent">
