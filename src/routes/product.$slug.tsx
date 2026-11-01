@@ -262,7 +262,7 @@ function ProductPage() {
             {p.delivery_note && <p className="mb-5 font-bold">{p.delivery_note}</p>}
             <div className="grid grid-cols-2 gap-3">
               {!!p.specs?.length && <button onClick={() => go("specs")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><ScrollText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Caractéristiques techniques</button>}
-              {p.description && <button onClick={() => go("desc")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><FileText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Descriptif</button>}
+              {p.description && <button onClick={openDesc} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><FileText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Descriptif</button>}
             </div>
           </div>
           </div>),
