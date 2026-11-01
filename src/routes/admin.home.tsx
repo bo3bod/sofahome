@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FEATURE_ICON_KEYS, featureIconLabel } from "@/components/site/FeatureIcons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles, Tags } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles, Tags, Star } from "lucide-react";
 import { db, useSections, useSliders, useProducts, useInvalidate, type Section, type CustomButton } from "@/lib/data";
 import { Card, Field, BulkButtonColors, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ const TYPES = [
   { type: "text", label: "Texte", icon: Type, config: { title: "Titre", body: "" } },
   { type: "features", label: "Avantages", icon: BadgeCheck, config: { items: [{ icon: "durable", title: "Haute qualité", text: "Matériaux durables" }, { icon: "delivery", title: "Livraison dans toutes les villes", text: "" }, { icon: "custom", title: "Paiement à la livraison", text: "" }, { icon: "support", title: "Service client", text: "" }] } },
   { type: "categories", label: "Catégories", icon: Tags, config: { title: "Nos catégories", categories: [] } },
+  { type: "reviews", label: "Avis clients", icon: Star, config: { title: "Avis de nos clients" } },
   { type: "promo", label: "Bannière promotionnelle", icon: Sparkles, config: { title: "Essayez le canapé chez vous avant de l'acheter", body: "", image: "", button_text: "Découvrir", button_link: "#products" } },
 ] as const;
 
@@ -65,11 +66,11 @@ function HomeBuilder() {
         <Button onClick={saveAll}><Save className="h-4 w-4" /> Enregistrer l'ordre et les modifications</Button>
       </div>
       <Card title="Ajouter une section">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-7">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
           {TYPES.map((t) => (
-            <button key={t.type} onClick={() => add(t)} className="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed p-4 transition hover:border-primary hover:bg-accent">
+            <Button variant="outline" key={t.type} onClick={() => add(t)} className="h-auto min-w-0 flex-col gap-2 whitespace-normal rounded-lg border-2 border-dashed p-4 transition hover:border-primary hover:bg-accent">
               <t.icon className="h-6 w-6 text-primary" /><span className="text-sm font-semibold"><Plus className="inline h-3 w-3" /> {t.label}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </Card>
@@ -97,6 +98,7 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
   const { data: sliders = [] } = useSliders();
   const { data: products = [] } = useProducts();
   const c = s.config ?? {};
+  if (s.type === "reviews") return <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>;
   if (s.type === "slider")
     return (
       <Field label="Choisir le slider">

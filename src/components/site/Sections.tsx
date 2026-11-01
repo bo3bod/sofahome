@@ -3,9 +3,11 @@ import { MediaSlider } from "./MediaSlider";
 import { ProductCard } from "./ProductCard";
 import { FeatureIcon } from "./FeatureIcons";
 import { Link } from "@tanstack/react-router";
+import { HomeReviews } from "./HomeReviews";
 
 export function SectionView({ s, sliders, products }: { s: Section; sliders: Slider[]; products: Product[] }) {
   const c = s.config ?? {};
+  if (s.type === "reviews") return <HomeReviews title={c.title ?? "Avis clients"} products={products} />;
   if (s.type === "slider") {
     const sl = sliders.find((x) => x.id === c.slider_id);
     return sl ? <MediaSlider slider={sl} /> : null;
