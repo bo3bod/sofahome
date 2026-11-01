@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -12,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Card, Field } from "@/components/admin/fields";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-export const Route = createFileRoute("/admin/encaissements")({ component: Encaissements });
+export const Route = createFileRoute("/admin/encaissements")({ head: () => managerHead("Encaissements clients", "Gérez les encaissements clients SOFAHOME."), component: Encaissements });
 
 const METHODS = ["Espèces", "Virement", "Chèque", "Carte"];
 

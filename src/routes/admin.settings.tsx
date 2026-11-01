@@ -19,9 +19,9 @@ import { LayoutCard } from "@/components/admin/LayoutCard";
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
   head: () => ({ meta: [
-    { title: "Paramètres administrateur | SOFAHOME" },
+    { title: "Paramètres administrateur | SOFAHOME Manager" },
     { name: "description", content: "Gérez les paramètres de la boutique et votre compte administrateur SOFAHOME." },
-    { property: "og:title", content: "Paramètres administrateur | SOFAHOME" },
+    { property: "og:title", content: "Paramètres administrateur | SOFAHOME Manager" },
     { property: "og:description", content: "Paramètres de la boutique et compte administrateur SOFAHOME." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -115,7 +115,7 @@ function SettingsPage() {
           </div>
           <div className="flex items-start gap-3">
             <Mail className="mt-7 h-6 w-6 text-primary" />
-            <div className="flex-1"><Field label="E-mail public (affiché aux clients)" hint="Ex. contact@sofamaroc.ma — visible dans le pied de page"><Input type="email" dir="ltr" value={f.contact_email ?? ""} onChange={(e) => setF({ ...f, contact_email: e.target.value || null })} /></Field></div>
+            <div className="flex-1"><Field label="E-mail public (affiché aux clients)" hint="Ex. contact@sofahome.ma — visible dans le pied de page"><Input type="email" dir="ltr" value={f.contact_email ?? ""} onChange={(e) => setF({ ...f, contact_email: e.target.value || null })} /></Field></div>
           </div>
         </div>
       </Card>

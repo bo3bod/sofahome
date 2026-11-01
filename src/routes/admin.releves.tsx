@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Printer } from "lucide-react";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/admin/fields";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-export const Route = createFileRoute("/admin/releves")({ component: Releves });
+export const Route = createFileRoute("/admin/releves")({ head: () => managerHead("Relevés et balance âgée", "Consultez les relevés clients et la balance âgée SOFAHOME."), component: Releves });
 
 const BUCKETS = ["Non échu", "1–30 j", "31–60 j", "61–90 j", "+90 j"];
 

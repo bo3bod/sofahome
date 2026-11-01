@@ -1,4 +1,5 @@
 import bootLogo from "@/assets/sofamaroc-logo.png.asset.json";
+import { MANAGER_NAME } from "@/lib/brand";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -104,8 +105,8 @@ if(lg){var i=new Image();i.src=lg;i.onerror=function(){this.src=${JSON.stringify
 else{var i=new Image();i.src=${JSON.stringify(bootLogo.url)};}
 i.style.cssText='position:relative;width:128px;height:128px;animation:bootIn 1s ease-out both';
 d.appendChild(i);
-var n=document.createElement('div');n.textContent=nm||'SOFAHOME';
-n.style.cssText='position:relative;margin-top:24px;font-size:18px;font-weight:700;letter-spacing:.35em;color:#fff;animation:bootFade 1s ease-out .15s both';
+var n=document.createElement('div');n.textContent=${JSON.stringify(MANAGER_NAME)};
+n.style.cssText='position:relative;margin-top:24px;font-size:18px;font-weight:700;color:#fff;text-align:center;animation:bootFade 1s ease-out .15s both';
 d.appendChild(n);
 var b=document.createElement('div');
 b.style.cssText='position:relative;margin-top:16px;width:64px;height:2px;border-radius:9999px;background:oklch(0.55 0.22 25)';
@@ -116,7 +117,7 @@ if(api&&key){fetch(api+'/rest/v1/settings?id=eq.1&select=store_name,logo_url',{h
 .then(function(r){return r.ok?r.json():null}).then(function(rows){
 if(!rows||!rows.length)return;
 var sn=rows[0].store_name,sl=rows[0].logo_url;
-if(sn){try{localStorage.setItem('sofa:store_name',sn)}catch(e){}n.textContent=sn;}
+if(sn){try{localStorage.setItem('sofa:store_name',sn)}catch(e){}}
 if(sl){try{localStorage.setItem('sofa:logo_url',sl)}catch(e){}i.src=sl;}
 }).catch(function(){});}
 })();`,

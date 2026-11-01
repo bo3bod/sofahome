@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { cachedStoreName } from "@/lib/data";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, Printer, Banknote } from "lucide-react";
@@ -7,7 +8,7 @@ import { invoiceDue, printDocument, useDocs, usePayments, waLink } from "@/lib/g
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/echues")({ component: Echues });
+export const Route = createFileRoute("/admin/echues")({ head: () => managerHead("Factures échues", "Consultez les factures échues de SOFAHOME."), component: Echues });
 
 function Echues() {
   const { data: docs = [] } = useDocs();

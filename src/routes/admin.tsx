@@ -12,10 +12,11 @@ import { useQuery } from "@tanstack/react-query";
 import { NativePush } from "@/components/admin/NativePush";
 import logoAsset from "@/assets/sofamaroc-logo.png.asset.json";
 import { useSettings, cachedStoreName, cachedLogoUrl } from "@/lib/data";
+import { MANAGER_NAME, WEBSITE_URL, managerHead } from "@/lib/brand";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Tableau de bord" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => managerHead("Administration", "Connexion et administration de la boutique SOFAHOME."),
   component: AdminLayout,
 });
 
@@ -99,7 +100,7 @@ function AdminLayout() {
     <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black md:hidden">
       <div className="absolute h-56 w-56 rounded-full bg-brand/25 blur-3xl" />
       <img src={logoUrl} alt={storeName} className="relative h-32 w-32 animate-in fade-in zoom-in-75 duration-1000 drop-shadow-2xl" />
-      <div className="relative mt-6 font-display text-lg font-bold tracking-[0.35em] text-white animate-in fade-in slide-in-from-bottom-2 duration-1000">{storeName}</div>
+      <div className="relative mt-6 font-display text-lg font-bold text-center text-white animate-in fade-in slide-in-from-bottom-2 duration-1000">{MANAGER_NAME}</div>
       <div className="relative mt-4 h-0.5 w-16 rounded-full bg-brand" />
     </div>
   );
@@ -126,7 +127,7 @@ function AdminLayout() {
         <div className="flex h-16 items-center gap-2 border-b border-sidebar-border px-5">
           
           <div>
-            <div className="font-display text-lg font-bold tracking-[0.2em] leading-none">{storeName}</div>
+            <div className="font-display text-lg font-bold leading-tight">{MANAGER_NAME}</div>
             <div className="text-[11px] opacity-60">Tableau de bord</div>
           </div>
         </div>
@@ -151,7 +152,7 @@ function AdminLayout() {
           <button className="md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <div className="flex-1" />
           <div className="flex items-center gap-2">
-            <a href="/" target="_blank" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Voir le site" title="Voir le site"><Globe className="h-5 w-5" /></a>
+            <a href={WEBSITE_URL} target="_blank" rel="noreferrer" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Voir le site" title="Voir le site"><Globe className="h-5 w-5" /></a>
             <Link to="/admin/orders" className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Notifications">
               <Bell className="h-5 w-5" />
               {unseen > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-5 text-primary-foreground">{unseen > 99 ? "99+" : unseen}</span>}
@@ -187,6 +188,7 @@ function Login() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-card p-8 text-card-foreground shadow-brand">
         <div className="text-center">
           <div className="mx-auto mb-3 h-12 w-12 rounded-xl bg-primary" />
+          <p className="mb-2 font-display text-lg font-bold">{MANAGER_NAME}</p>
           <h1 className="font-display text-2xl font-bold">{first ? "Créer le compte administrateur" : "Connexion au tableau de bord"}</h1>
           {first && <p className="mt-1 text-xs text-muted-foreground">Le premier compte créé devient l'administrateur.</p>}
         </div>

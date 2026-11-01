@@ -89,7 +89,7 @@ async function q<T>(p: PromiseLike<{ data: T; error: any }>): Promise<T> {
   return data;
 }
 
-export const cachedStoreName = () => { try { return localStorage.getItem("sofa:store_name") || "SOFAHOME"; } catch { return "SOFAHOME"; } };
+export const cachedStoreName = () => { try { const name = localStorage.getItem("sofa:store_name"); return name && !/^sofa\s*maroc$/i.test(name.trim()) ? name : "SOFAHOME"; } catch { return "SOFAHOME"; } };
 export const cachedLogoUrl = () => { try { return localStorage.getItem("sofa:logo_url") || null; } catch { return null; } };
 
 export const useSettings = () =>

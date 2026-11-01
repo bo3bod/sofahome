@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { FoamIcon, WoodFoamIcon, SpringIcon } from "@/components/site/Composition";
 import { LayoutCard } from "@/components/admin/LayoutCard";
 
-export const Route = createFileRoute("/admin/products/$id")({ component: EditProduct });
+export const Route = createFileRoute("/admin/products/$id")({ head: () => managerHead("Édition de produit", "Modifiez les produits, médias et options SOFAHOME."), component: EditProduct });
 
 const empty: Omit<Product, "id"> = {
   title: "", slug: "", description: "", price: 0, compare_price: null, media: [], spin_images: [], model_url: null,

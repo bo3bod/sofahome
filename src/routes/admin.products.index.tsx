@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, Pencil, Trash2, EyeOff, Box } from "lucide-react";
 import { toast } from "sonner";
@@ -5,7 +6,7 @@ import { db, useProducts, useInvalidate } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/products/")({ component: ProductsList });
+export const Route = createFileRoute("/admin/products/")({ head: () => managerHead("Gestion des produits", "Gérez le catalogue des produits SOFAHOME."), component: ProductsList });
 
 function ProductsList() {
   const { data: products = [] } = useProducts();

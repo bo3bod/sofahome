@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 export const pushStatus = { value: "Navigateur (pas l'application Android)" };
 const set = (v: string) => { pushStatus.value = v; try { localStorage.setItem("push-status", v); } catch {} };
 
-/** Inscrit l'appareil Android (app SOFAMAROC Manager) aux notifications push. Ne fait rien dans un navigateur. */
+/** Inscrit l'appareil Android (app SOFAHOME Manager) aux notifications push. Ne fait rien dans un navigateur. */
 export function NativePush() {
   const navigate = useNavigate();
   useEffect(() => {

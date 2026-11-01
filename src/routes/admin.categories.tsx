@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Pencil, Trash2, Plus, Check } from "lucide-react";
@@ -6,7 +7,7 @@ import { db, useProducts, useSettings, useInvalidate, type Product } from "@/lib
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export const Route = createFileRoute("/admin/categories")({ component: Categories });
+export const Route = createFileRoute("/admin/categories")({ head: () => managerHead("Catégories", "Gérez les catégories des produits SOFAHOME."), component: Categories });
 
 const catOf = (p: Product) => (((p as any).category ?? "") as string).trim();
 

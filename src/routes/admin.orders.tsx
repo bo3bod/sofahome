@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -16,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { markOrdersSeen } from "@/components/admin/OrderNotifier";
 import { STATUSES, StatusBadge } from "@/components/admin/status";
 
-export const Route = createFileRoute("/admin/orders")({ component: Orders });
+export const Route = createFileRoute("/admin/orders")({ head: () => managerHead("Gestion des commandes", "Consultez et gérez les commandes SOFAHOME."), component: Orders });
 
 function Orders() {
   const qc = useQueryClient();

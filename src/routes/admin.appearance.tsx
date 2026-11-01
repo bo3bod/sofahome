@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatMAD } from "@/lib/pricing";
 
-export const Route = createFileRoute("/admin/appearance")({ component: Appearance });
+export const Route = createFileRoute("/admin/appearance")({ head: () => managerHead("Couleurs et boutons", "Personnalisez les couleurs et boutons de la boutique SOFAHOME."), component: Appearance });
 
 const THEME_FIELDS: { k: keyof Settings["theme"]; label: string; def: string }[] = [
   { k: "header_bg", label: "Fond de la barre supérieure et du pied de page", def: "#0a0a0a" },

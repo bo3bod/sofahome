@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -17,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export const Route = createFileRoute("/admin/docs/$kind")({
   beforeLoad: ({ params }) => { if (!(params.kind in KINDS)) throw notFound(); },
+  head: ({ params }) => managerHead(KINDS[params.kind as DocKind]?.label ?? "Documents", "Gérez les documents commerciaux SOFAHOME."),
   component: DocsPage,
 });
 
