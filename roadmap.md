@@ -1,7 +1,7 @@
 # Product page refinement
-- [ ] Place videos between specifications and description; place reviews after description and recommendations last.
-- [ ] Remove the delivery note below the cart button; show unmarked benefits in one mobile row and a ten-year warranty.
-- [ ] Verify product ordering, mobile/desktop rendering and video playback.
+- [x] Place videos between specifications and description; place reviews after description and recommendations last.
+- [x] Remove the delivery note below the cart button; show unmarked benefits in one mobile row and a ten-year warranty.
+- [x] Verify product ordering, mobile/desktop rendering and video playback: seven tests pass; Nuvia video plays automatically without controls at 390px and 1280px; recommendations verified last on an available related-product page.
 
 # Image loading performance
 - [x] Optimize 139 existing public storefront images with immutable CDN display/thumbnail copies; original files and records unchanged, display payload reduced 84% in aggregate.
