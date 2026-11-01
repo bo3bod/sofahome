@@ -1,3 +1,6 @@
+# Homepage reviews
+- [ ] Add a movable Avis clients section showing all approved product reviews and verify adding, saving, and displaying it.
+
 # Android domain update
 - [x] Confirm checked-in manager name, unchanged application ID, canonical HTTPS entry URL, existing push presentation options, and same-origin Android navigation allowance.
 - [ ] Inspect the actual installed APK, original Android project, version code, and signing certificate: APK and native source/signing environment are not available in the mounted files.
