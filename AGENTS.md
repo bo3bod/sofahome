@@ -19,3 +19,4 @@
 - Favorites are device-local (localStorage via `src/lib/favorites.tsx`); no customer accounts exist.
 - Product page section order/visibility comes from `settings.product_layout` via `src/lib/productLayout.ts`; new product-page blocks must be registered there so the admin can place them.
 - Storefront home and product-section navigation uses hash-aware TanStack Links so only the matching destination is active, including after history navigation.
+- Admin login email changes use an authenticated server function scoped to the caller, with a database admin-role check and current-password verification before the privileged update; this avoids requiring email delivery without opening account takeover paths.
