@@ -1,0 +1,2 @@
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS dimensions_image_url text;
+COMMENT ON COLUMN public.products.dimensions_image_url IS 'Optional per-product dimensions illustration displayed below the quantity and cart row; editable through the existing admin product form.';
