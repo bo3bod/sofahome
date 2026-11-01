@@ -51,7 +51,7 @@ export function SectionView({ s, sliders, products }: { s: Section; sliders: Sli
             <div key={i} className="flex flex-col items-center text-center">
               <FeatureIcon name={f.icon} className="h-16 w-16 text-foreground max-md:h-14 max-md:w-14" />
               <div className="mt-4 h-0.5 w-8 bg-brand max-md:mt-2.5 max-md:h-[3px] max-md:w-14" />
-              <div className="mt-3 text-base font-bold uppercase tracking-wide max-md:mt-2.5 max-md:break-words max-md:px-0.5 max-md:text-[18px] max-md:font-semibold max-md:leading-snug">{f.title}</div>
+              <div className="mt-3 text-base font-bold uppercase tracking-wide max-md:mt-2.5 max-md:break-words max-md:px-0.5 max-md:text-[17px] max-md:font-semibold max-md:leading-snug">{f.title}</div>
               <div className="mt-1 max-w-xs text-sm text-muted-foreground max-md:mt-1 max-md:break-words max-md:px-1 max-md:text-[15px] max-md:leading-snug">{f.text}</div>
             </div>
           ))}
