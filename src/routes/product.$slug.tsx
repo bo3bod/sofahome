@@ -2,23 +2,19 @@ import { StoreImage } from "@/components/site/StoreImage";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeLayout, layoutRows } from "@/lib/productLayout";
-import { Camera, Box, ShoppingCart, Zap, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
-import { toast } from "sonner";
+import { Camera, Box, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { useProduct, useProducts, useSettings, useOffers, isOfferLive, btnStyle, DEFAULT_BUTTONS } from "@/lib/data";
+import { useProduct, useProducts, useSettings, useOffers, useReviews, isOfferLive, btnStyle } from "@/lib/data";
 import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
-import { WhatsAppIcon, CornerSofaIcon } from "@/components/site/BrandIcons";
+import { CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { CompositionBadges } from "@/components/site/Composition";
 import { ModelViewer } from "@/components/site/ModelViewer";
 import { ARCamera } from "@/components/site/ARCamera";
-import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createOrder } from "@/lib/orders.functions";
-import { ProductCard, FavButton } from "@/components/site/ProductCard";
+import { ProductCard, FavButton, StarRow } from "@/components/site/ProductCard";
 import { ProductReviews } from "@/components/site/Reviews";
 
 export const Route = createFileRoute("/product/$slug")({
@@ -49,12 +45,11 @@ function ProductPage() {
   const nav = useNavigate();
   const [active, setActive] = useState(0);
   const [view, setView] = useState<"media" | "3d">("media");
+  const { data: prodReviews = [] } = useReviews(p?.id);
   const [sel, setSel] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [ar, setAr] = useState(false);
-  const [wa, setWa] = useState(false);
   const touchX = useRef<number | null>(null);
-  const [busy, setBusy] = useState(false);
   const [colorIdx, setColorIdx] = useState(0);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
@@ -88,6 +83,9 @@ function ProductPage() {
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
+  const approvedReviews = prodReviews.filter((r: any) => r.approved);
+  const reviewCount = approvedReviews.length;
+  const reviewAvg = reviewCount ? approvedReviews.reduce((a: number, r: any) => a + (r.rating || 0), 0) / reviewCount : 0;
   const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setColorIdx(0); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
   const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -111,22 +109,6 @@ function ProductPage() {
   };
 
   const item = { product_id: p.id, slug: p.slug, title: p.title, image: arImage, price, qty, options: sel };
-  const addToCart = () => { cart.add(item); toast.success("Ajouté au panier"); };
-
-  const orderWhatsApp = async (c: Customer) => {
-    setBusy(true);
-    try {
-      const r = await createOrder({ data: { ...c, source: "whatsapp", items: [{ product_id: p.id, qty, options: sel }] } });
-      const msg = buildWhatsAppMessage({ name: c.customer_name, city: c.city, address: c.address, phone: c.phone, items: [{ title: p.title, qty, price, options: sel }], total: r.total });
-      window.open(`https://wa.me/${s?.whatsapp ?? ""}?text=${encodeURIComponent(msg)}`, "_blank");
-      setWa(false);
-      nav({ to: "/thank-you", search: { id: r.id } });
-    } catch (e: any) {
-      toast.error(e.message ?? "Erreur");
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <SiteLayout popup={false}>
@@ -144,24 +126,20 @@ function ProductPage() {
             <div className="min-w-0">
               <h1 className="break-words font-display text-2xl font-bold uppercase md:text-3xl">{p.title}</h1>
               {p.sku && <div className="mt-1 break-words text-sm text-muted-foreground">Réf : {p.sku}</div>}
+              {reviewCount > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <StarRow rating={reviewAvg} size="h-4 w-4" />
+                  <span className="text-sm text-muted-foreground">{reviewAvg.toFixed(1)} ({reviewCount} avis)</span>
+                </div>
+              )}
             </div>
             <FavButton id={p.id} className="shrink-0" />
           </div>
           </div>),
           header: (<div key="header">
-          <div className="mt-5 border-t pt-4">
-            <div className="mt-2 flex items-start justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
-                {offer && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">Offre limitée</span>}
-              </div>
-              {off > 0 && (
-                <div className="shrink-0 text-right">
-                  <span className="inline-block bg-brand px-4 py-1 text-sm font-bold text-primary-foreground">-{off}%</span>
-                  <div className="mt-1 whitespace-nowrap text-sm text-muted-foreground line-through">{formatMAD(p.compare_price!)}</div>
-                </div>
-              )}
-            </div>
+          <div className="mt-4 flex flex-wrap items-baseline gap-3">
+            {off > 0 && <span className="whitespace-nowrap text-2xl font-bold text-muted-foreground line-through">{formatMAD(p.compare_price!)}</span>}
+            <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
           </div>
           </div>),
           options: (<div key="options">
@@ -178,8 +156,8 @@ function ProductPage() {
                   <div className="mb-2 text-sm"><span className="font-bold">Couleur :</span> <span className="text-muted-foreground">{sel[COLOR]}</span></div>
                   <div className="flex flex-wrap gap-3">
                     {(fabric.colors ?? []).map((c, i) => { const on = sel[COLOR] === c.label && colorIdx === i; return (
-                      <button key={`${c.label}-${i}`} type="button" onClick={() => pickColor(i, c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-full border transition sm:h-16 sm:w-16 lg:h-20 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
-                        {c.swatch && <StoreImage thumbnail loading="lazy" src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
+                      <button key={`${c.label}-${i}`} type="button" onClick={() => pickColor(i, c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-lg border transition sm:h-16 sm:w-16 lg:h-20 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
+                        {c.swatch && <StoreImage thumbnail loading="lazy" src={c.swatch} alt="" className="absolute inset-0 h-full w-full object-cover" />}
                         {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-background shadow-sm"><Check className="h-5 w-5 text-brand" strokeWidth={3.5} /></span></span>}
                       </button>); })}
                   </div>
@@ -233,26 +211,16 @@ function ProductPage() {
           </div>
           </div>),
           buttons: (<div key="buttons">
-          <div className="mt-8 grid gap-3">
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-bold">Quantité</span>
-              <div className="flex items-center rounded-xl border">
-                <button className="px-4 py-2" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
-                <span className="w-8 text-center tabular-nums">{qty}</span>
-                <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
-              </div>
+          <div className="mt-8">
+            <div className="mb-2 text-sm font-bold">Quantité :</div>
+            <div className="inline-flex items-center rounded-xl border">
+              <button className="px-4 py-2" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+              <span className="w-8 text-center tabular-nums">{qty}</span>
+              <button className="px-4 py-2" onClick={() => setQty(qty + 1)}>+</button>
             </div>
-            <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="flex items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
-              <Zap className="h-5 w-5" /> {DEFAULT_BUTTONS.order.label}
+            <button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-4 text-base font-bold shadow-soft transition hover:opacity-90" style={btnStyle(s, "order")}>
+              Ajouter au panier - {formatMAD(price * qty)}
             </button>
-            <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => setWa(true)} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "whatsapp")}>
-                <WhatsAppIcon className="h-5 w-5" /> WhatsApp
-              </button>
-              <button onClick={addToCart} className="flex items-center justify-center gap-2 rounded-xl py-3.5 font-bold transition hover:opacity-90" style={btnStyle(s, "add_to_cart")}>
-                <ShoppingCart className="h-5 w-5" /> Panier
-              </button>
-            </div>
           </div>
           </div>),
           links: (<div key="links">
@@ -420,13 +388,6 @@ function ProductPage() {
       })()}
 
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
-      <Dialog open={wa} onOpenChange={setWa}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Commande via WhatsApp</DialogTitle></DialogHeader>
-          <div className="mb-2 text-sm text-muted-foreground">{p.title} × {qty} — <b className="text-price">{formatMAD(price * qty)}</b></div>
-          <CustomerForm onSubmit={orderWhatsApp} busy={busy} submitLabel="Envoyer la commande sur WhatsApp" submitStyle={btnStyle(s, "whatsapp")} />
-        </DialogContent>
-      </Dialog>
     </SiteLayout>
   );
 }
