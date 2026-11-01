@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -6,7 +7,7 @@ import { db, useReviews, useProducts, useInvalidate } from "@/lib/data";
 import { StarRow } from "@/components/site/ProductCard";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/reviews")({ component: ReviewsAdmin });
+export const Route = createFileRoute("/admin/reviews")({ head: () => managerHead("Avis clients", "Gérez les avis clients de la boutique SOFAHOME."), component: ReviewsAdmin });
 
 function ReviewsAdmin() {
   const { data: reviews = [] } = useReviews();

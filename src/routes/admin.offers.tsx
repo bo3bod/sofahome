@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-export const Route = createFileRoute("/admin/offers")({ component: Offers });
+export const Route = createFileRoute("/admin/offers")({ head: () => managerHead("Gestion des offres", "Gérez les offres et promotions SOFAHOME."), component: Offers });
 
 const toLocal = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 

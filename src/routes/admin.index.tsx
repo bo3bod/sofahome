@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, Package, Wallet, Sparkles } from "lucide-react";
@@ -6,7 +7,7 @@ import { formatMAD } from "@/lib/pricing";
 import { Card } from "@/components/admin/fields";
 import { StatusBadge } from "@/components/admin/status";
 
-export const Route = createFileRoute("/admin/")({ component: Dashboard });
+export const Route = createFileRoute("/admin/")({ head: () => managerHead("Tableau de bord", "Vue des commandes, produits et ventes SOFAHOME."), component: Dashboard });
 
 function Dashboard() {
   const { data: orders = [] } = useQuery({ queryKey: ["orders"], queryFn: async () => (await db.from("orders").select("*").order("created_at", { ascending: false }).limit(500)).data as Order[] });

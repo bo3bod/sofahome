@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { FEATURE_ICON_KEYS, featureIconLabel } from "@/components/site/FeatureIcons";
 import { useEffect, useState } from "react";
@@ -12,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-export const Route = createFileRoute("/admin/home")({ component: HomeBuilder });
+export const Route = createFileRoute("/admin/home")({ head: () => managerHead("Design de la page d’accueil", "Personnalisez la page d’accueil SOFAHOME."), component: HomeBuilder });
 
 const TYPES = [
   { type: "slider", label: "Slider", icon: Images, config: { slider_id: "" } },

@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/admin/fields";
 
-export const Route = createFileRoute("/admin/stock")({ component: Stock });
+export const Route = createFileRoute("/admin/stock")({ head: () => managerHead("Gestion du stock", "Consultez et gérez le stock SOFAHOME."), component: Stock });
 
 function Stock() {
   const qc = useQueryClient();

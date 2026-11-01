@@ -1,3 +1,4 @@
+import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { MediaSlider } from "@/components/site/MediaSlider";
 
-export const Route = createFileRoute("/admin/sliders")({ component: Sliders });
+export const Route = createFileRoute("/admin/sliders")({ head: () => managerHead("Sliders", "Gérez les images et diapositives SOFAHOME."), component: Sliders });
 
 function Sliders() {
   const { data: sliders = [] } = useSliders();
@@ -91,7 +92,7 @@ function SliderEditor({ initial }: { initial: Slider }) {
                         <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => setBrand(brand.filter((_, j) => j !== k))}><Trash2 className="h-3 w-3" /></Button>
                       </div>
                     ))}
-                    <Button size="sm" variant="outline" onClick={() => setBrand(brand.length ? [...brand, { text: "", color: "#d90429" }] : [{ text: "SOFA", color: "#ffffff" }, { text: "MAROC", color: "#d90429" }])}><Plus className="h-4 w-4" /> Morceau de texte</Button>
+                    <Button size="sm" variant="outline" onClick={() => setBrand(brand.length ? [...brand, { text: "", color: "#d90429" }] : [{ text: "SOFA", color: "#ffffff" }, { text: "HOME", color: "#d90429" }])}><Plus className="h-4 w-4" /> Morceau de texte</Button>
                     <Button size="sm" variant="outline" disabled={!brand.length} onClick={() => setBrand(brand.flatMap((x) => [...x.text].map((ch) => ({ text: ch, color: x.color }))))}>Séparer en lettres</Button>
                   </div>
                 </div>
