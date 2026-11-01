@@ -127,24 +127,20 @@ function ProductPage() {
             <div className="min-w-0">
               <h1 className="break-words font-display text-2xl font-bold uppercase md:text-3xl">{p.title}</h1>
               {p.sku && <div className="mt-1 break-words text-sm text-muted-foreground">Réf : {p.sku}</div>}
+              {reviewCount > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <StarRow rating={reviewAvg} size="h-4 w-4" />
+                  <span className="text-sm text-muted-foreground">{reviewAvg.toFixed(1)} ({reviewCount} avis)</span>
+                </div>
+              )}
             </div>
             <FavButton id={p.id} className="shrink-0" />
           </div>
           </div>),
           header: (<div key="header">
-          <div className="mt-5 border-t pt-4">
-            <div className="mt-2 flex items-start justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
-                {offer && <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-primary-foreground">Offre limitée</span>}
-              </div>
-              {off > 0 && (
-                <div className="shrink-0 text-right">
-                  <span className="inline-block bg-brand px-4 py-1 text-sm font-bold text-primary-foreground">-{off}%</span>
-                  <div className="mt-1 whitespace-nowrap text-sm text-muted-foreground line-through">{formatMAD(p.compare_price!)}</div>
-                </div>
-              )}
-            </div>
+          <div className="mt-4 flex flex-wrap items-baseline gap-3">
+            {off > 0 && <span className="whitespace-nowrap text-2xl font-bold text-muted-foreground line-through">{formatMAD(p.compare_price!)}</span>}
+            <span className="whitespace-nowrap text-3xl font-extrabold text-price">{formatMAD(price)}</span>
           </div>
           </div>),
           options: (<div key="options">
@@ -161,8 +157,8 @@ function ProductPage() {
                   <div className="mb-2 text-sm"><span className="font-bold">Couleur :</span> <span className="text-muted-foreground">{sel[COLOR]}</span></div>
                   <div className="flex flex-wrap gap-3">
                     {(fabric.colors ?? []).map((c, i) => { const on = sel[COLOR] === c.label && colorIdx === i; return (
-                      <button key={`${c.label}-${i}`} type="button" onClick={() => pickColor(i, c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-full border transition sm:h-16 sm:w-16 lg:h-20 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
-                        {c.swatch && <StoreImage thumbnail loading="lazy" src={c.swatch} alt="" className="absolute inset-0 h-full w-full rounded-full object-cover" />}
+                      <button key={`${c.label}-${i}`} type="button" onClick={() => pickColor(i, c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-lg border transition sm:h-16 sm:w-16 lg:h-20 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
+                        {c.swatch && <StoreImage thumbnail loading="lazy" src={c.swatch} alt="" className="absolute inset-0 h-full w-full object-cover" />}
                         {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-background shadow-sm"><Check className="h-5 w-5 text-brand" strokeWidth={3.5} /></span></span>}
                       </button>); })}
                   </div>
