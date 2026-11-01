@@ -41,7 +41,7 @@ function Orders() {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Order | null>(null);
   useEffect(() => {
-    if (!order_id) return;
+    if (!order_id) { setOpen(null); return; }
     setOpen(null);
     if (detail.data) setOpen(detail.data);
     else if (detail.isSuccess || detail.isError) {
