@@ -1,6 +1,7 @@
 import { Truck, CreditCard, ShieldCheck, Smile, Package, Headset, BadgePercent, Star, MapPin, Wrench, Clock, Gift, Heart, Award } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useSettings, cachedStoreName } from "@/lib/data";
+import { isMobileProductBenefit, productBenefitTitle } from "@/lib/productTrust";
 
 export const TRUST_ICONS: Record<string, LucideIcon> = { truck: Truck, card: CreditCard, shield: ShieldCheck, smile: Smile, package: Package, headset: Headset, percent: BadgePercent, star: Star, pin: MapPin, wrench: Wrench, clock: Clock, gift: Gift, heart: Heart, award: Award };
 
@@ -24,16 +25,16 @@ export function TrustBadges() {
   if (!items.length) return null;
   return (
     <section className="mx-auto max-w-7xl px-4 py-10">
-      <div className="rounded-2xl border bg-card p-6 md:p-8">
-        {title && <h2 className="mb-8 font-display text-2xl font-bold">{title}</h2>}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="border bg-card px-2 py-5 md:p-8">
+        {title && <h2 className="mb-6 whitespace-nowrap font-display text-lg font-bold md:text-2xl">{title}</h2>}
+        <div className="flex items-start gap-1 md:gap-4">
           {items.map((it, i) => {
             const Icon = TRUST_ICONS[it.icon] ?? Star;
             return (
-              <div key={i} className="group flex flex-col items-center text-center">
-                <Icon className="mb-3 h-8 w-8 text-brand transition group-hover:scale-110" strokeWidth={1.5} />
-                <span className="text-base font-bold leading-tight md:text-lg">{it.title}</span>
-                {it.text && <span className="mt-1.5 text-xs leading-snug text-muted-foreground md:text-sm">{it.text}</span>}
+              <div key={i} className={`group min-w-0 flex-1 flex-col items-center text-center ${isMobileProductBenefit(it) ? "flex" : "hidden md:flex"}`}>
+                <Icon className="mb-2 h-6 w-6 shrink-0 text-brand transition group-hover:scale-110 md:mb-3 md:h-8 md:w-8" strokeWidth={1.5} />
+                <span className="w-full break-words text-[10px] font-bold leading-tight md:text-sm lg:text-base">{productBenefitTitle(it.title)}</span>
+                {it.text && <span className="mt-1.5 w-full break-words text-[9px] leading-snug text-muted-foreground md:text-xs lg:text-sm">{it.text}</span>}
               </div>
             );
           })}

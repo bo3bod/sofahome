@@ -6,9 +6,10 @@ export const SECTION_LABELS: Record<string, string> = {
   info: "Informations & achat",
   trust: "Avantages (Pourquoi choisir)",
   specs: "Caractéristiques techniques",
+  video: "Vidéos du produit",
   desc: "Descriptif",
-  related: "Vous aimerez aussi",
   reviews: "Avis clients",
+  related: "Vous aimerez aussi",
 };
 export const INFO_LABELS: Record<string, string> = {
   header: "Prix",
@@ -33,8 +34,17 @@ function merge(saved: LayoutItem[] | undefined, keys: string[]): LayoutItem[] {
 }
 
 export function normalizeLayout(l?: Partial<ProductLayout> | null): ProductLayout {
+  let sections = merge(l?.sections, Object.keys(SECTION_LABELS));
+  // Upgrade layouts saved before videos became a separately movable block.
+  if (l?.sections && !l.sections.some((item) => item.key === "video")) {
+    const details = ["specs", "video", "desc", "reviews"];
+    const anchor = sections.findIndex((item) => details.includes(item.key));
+    const remaining = sections.filter((item) => !details.includes(item.key) && item.key !== "related");
+    remaining.splice(Math.min(anchor, remaining.length), 0, ...details.flatMap((key) => sections.filter((item) => item.key === key)));
+    sections = [...remaining, ...sections.filter((item) => item.key === "related")];
+  }
   return {
-    sections: merge(l?.sections, Object.keys(SECTION_LABELS)),
+    sections,
     info: merge(l?.info, Object.keys(INFO_LABELS)),
     side_by_side: l?.side_by_side ?? true,
     gallery_right: l?.gallery_right ?? false,

@@ -81,7 +81,8 @@ function ProductPage() {
   const dirMedia = dirImgs.map((url) => ({ url, type: "image" as const }));
   const modelItems = (p.media ?? []).filter((m) => m.type === "model");
   const allMedia = colorImgs.length ? [...colorImgs, ...dirMedia, ...modelItems] : [...(p.media ?? []), ...dirMedia];
-  const media = allMedia;
+  const productVideos = Array.from(new Map([...(p.media ?? []), ...colorImgs].filter((m) => m.type === "video").map((m) => [m.url, m])).values());
+  const media = allMedia.filter((m) => m.type !== "video");
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
@@ -226,7 +227,6 @@ function ProductPage() {
           </div>),
           links: (<div key="links">
           <div className="mt-8 border-t pt-6">
-            {p.delivery_note && <p className="mb-5 font-bold">{p.delivery_note}</p>}
             <div className="grid grid-cols-2 gap-3">
               {!!p.specs?.length && <button onClick={() => openCollapse("specs")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><ScrollText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Caractéristiques techniques</button>}
               {p.description && <button onClick={() => openCollapse("desc")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><FileText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Descriptif</button>}
@@ -313,6 +313,15 @@ function ProductPage() {
             );
           })(),
           trust: <TrustBadges />,
+          video: productVideos.length ? (
+            <section aria-label="Vidéos du produit" className="mx-auto max-w-7xl space-y-4 px-4 py-4">
+              {productVideos.map((video) => (
+                <div key={video.url} className="aspect-video overflow-hidden rounded-lg bg-muted">
+                  <video src={video.url} autoPlay muted loop playsInline preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture className="pointer-events-none h-full w-full object-cover" />
+                </div>
+              ))}
+            </section>
+          ) : null,
           specs: (<>
       {(!!p.specs?.length || !!p.dimensions?.length) && (
         <section id="specs" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
