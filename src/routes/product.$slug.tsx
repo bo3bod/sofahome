@@ -331,6 +331,13 @@ function ProductPage() {
               ))}
             </div>
           )}
+          {viewerMedia.length > 0 && productVideos.length > 0 && (
+            <div className="mt-3 space-y-3">
+              {productVideos.map((v, vi) => (
+                <video key={v.url + vi} src={v.url} controls preload="metadata" playsInline className="aspect-video w-full rounded-2xl border bg-muted object-contain" />
+              ))}
+            </div>
+          )}
         </div>
           ),
           info: (() => {
