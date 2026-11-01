@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import config from "../../capacitor.config";
 
 describe("native compatibility during rebranding", () => {
+  it("uses the official manager display name", () => {
+    expect(config.appName).toBe("SOFAHOME Manager");
+  });
+
   it("preserves the installed Android application identity", () => {
     expect(config.appId).toBe("ma.sofamaroc.manager");
   });
