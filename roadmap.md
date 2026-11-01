@@ -1,5 +1,6 @@
 # Product page refinement
-- [ ] Expand specifications by default and enable multiple customer photos in the product review form, retaining approval before publication.
+- [x] Expand specifications by default and add multiple customer photo selection, compression, upload and pending-review persistence; ten tests pass and desktop/mobile preview selection/removal verified without inventing a review.
+- [ ] Verify a real photo review through upload, admin approval and public readback: requires a genuine customer review and admin approval; no fabricated review was submitted.
 - [x] Add six French product FAQs with registered placement controls; seven layout tests pass and real-product accordion open/close verified at 390px and 1280px, without overflow or runtime errors.
 - [x] Place videos between specifications and description; place reviews after description and recommendations last.
 - [x] Remove the delivery note below the cart button; show unmarked benefits in one mobile row and a ten-year warranty.
