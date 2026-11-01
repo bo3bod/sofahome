@@ -3,7 +3,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeLayout, layoutRows } from "@/lib/productLayout";
 import { Camera, Box, Check, ChevronRight, ChevronDown, ChevronLeft, FileText, ScrollText } from "lucide-react";
-import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useProducts, useSettings, useOffers, useReviews, isOfferLive, btnStyle } from "@/lib/data";
 import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
