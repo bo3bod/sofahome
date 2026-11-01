@@ -58,7 +58,8 @@ function ProductPage() {
   const [colorIdx, setColorIdx] = useState(0);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
-  const [openBlock, setOpenBlock] = useState<"specs" | "desc" | null>(null);
+  const [specsOpen, setSpecsOpen] = useState(false);
+  const [descOpen, setDescOpen] = useState(false);
 
   useEffect(() => {
     if (!p) return;
@@ -93,7 +94,7 @@ function ProductPage() {
   const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setColorIdx(0); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
   const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const openBlockScroll = (id: "specs" | "desc") => { setOpenBlock(id); setTimeout(() => go(id), 60); };
+  const openCollapse = (id: "specs" | "desc") => { id === "specs" ? setSpecsOpen(true) : setDescOpen(true); setTimeout(() => go(id), 60); };
   const cur = media[active] ?? media[0];
   const has3d = !!p.model_url || p.spin_images.length > 1;
   const arImage = (() => {
@@ -261,8 +262,8 @@ function ProductPage() {
           <div className="mt-8 border-t pt-6">
             {p.delivery_note && <p className="mb-5 font-bold">{p.delivery_note}</p>}
             <div className="grid grid-cols-2 gap-3">
-              {!!p.specs?.length && <button onClick={() => openBlockScroll("specs")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><ScrollText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Caractéristiques techniques</button>}
-              {p.description && <button onClick={() => openBlockScroll("desc")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><FileText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Descriptif</button>}
+              {!!p.specs?.length && <button onClick={() => openCollapse("specs")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><ScrollText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Caractéristiques techniques</button>}
+              {p.description && <button onClick={() => openCollapse("desc")} className="flex items-center gap-3 bg-muted p-4 text-left text-sm transition hover:text-brand"><FileText className="h-7 w-7 shrink-0" strokeWidth={1.25} /> Descriptif</button>}
             </div>
           </div>
           </div>),
@@ -356,11 +357,11 @@ function ProductPage() {
           specs: (<>
       {(!!p.specs?.length || !!p.dimensions?.length) && (
         <section id="specs" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
-          <button onClick={() => setOpenBlock(openBlock === "specs" ? null : "specs")} className="flex w-full items-center justify-between border-b pb-3 text-left">
+          <button onClick={() => setSpecsOpen(!specsOpen)} className="flex w-full items-center justify-between border-b pb-3 text-left">
             <h2 className="font-display text-2xl font-bold">Caractéristiques techniques</h2>
-            <ChevronDown className={`h-5 w-5 shrink-0 transition ${openBlock === "specs" ? "rotate-180" : ""}`} />
+            <ChevronDown className={`h-5 w-5 shrink-0 transition ${specsOpen ? "rotate-180" : ""}`} />
           </button>
-          {openBlock === "specs" && (
+          {specsOpen && (
           <dl className="divide-y border-y text-sm">
             {[...(p.specs ?? []), ...(p.dimensions ?? [])].map((x, i) => (
               x.label ? (
@@ -377,11 +378,11 @@ function ProductPage() {
           desc: (<>
       {p.description && (
         <section id="desc" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-10">
-          <button onClick={() => setOpenBlock(openBlock === "desc" ? null : "desc")} className="flex w-full items-center justify-between border-b pb-3 text-left">
+          <button onClick={() => setDescOpen(!descOpen)} className="flex w-full items-center justify-between border-b pb-3 text-left">
             <h2 className="font-display text-2xl font-bold">Descriptif</h2>
-            <ChevronDown className={`h-5 w-5 shrink-0 transition ${openBlock === "desc" ? "rotate-180" : ""}`} />
+            <ChevronDown className={`h-5 w-5 shrink-0 transition ${descOpen ? "rotate-180" : ""}`} />
           </button>
-          {openBlock === "desc" && (
+          {descOpen && (
           <div className="whitespace-pre-line pt-5 leading-relaxed text-muted-foreground">
             {p.description.split(/\n+/).map((para, pi) => {
               const t = para.trim();
