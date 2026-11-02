@@ -28,6 +28,10 @@ export function OfferPopup() {
   if (!open || !offer) return null;
   const product = products?.find((p) => p.id === offer.product_id);
   const img = offer.images[0]?.url ?? product?.media[0]?.url;
+  const discount =
+    offer.old_price && offer.old_price > offer.price
+      ? Math.round((1 - offer.price / offer.old_price) * 100)
+      : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-secondary/70 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
@@ -37,9 +41,14 @@ export function OfferPopup() {
         </button>
         <div className="relative bg-muted">
           {img && <StoreImage src={img} alt={offer.title} className="h-60 w-full object-cover md:h-full" />}
-          <div className="absolute left-0 top-4 flex items-center gap-1 rounded-r-full bg-brand px-4 py-1.5 text-sm font-bold text-primary-foreground">
+          <div className="animate-slide-in-left absolute left-0 top-4 flex items-center gap-1 rounded-r-full bg-brand px-4 py-1.5 text-sm font-bold text-primary-foreground">
             <Flame className="h-4 w-4" /> Offre limitée
           </div>
+          {discount !== null && (
+            <div className="animate-slide-in-left absolute right-4 top-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand text-lg font-extrabold text-primary-foreground shadow-brand md:h-20 md:w-20 md:text-xl">
+              -{discount}%
+            </div>
+          )}
         </div>
         <div className="flex flex-col gap-4 bg-secondary p-6 text-secondary-foreground">
           <h3 className="font-display text-3xl font-bold">{offer.title}</h3>
