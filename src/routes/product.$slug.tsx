@@ -405,13 +405,26 @@ function ProductPage() {
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
       <div className="h-20" aria-hidden />
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-          <div className="hidden min-w-0 flex-1 sm:block">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
+          {arImage && <StoreImage thumbnail src={arImage} alt={p.title} className="h-12 w-12 shrink-0 rounded-lg border object-cover" />}
+          <div className="min-w-0 flex-1">
             <div className="truncate text-sm font-bold uppercase">{p.title}</div>
-            <div className="text-sm font-bold text-price">{formatMAD(price * qty)}</div>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <StarRow rating={reviewAvg} size="h-3.5 w-3.5" />
+              {reviewCount > 0 && <span className="text-xs text-muted-foreground">({reviewCount})</span>}
+            </div>
           </div>
-          <Button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="h-12 flex-1 whitespace-normal rounded-lg px-2 text-sm font-bold shadow-soft transition hover:opacity-90 sm:flex-none sm:px-10 sm:text-base" style={btnStyle(s, "order")}>
-            Commander - {formatMAD(price * qty)}
+          <div className="hidden shrink-0 items-baseline gap-2 sm:flex">
+            <span className="whitespace-nowrap text-base font-extrabold text-price">{formatMAD(price * qty)}</span>
+            {off > 0 && <span className="whitespace-nowrap text-sm font-bold text-muted-foreground line-through">{formatMAD(p.compare_price! * qty)}</span>}
+          </div>
+          <div className="hidden h-11 shrink-0 items-center rounded-lg border sm:inline-flex">
+            <Button variant="ghost" size="icon" aria-label="Diminuer la quantité" className="h-full w-8" onClick={() => setQty(Math.max(1, qty - 1))}>−</Button>
+            <span className="w-6 text-center text-sm tabular-nums">{qty}</span>
+            <Button variant="ghost" size="icon" aria-label="Augmenter la quantité" className="h-full w-8" onClick={() => setQty(qty + 1)}>+</Button>
+          </div>
+          <Button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="h-12 shrink-0 whitespace-normal rounded-lg px-4 text-sm font-bold shadow-soft transition hover:opacity-90 sm:px-10 sm:text-base" style={btnStyle(s, "order")}>
+            Commander
           </Button>
         </div>
       </div>
