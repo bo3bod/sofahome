@@ -169,7 +169,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
       </Sheet>
       {showTop && (
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Retour en haut"
-          className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-primary-foreground shadow-brand transition hover:-translate-y-1">
+          className={`fixed left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-primary-foreground shadow-brand transition hover:-translate-y-1 ${isProductPage ? "bottom-24" : "bottom-6"}`}>
           <ArrowUp className="h-5 w-5" strokeWidth={1.75} />
         </button>
       )}
