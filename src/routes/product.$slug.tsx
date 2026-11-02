@@ -433,7 +433,10 @@ function ProductPage() {
             <Button variant="ghost" size="icon" aria-label="Augmenter la quantité" className="h-full w-8" onClick={() => setQty(qty + 1)}>+</Button>
           </div>
           <Button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="h-12 shrink-0 whitespace-normal rounded-lg px-4 text-sm font-bold shadow-soft transition hover:opacity-90 sm:px-10 sm:text-base" style={btnStyle(s, "order")}>
-            Commander
+            <span className="flex flex-col items-center leading-tight sm:block">
+              <span>Commander</span>
+              <span className="whitespace-nowrap text-xs tabular-nums sm:hidden">{formatMAD(price * qty)}</span>
+            </span>
           </Button>
         </div>
       </div>
