@@ -28,7 +28,7 @@ function Offers() {
   return (
     <SiteLayout popup={false}>
       <section className="bg-secondary py-14 text-center text-secondary-foreground">
-        <Flame className="mx-auto h-10 w-10 text-brand" />
+        <OfferFlame />
         <h1 className="mt-3 font-display text-4xl font-bold md:text-5xl">Offres exclusives</h1>
         <p className="mt-2 opacity-70">Offres pour une durée limitée</p>
       </section>
