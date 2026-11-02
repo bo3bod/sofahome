@@ -51,11 +51,12 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
           : <>
           <div ref={viewportRef} className="overflow-hidden" role="region" aria-label="Avis de nos clients" aria-roledescription="carrousel">
           <div className="flex items-start gap-4 md:grid md:items-stretch md:grid-cols-2 lg:grid-cols-3">
-            {rows.map(({ review: r, product }, index) => {
+            {(rows.length === 2 ? [...rows, ...rows] : rows).map(({ review: r, product }, i) => {
+              const index = i % rows.length;
               const date = new Date(r.created_at);
               const photo = product?.media?.find((m) => m.type === "image");
               const isExpanded = expanded.includes(r.id);
-              return <article key={r.id} aria-label={`Avis ${index + 1} sur ${rows.length}`} className="flex min-w-0 shrink-0 basis-[94%] flex-col rounded-lg border bg-card p-4 text-card-foreground md:p-5">
+              return <article key={`${r.id}-${i}`} aria-label={`Avis ${index + 1} sur ${rows.length}`} className="flex min-w-0 shrink-0 basis-[94%] flex-col rounded-lg border bg-card p-4 text-card-foreground md:p-5">
               <div aria-label={`Note ${r.rating} sur 5`}><StarRow rating={r.rating} size="h-5 w-5" /></div>
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-3">
                 <span className="min-w-0 break-words text-left font-semibold">{r.name}</span>
