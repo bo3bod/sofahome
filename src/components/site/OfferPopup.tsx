@@ -45,8 +45,9 @@ export function OfferPopup() {
             <Flame className="h-4 w-4" /> Offre limitée
           </div>
           {discount !== null && (
-            <div className="animate-slide-in-left absolute right-4 top-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand text-lg font-extrabold text-primary-foreground shadow-brand md:h-20 md:w-20 md:text-xl">
-              -{discount}%
+            <div className="animate-slide-in-left absolute bottom-4 right-4 flex h-24 w-24 flex-col items-center justify-center gap-0.5 rounded-full bg-brand text-primary-foreground ring-4 ring-white/90 shadow-brand md:h-28 md:w-28">
+              <span className="text-2xl font-extrabold leading-none tabular-nums md:text-3xl">-{discount}%</span>
+              <span className="text-[9px] font-bold uppercase tracking-widest opacity-90 md:text-[10px]">de remise</span>
             </div>
           )}
         </div>
