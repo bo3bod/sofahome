@@ -2,6 +2,7 @@ import { StoreImage } from "@/components/site/StoreImage";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import AutoScroll from "embla-carousel-auto-scroll";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReviews, type Product } from "@/lib/data";
 import { approvedHomeReviews } from "@/lib/homeReviews";
@@ -12,7 +13,10 @@ import { Button } from "@/components/ui/button";
 export function HomeReviews({ title, products }: { title: string; products: Product[] }) {
   const { data: reviews = [], isPending, isError } = useReviews();
   const rows = approvedHomeReviews(reviews, products);
-  const [viewportRef, carousel] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps", breakpoints: { "(min-width: 768px)": { active: false }, "(prefers-reduced-motion: reduce)": { duration: 0 } } });
+  const [viewportRef, carousel] = useEmblaCarousel(
+    { align: "start", loop: true, breakpoints: { "(min-width: 768px)": { active: false } } },
+    [AutoScroll({ speed: 0.55, direction: "forward", stopOnInteraction: false, stopOnMouseEnter: false })],
+  );
   const [selected, setSelected] = useState(0);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -20,6 +24,10 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
 
   useEffect(() => {
     if (!carousel) return;
+    // Respect reduced-motion: keep the carousel static.
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      carousel.plugins().autoScroll?.stop();
+    }
     const sync = () => {
       setSelected(carousel.selectedScrollSnap());
       setCanPrev(carousel.canScrollPrev());
