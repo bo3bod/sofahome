@@ -1,5 +1,5 @@
 import { StoreImage } from "@/components/site/StoreImage";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { ShoppingBag, Tag, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X, Heart, Facebook, Instagram, Youtube, Mail } from "lucide-react";
 import { WhatsAppIcon, TikTokIcon } from "./BrandIcons";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -18,6 +18,8 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
   const [menu, setMenu] = useState(false);
   const favs = useFavorites();
   const [showTop, setShowTop] = useState(false);
+  const { pathname } = useLocation();
+  const isProductPage = pathname.startsWith("/product/");
   useEffect(() => {
     const on = () => setShowTop(window.scrollY > 400);
     on(); window.addEventListener("scroll", on, { passive: true });
@@ -167,9 +169,16 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
       </Sheet>
       {showTop && (
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Retour en haut"
-          className="fixed bottom-6 left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-primary-foreground shadow-brand transition hover:-translate-y-1">
+          className={`fixed left-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-primary-foreground shadow-brand transition hover:-translate-y-1 ${isProductPage ? "bottom-24" : "bottom-6"}`}>
           <ArrowUp className="h-5 w-5" strokeWidth={1.75} />
         </button>
+      )}
+      {s?.whatsapp && (
+        <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp"
+          className={`fixed right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full text-white transition hover:-translate-y-1 ${isProductPage ? "bottom-24" : "bottom-5"}`}
+          style={{ backgroundColor: "#25D366", boxShadow: "0 8px 24px rgba(37,211,102,.45)" }}>
+          <WhatsAppIcon className="h-7 w-7" />
+        </a>
       )}
       {popup && <OfferPopup />}
     </div>
