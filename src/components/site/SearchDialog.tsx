@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useProducts } from "@/lib/data";
 import { StoreImage } from "./StoreImage";
-import { formatMAD } from "@/lib/format";
+import { formatMAD } from "@/lib/pricing";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 

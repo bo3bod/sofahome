@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useSettings, useProducts, cachedStoreName } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { OfferPopup } from "./OfferPopup";
+import { SearchDialog } from "./SearchDialog";
 import { StoreMap } from "./StoreMap";
 import { useFavorites } from "@/lib/favorites";
 
@@ -17,6 +18,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
   const { count } = useCart();
   const { data: products } = useProducts();
   const [menu, setMenu] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const favs = useFavorites();
   const [showTop, setShowTop] = useState(false);
   const { pathname } = useLocation();
@@ -79,7 +81,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
               </a>
             )}
             <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="Offres"><OfferIconBadge><Tag className="h-5 w-5" /></OfferIconBadge></Link>
-            <Link to="/" hash="products" className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
+            <button type="button" onClick={() => setSearchOpen(true)} className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></button><SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
             <Link to="/favoris" className="relative p-2 hover:text-brand" aria-label="Favoris" activeProps={{ className: "text-brand" }}>
               <Heart className="h-5 w-5" strokeWidth={1.75} />
               {favs.ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold tabular-nums text-primary-foreground"><span className="badge-count block">{favs.ids.length}</span></span>}
