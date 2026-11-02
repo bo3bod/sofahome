@@ -1,4 +1,5 @@
 # Product page refinement
+- [x] Move the compact rating summary above the purchase row without changing the order button dimensions.
 - [x] Add product rating summary using real approved reviews; two calculation tests pass, desktop/mobile empty state and customer-review navigation verified, no horizontal overflow.
 - [x] Red FAQ arrows, removed Modèle label, aligned quantity with cart button and added per-product Image des dimensions upload/display; cart and layout verified at 320px, 390px and 1280px, seven tests pass.
 - [ ] Verify saving/replacing the dimensions image in the signed-in admin form: session minting found no account matching the requester; requires administrator sign-in. No illustration was assigned to unrelated products.
