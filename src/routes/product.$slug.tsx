@@ -213,6 +213,16 @@ function ProductPage() {
           </div>
           </div>),
           buttons: (<div key="buttons">
+          <Button variant="outline" onClick={() => go("avis")} aria-label="Voir les avis clients" className="mb-3 h-16 w-full min-w-0 justify-start gap-3 whitespace-normal rounded-lg border bg-card p-2 text-left hover:border-brand hover:bg-muted" data-product-rating>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-header text-xl font-bold tabular-nums text-header-foreground">
+              {reviewCount > 0 ? reviewAvg.toFixed(1) : "—"}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <StarRow rating={reviewAvg} size="h-4 w-4" />
+              <span className="text-xs font-semibold text-foreground">{reviewCount > 0 ? `${reviewCount} avis client${reviewCount > 1 ? "s" : ""}` : "Aucun avis pour le moment"}</span>
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-brand" />
+          </Button>
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3" data-purchase-row>
             <div>
               <div className="mb-2 text-sm font-bold">Quantité :</div>
@@ -227,17 +237,6 @@ function ProductPage() {
             </Button>
           </div>
           {p.dimensions_image_url && <div className="mt-4"><StoreImage src={p.dimensions_image_url} alt={`Dimensions de ${p.title}`} loading="lazy" className="mx-auto h-auto w-full max-w-md rounded-lg object-contain" /></div>}
-          <Button variant="outline" onClick={() => go("avis")} aria-label="Voir les avis clients" className="mt-5 h-auto w-full justify-start gap-4 whitespace-normal rounded-lg border bg-card p-4 text-left hover:border-brand hover:bg-muted" data-product-rating>
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-header text-2xl font-bold tabular-nums text-header-foreground">
-              {reviewCount > 0 ? reviewAvg.toFixed(1) : "—"}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <StarRow rating={reviewAvg} size="h-5 w-5" />
-              <span className="text-sm font-semibold text-foreground">{reviewCount > 0 ? `${reviewCount} avis client${reviewCount > 1 ? "s" : ""}` : "Aucun avis pour le moment"}</span>
-              {reviewCount > 0 && <span className="text-xs text-muted-foreground">Note moyenne sur 5</span>}
-            </span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-brand" />
-          </Button>
           </div>),
           links: (<div key="links">
           <div className="mt-8 border-t pt-6">
