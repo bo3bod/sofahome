@@ -1,6 +1,7 @@
 import { StoreImage } from "@/components/site/StoreImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Flame, Truck, Banknote, ArrowRight } from "lucide-react";
+import { Truck, Banknote, ArrowRight } from "lucide-react";
+import { OfferFlame } from "@/components/site/OfferFlame";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useOffers, useProducts, isOfferLive } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
@@ -27,7 +28,7 @@ function Offers() {
   return (
     <SiteLayout popup={false}>
       <section className="bg-secondary py-14 text-center text-secondary-foreground">
-        <Flame className="mx-auto h-10 w-10 text-brand" />
+        <OfferFlame />
         <h1 className="mt-3 font-display text-4xl font-bold md:text-5xl">Offres exclusives</h1>
         <p className="mt-2 opacity-70">Offres pour une durée limitée</p>
       </section>

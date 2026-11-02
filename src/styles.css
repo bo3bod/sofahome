@@ -165,3 +165,28 @@
   line-height: 1;
   text-box: trim-both cap alphabetic;
 }
+
+/* Offers hero flame: flicker + percentage badge flip */
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  25% { transform: scale(1.08) rotate(3deg); }
+  50% { transform: scale(0.95) rotate(-3deg); }
+  75% { transform: scale(1.06) rotate(2deg); }
+}
+@keyframes flame-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--color-brand) ; opacity: .35; }
+  50% { box-shadow: 0 0 0 14px transparent; opacity: 0; }
+}
+@keyframes offer-flip {
+  0% { transform: rotateX(90deg) scale(.7); opacity: 0; }
+  60% { transform: rotateX(-12deg) scale(1.06); opacity: 1; }
+  100% { transform: rotateX(0) scale(1); opacity: 1; }
+}
+.offer-flame-svg { animation: flame-flicker 1.8s ease-in-out infinite; transform-origin: 50% 80%; }
+.offer-flame-icon { position: relative; }
+.offer-flame-icon::after {
+  content: "";
+  position: absolute; inset: 0; border-radius: 9999px;
+  animation: flame-glow 1.8s ease-out infinite;
+}
+.offer-flame-badge { animation: offer-flip .55s cubic-bezier(.34,1.4,.64,1) both; transform-origin: center bottom; }
