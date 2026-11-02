@@ -2,6 +2,7 @@ import { StoreImage } from "@/components/site/StoreImage";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import AutoScroll from "embla-carousel-auto-scroll";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useReviews, type Product } from "@/lib/data";
 import { approvedHomeReviews } from "@/lib/homeReviews";
@@ -12,7 +13,10 @@ import { Button } from "@/components/ui/button";
 export function HomeReviews({ title, products }: { title: string; products: Product[] }) {
   const { data: reviews = [], isPending, isError } = useReviews();
   const rows = approvedHomeReviews(reviews, products);
-  const [viewportRef, carousel] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps", breakpoints: { "(min-width: 768px)": { active: false }, "(prefers-reduced-motion: reduce)": { duration: 0 } } });
+  const [viewportRef, carousel] = useEmblaCarousel(
+    { align: "start", loop: true, breakpoints: { "(min-width: 768px)": { active: false } } },
+    [AutoScroll({ speed: 0.55, direction: "forward", stopOnInteraction: false, stopOnMouseEnter: false })],
+  );
   const [selected, setSelected] = useState(0);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -20,6 +24,10 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
 
   useEffect(() => {
     if (!carousel) return;
+    // Respect reduced-motion: keep the carousel static.
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      carousel.plugins().autoScroll?.stop();
+    }
     const sync = () => {
       setSelected(carousel.selectedScrollSnap());
       setCanPrev(carousel.canScrollPrev());
@@ -43,11 +51,12 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
           : <>
           <div ref={viewportRef} className="overflow-hidden" role="region" aria-label="Avis de nos clients" aria-roledescription="carrousel">
           <div className="flex items-start gap-4 md:grid md:items-stretch md:grid-cols-2 lg:grid-cols-3">
-            {rows.map(({ review: r, product }, index) => {
+            {(rows.length === 2 ? [...rows, ...rows] : rows).map(({ review: r, product }, i) => {
+              const index = i % rows.length;
               const date = new Date(r.created_at);
               const photo = product?.media?.find((m) => m.type === "image");
               const isExpanded = expanded.includes(r.id);
-              return <article key={r.id} aria-label={`Avis ${index + 1} sur ${rows.length}`} className="flex min-w-0 shrink-0 basis-[94%] flex-col rounded-lg border bg-card p-4 text-card-foreground md:p-5">
+              return <article key={`${r.id}-${i}`} aria-label={`Avis ${index + 1} sur ${rows.length}`} className="flex min-w-0 shrink-0 basis-[94%] flex-col rounded-lg border bg-card p-4 text-card-foreground md:p-5">
               <div aria-label={`Note ${r.rating} sur 5`}><StarRow rating={r.rating} size="h-5 w-5" /></div>
               <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-baseline gap-3">
                 <span className="min-w-0 break-words text-left font-semibold">{r.name}</span>
@@ -71,7 +80,7 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
           </div>
           {rows.length > 1 && <div className="mt-4 flex items-center justify-center gap-4 md:hidden">
             <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" aria-label="Avis précédent" title="Avis précédent" disabled={!canPrev} onClick={() => carousel?.scrollPrev()}><ChevronLeft /></Button>
-            <span aria-live="polite" aria-atomic="true" className="min-w-12 text-center text-sm tabular-nums text-muted-foreground">{selected + 1} / {rows.length}</span>
+            <span aria-live="polite" aria-atomic="true" className="min-w-12 text-center text-sm tabular-nums text-muted-foreground">{(selected % rows.length) + 1} / {rows.length}</span>
             <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" aria-label="Avis suivant" title="Avis suivant" disabled={!canNext} onClick={() => carousel?.scrollNext()}><ChevronRight /></Button>
           </div>}
           </>}
