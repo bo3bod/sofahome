@@ -7,7 +7,6 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { useProduct, useProducts, useSettings, useOffers, useReviews, isOfferLive, btnStyle } from "@/lib/data";
 import { computePrice, formatMAD, buildWhatsAppMessage } from "@/lib/pricing";
 import { useCart } from "@/lib/cart";
-import { CartDrawer } from "@/components/site/CartDrawer";
 import { CornerSofaIcon } from "@/components/site/BrandIcons";
 import { Spin360 } from "@/components/site/Spin360";
 import { TrustBadges } from "@/components/site/TrustBadges";
@@ -45,7 +44,6 @@ function ProductPage() {
   const layout = normalizeLayout(s?.product_layout);
   const { data: offers } = useOffers();
   const cart = useCart();
-  const [cartOpen, setCartOpen] = useState(false);
   const nav = useNavigate();
   const [active, setActive] = useState(0);
   const [view, setView] = useState<"media" | "3d">("media");
@@ -225,8 +223,8 @@ function ProductPage() {
                 <Button variant="ghost" size="icon" aria-label="Augmenter la quantité" className="h-full w-8" onClick={() => setQty(qty + 1)}>+</Button>
               </div>
             </div>
-            <Button onClick={() => { cart.add(item); setCartOpen(true); }} className="h-14 w-full min-w-0 whitespace-normal rounded-lg px-2 text-sm font-bold shadow-soft transition hover:opacity-90 sm:text-base" style={btnStyle(s, "order")}>
-              Ajouter au panier - {formatMAD(price * qty)}
+            <Button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="h-14 w-full min-w-0 whitespace-normal rounded-lg px-2 text-sm font-bold shadow-soft transition hover:opacity-90 sm:text-base" style={btnStyle(s, "order")}>
+              Commander - {formatMAD(price * qty)}
             </Button>
           </div>
           {p.dimensions_image_url && <div className="mt-4"><StoreImage src={p.dimensions_image_url} alt={`Dimensions de ${p.title}`} loading="lazy" className="mx-auto h-auto w-full max-w-md rounded-lg object-contain" /></div>}
@@ -412,12 +410,11 @@ function ProductPage() {
             <div className="truncate text-sm font-bold uppercase">{p.title}</div>
             <div className="text-sm font-bold text-price">{formatMAD(price * qty)}</div>
           </div>
-          <Button onClick={() => { cart.add(item); setCartOpen(true); }} className="h-12 flex-1 whitespace-normal rounded-lg px-2 text-sm font-bold shadow-soft transition hover:opacity-90 sm:flex-none sm:px-10 sm:text-base" style={btnStyle(s, "order")}>
-            Ajouter au panier - {formatMAD(price * qty)}
+          <Button onClick={() => { cart.add(item); nav({ to: "/checkout" }); }} className="h-12 flex-1 whitespace-normal rounded-lg px-2 text-sm font-bold shadow-soft transition hover:opacity-90 sm:flex-none sm:px-10 sm:text-base" style={btnStyle(s, "order")}>
+            Commander - {formatMAD(price * qty)}
           </Button>
         </div>
       </div>
-    <CartDrawer open={cartOpen} onOpenChange={setCartOpen} settings={s} />
     </SiteLayout>
   );
 }
