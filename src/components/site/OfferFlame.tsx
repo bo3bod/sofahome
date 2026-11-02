@@ -61,9 +61,9 @@ export function OfferIconBadge({ children }: { children: ReactNode }) {
       <span
         key={index}
         aria-hidden
-        className="offer-flame-badge absolute -right-3 -top-2.5 rounded-full bg-brand px-1 py-px text-[9px] font-extrabold leading-none text-primary-foreground"
+        className="offer-flame-badge absolute -right-3.5 -top-2.5 inline-flex h-4 min-w-[30px] items-center justify-center rounded-full bg-brand px-1 text-center text-[9px] font-extrabold leading-none tabular-nums text-primary-foreground"
       >
-        −{SEQUENCE[index]}%
+        <span className="badge-count">−{SEQUENCE[index]}%</span>
       </span>
     </span>
   );
