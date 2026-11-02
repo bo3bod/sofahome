@@ -405,6 +405,18 @@ function ProductPage() {
       })()}
 
       {ar && arImage && <ARCamera image={arImage} onClose={() => setAr(false)} />}
+      <div className="h-20" aria-hidden />
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
+          <div className="hidden min-w-0 flex-1 sm:block">
+            <div className="truncate text-sm font-bold uppercase">{p.title}</div>
+            <div className="text-sm font-bold text-price">{formatMAD(price * qty)}</div>
+          </div>
+          <Button onClick={() => { cart.add(item); setCartOpen(true); }} className="h-12 flex-1 whitespace-normal rounded-lg px-2 text-sm font-bold shadow-soft transition hover:opacity-90 sm:flex-none sm:px-10 sm:text-base" style={btnStyle(s, "order")}>
+            Ajouter au panier - {formatMAD(price * qty)}
+          </Button>
+        </div>
+      </div>
     <CartDrawer open={cartOpen} onOpenChange={setCartOpen} settings={s} />
     </SiteLayout>
   );
