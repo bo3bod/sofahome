@@ -80,7 +80,7 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
           </div>
           {rows.length > 1 && <div className="mt-4 flex items-center justify-center gap-4 md:hidden">
             <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" aria-label="Avis précédent" title="Avis précédent" disabled={!canPrev} onClick={() => carousel?.scrollPrev()}><ChevronLeft /></Button>
-            <span aria-live="polite" aria-atomic="true" className="min-w-12 text-center text-sm tabular-nums text-muted-foreground">{selected + 1} / {rows.length}</span>
+            <span aria-live="polite" aria-atomic="true" className="min-w-12 text-center text-sm tabular-nums text-muted-foreground">{(selected % rows.length) + 1} / {rows.length}</span>
             <Button variant="outline" size="icon" className="h-10 w-10 rounded-full" aria-label="Avis suivant" title="Avis suivant" disabled={!canNext} onClick={() => carousel?.scrollNext()}><ChevronRight /></Button>
           </div>}
           </>}
