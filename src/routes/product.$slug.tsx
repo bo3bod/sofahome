@@ -227,7 +227,7 @@ function ProductPage() {
             </Button>
           </div>
           {p.dimensions_image_url && <div className="mt-4"><StoreImage src={p.dimensions_image_url} alt={`Dimensions de ${p.title}`} loading="lazy" className="mx-auto h-auto w-full max-w-md rounded-lg object-contain" /></div>}
-          <Button variant="outline" onClick={() => go("reviews")} aria-label="Voir les avis clients" className="mt-5 h-auto w-full justify-start gap-4 whitespace-normal rounded-lg border bg-card p-4 text-left hover:border-brand hover:bg-muted" data-product-rating>
+          <Button variant="outline" onClick={() => go("avis")} aria-label="Voir les avis clients" className="mt-5 h-auto w-full justify-start gap-4 whitespace-normal rounded-lg border bg-card p-4 text-left hover:border-brand hover:bg-muted" data-product-rating>
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-header text-2xl font-bold tabular-nums text-header-foreground">
               {reviewCount > 0 ? reviewAvg.toFixed(1) : "—"}
             </span>
