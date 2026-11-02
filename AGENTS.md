@@ -17,6 +17,7 @@
 - Site colors live in the `settings` row and are applied as CSS variables in `SiteLayout`; components use the `header`/`brand`/`price` tokens, never hardcoded colors.
 - `/admin` is a client-only layout that shows its own login; the first account to sign up becomes admin via a DB trigger.
 - Customer reviews are inserted directly by anonymous visitors with `approved=false` (RLS-enforced) and only appear after admin approval in `/admin/reviews`.
+- Product-page rating summaries use productRating to count and average only the current product's approved reviews, with an explicit empty state instead of invented social proof.
 - Product review photos are compressed locally and uploaded through a bounded JPEG-only server function scoped to an active product; the browser still inserts the pending review under RLS, without granting anonymous access to the media bucket.
 - Homepage reviews use the existing home-section builder ordering and review hook, explicitly filter approved reviews even in admin sessions, and retain reviews when the product is unavailable without linking to an inaccessible product.
 - The homepage review section uses the existing Embla dependency for mobile-only swipe navigation and keeps the desktop grid; this isolates carousel behavior from other homepage sections.

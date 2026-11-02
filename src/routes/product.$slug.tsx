@@ -18,6 +18,7 @@ import { ProductCard, FavButton, StarRow } from "@/components/site/ProductCard";
 import { ProductReviews } from "@/components/site/Reviews";
 import { ProductFAQ } from "@/components/site/ProductFAQ";
 import { Button } from "@/components/ui/button";
+import { productRating } from "@/lib/productRating";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -88,9 +89,7 @@ function ProductPage() {
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
-  const approvedReviews = prodReviews.filter((r: any) => r.approved);
-  const reviewCount = approvedReviews.length;
-  const reviewAvg = reviewCount ? approvedReviews.reduce((a: number, r: any) => a + (r.rating || 0), 0) / reviewCount : 0;
+  const { count: reviewCount, avg: reviewAvg } = productRating(prodReviews, p.id);
   const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setColorIdx(0); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
   const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -228,6 +227,17 @@ function ProductPage() {
             </Button>
           </div>
           {p.dimensions_image_url && <div className="mt-4"><StoreImage src={p.dimensions_image_url} alt={`Dimensions de ${p.title}`} loading="lazy" className="mx-auto h-auto w-full max-w-md rounded-lg object-contain" /></div>}
+          <Button variant="outline" onClick={() => go("avis")} aria-label="Voir les avis clients" className="mt-5 h-auto w-full justify-start gap-4 whitespace-normal rounded-lg border bg-card p-4 text-left hover:border-brand hover:bg-muted" data-product-rating>
+            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-header text-2xl font-bold tabular-nums text-header-foreground">
+              {reviewCount > 0 ? reviewAvg.toFixed(1) : "—"}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <StarRow rating={reviewAvg} size="h-5 w-5" />
+              <span className="text-sm font-semibold text-foreground">{reviewCount > 0 ? `${reviewCount} avis client${reviewCount > 1 ? "s" : ""}` : "Aucun avis pour le moment"}</span>
+              {reviewCount > 0 && <span className="text-xs text-muted-foreground">Note moyenne sur 5</span>}
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-brand" />
+          </Button>
           </div>),
           links: (<div key="links">
           <div className="mt-8 border-t pt-6">
