@@ -1,6 +1,7 @@
 import { StoreImage } from "@/components/site/StoreImage";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Flame, Truck, Banknote, ArrowRight } from "lucide-react";
+import { Truck, Banknote, ArrowRight } from "lucide-react";
+import { OfferFlame } from "@/components/site/OfferFlame";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { useOffers, useProducts, isOfferLive } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
