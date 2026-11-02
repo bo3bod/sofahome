@@ -1,3 +1,4 @@
+import { OfferIconBadge } from "@/components/site/OfferFlame";
 import { StoreImage } from "@/components/site/StoreImage";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ShoppingBag, Tag, Search, Headset, Banknote, Truck, ShieldCheck, Menu, ArrowUp, ChevronRight, ChevronDown, X, Heart, Facebook, Instagram, Youtube, Mail } from "lucide-react";
@@ -77,7 +78,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
                 <Headset className="h-5 w-5" /> Parler à un conseiller
               </a>
             )}
-            <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="Offres"><Tag className="h-5 w-5" /></Link>
+            <Link to="/offers" className="p-2 hover:text-brand md:hidden" aria-label="Offres"><OfferIconBadge><Tag className="h-5 w-5" /></OfferIconBadge></Link>
             <Link to="/" hash="products" className="p-2 hover:text-brand" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
             <Link to="/favoris" className="relative p-2 hover:text-brand" aria-label="Favoris" activeProps={{ className: "text-brand" }}>
               <Heart className="h-5 w-5" strokeWidth={1.75} />

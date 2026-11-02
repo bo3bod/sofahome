@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 /**
  * Offers hero icon: an animated flame whose badge cycles the discount
@@ -45,5 +45,26 @@ export function OfferFlame() {
         −{pct}%
       </span>
     </div>
+  );
+}
+
+/** Compact header variant: the offers icon itself with a cycling discount badge. */
+export function OfferIconBadge({ children }: { children: ReactNode }) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setIndex((i) => (i + 1) % SEQUENCE.length), STEP_MS);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <span className="relative inline-flex">
+      <span className="offer-flame-svg inline-flex">{children}</span>
+      <span
+        key={index}
+        aria-hidden
+        className="offer-flame-badge absolute -right-3 -top-2.5 rounded-full bg-brand px-1 py-px text-[9px] font-extrabold leading-none text-primary-foreground"
+      >
+        −{SEQUENCE[index]}%
+      </span>
+    </span>
   );
 }
