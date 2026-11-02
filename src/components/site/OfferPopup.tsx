@@ -28,6 +28,10 @@ export function OfferPopup() {
   if (!open || !offer) return null;
   const product = products?.find((p) => p.id === offer.product_id);
   const img = offer.images[0]?.url ?? product?.media[0]?.url;
+  const discount =
+    offer.old_price && offer.old_price > offer.price
+      ? Math.round((1 - offer.price / offer.old_price) * 100)
+      : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-secondary/70 p-4 backdrop-blur-sm" onClick={() => setOpen(false)}>
