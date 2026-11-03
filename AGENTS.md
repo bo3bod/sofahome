@@ -20,7 +20,7 @@
 - Product-page rating summaries use productRating to count and average only the current product's approved reviews, with an explicit empty state instead of invented social proof.
 - Product review photos are compressed locally and uploaded through a bounded JPEG-only server function scoped to an active product; the browser still inserts the pending review under RLS, without granting anonymous access to the media bucket.
 - Homepage reviews use the existing home-section builder ordering and review hook, explicitly filter approved reviews even in admin sessions, and retain reviews when the product is unavailable without linking to an inaccessible product.
-- The homepage review section uses the existing Embla dependency for mobile-only swipe navigation and keeps the desktop grid; this isolates carousel behavior from other homepage sections.
+- Homepage reviews use Embla across screen sizes (three cards on desktop), mobile-only continuous auto-scroll with reduced-motion support, shared cards and a photo lightbox; statistics derive only from approved records and purchase badges require an order link.
 - Favorites are device-local (localStorage via `src/lib/favorites.tsx`); no customer accounts exist.
 - Product page section order/visibility comes from `settings.product_layout` via `src/lib/productLayout.ts`; new product-page blocks must be registered there so the admin can place them.
 - Product videos render in a separate registered layout block; normalization upgrades pre-video layouts once while preserving subsequent admin ordering and visibility.
