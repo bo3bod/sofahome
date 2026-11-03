@@ -1,7 +1,7 @@
 import { PasswordInput } from "@/components/admin/PasswordInput";
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { MessageSquareQuote, LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe } from "lucide-react";
+import { MessageSquareQuote, LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -152,6 +152,7 @@ function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col md:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/90 px-4 backdrop-blur">
           <button className="md:hidden" onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
+          <AdminBackButton />
           <div className="flex-1" />
           <div className="flex items-center gap-2">
             <a href={WEBSITE_URL} target="_blank" rel="noreferrer" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Voir le site" title="Voir le site"><Globe className="h-5 w-5" /></a>
@@ -200,5 +201,20 @@ function Login() {
         <Button className="w-full" disabled={busy}>{first ? "Créer le compte" : "Connexion"}</Button>
       </form>
     </div>
+  );
+}
+
+function AdminBackButton() {
+  const router = useRouter();
+  const path = useRouterState({ select: (st) => st.location.pathname });
+  if (path === "/admin" || path === "/admin/") return null;
+  const goBack = () => {
+    if (window.history.length > 1) router.history.back();
+    else router.navigate({ to: "/admin" });
+  };
+  return (
+    <Button onClick={goBack} className="ml-2 h-10 gap-2 bg-brand px-4 font-semibold text-primary-foreground hover:bg-brand/90" aria-label="Retour">
+      <ArrowLeft className="h-5 w-5" /> Retour
+    </Button>
   );
 }
