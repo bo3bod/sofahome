@@ -117,17 +117,17 @@ export function ProductReviews({ productId }: { productId: string }) {
         </div>
       )}
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-4">
+      <div className="mt-6 grid grid-cols-1 items-stretch auto-rows-fr gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-4">
         {list.map((r) => (
-          <article key={r.id} aria-label={`Avis de ${r.name}`} className="flex min-w-0 flex-col gap-2.5 rounded-2xl border bg-card p-3.5 text-card-foreground shadow-review">
+          <article key={r.id} aria-label={`Avis de ${r.name}`} className="flex h-full min-w-0 flex-col gap-2.5 rounded-2xl border bg-card p-3.5 text-card-foreground shadow-review">
             <div className="flex items-start justify-between gap-3 text-sm"><div className="min-w-0 break-words font-bold">{r.name}</div>{r.city && <div className="min-w-0 break-words text-right text-xs text-muted-foreground">{r.city}</div>}</div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <StarRow rating={r.rating} />
               <time dateTime={r.created_at} className="text-xs text-muted-foreground">{ago(r.created_at)}</time>
             </div>
             <div className="min-w-0 flex-1">
-              {r.title && <h3 className="break-words text-sm font-bold">{r.title}</h3>}
-              <p className="mt-1 whitespace-pre-line break-words text-[13px] leading-relaxed">{r.body}</p>
+              {r.title && <h3 className="line-clamp-1 break-words text-sm font-bold">{r.title}</h3>}
+              <p className="mt-1 line-clamp-4 min-h-[5.5em] whitespace-pre-line break-words text-[13px] leading-relaxed">{r.body}</p>
               {!!r.photos?.length && <div className="mt-3 flex flex-wrap gap-1.5">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer" className="h-14 w-14 shrink-0 overflow-hidden rounded-md border" aria-label={`Photo ${i + 1} de l’avis de ${r.name}`}><StoreImage thumbnail src={p.url} alt={`Photo ${i + 1} partagée par ${r.name}`} loading="lazy" className="h-full w-full object-cover" /></a>)}</div>}
               {r.recommend && <p className="mt-3 flex items-center gap-1.5 text-sm"><CheckCircle2 className="h-4 w-4 text-brand" /> Oui, je recommande ce produit.</p>}
             </div>
