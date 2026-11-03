@@ -203,3 +203,8 @@
   animation: flame-glow 1.8s ease-out infinite;
 }
 .offer-flame-badge { animation: offer-flip .55s cubic-bezier(.34,1.4,.64,1) both; transform-origin: center bottom; }
+
+.review-distribution { appearance: none; background: var(--color-muted); }
+.review-distribution::-webkit-progress-bar { background: var(--color-muted); border-radius: 999px; }
+.review-distribution::-webkit-progress-value { background: var(--color-brand); border-radius: 999px; }
+.review-distribution::-moz-progress-bar { background: var(--color-brand); border-radius: 999px; }
