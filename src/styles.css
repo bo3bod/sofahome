@@ -208,3 +208,11 @@
 .review-distribution::-webkit-progress-bar { background: var(--color-muted); border-radius: 999px; }
 .review-distribution::-webkit-progress-value { background: var(--color-brand); border-radius: 999px; }
 .review-distribution::-moz-progress-bar { background: var(--color-brand); border-radius: 999px; }
+
+@keyframes photo-peek {
+  0%, 88%, 100% { transform: translateX(0); }
+  93% { transform: translateX(-14%); }
+}
+@utility animate-photo-peek {
+  animation: photo-peek 5s ease-in-out infinite;
+}
