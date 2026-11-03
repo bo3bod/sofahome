@@ -89,3 +89,8 @@ function Stars({ id, real }: { id: string; real?: { avg: number; count: number }
     </div>
   );
 }
+
+/** Compact pieces (armchairs, MILO) fill the square photo more than sofas; inset them so listing cards look balanced. */
+export function needsInsetImage(p: Product) {
+  return p.slug === "milano-corner" || /fauteuil/i.test(p.category ?? "");
+}

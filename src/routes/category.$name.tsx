@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
-import { ProductCard } from "@/components/site/ProductCard";
+import { ProductCard, needsInsetImage } from "@/components/site/ProductCard";
 import { useProducts } from "@/lib/data";
 
 export const Route = createFileRoute("/category/$name")({
@@ -29,7 +29,7 @@ function CategoryPage() {
           <p className="text-muted-foreground">Aucun produit dans cette catégorie. <Link to="/" className="text-brand">Retour à l'accueil</Link></p>
         )}
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {list.map((p) => <ProductCard key={p.id} p={p} />)}
+          {list.map((p) => <ProductCard key={p.id} p={p} insetPrimaryImage={needsInsetImage(p)} />)}
         </div>
       </section>
     </SiteLayout>
