@@ -1,4 +1,5 @@
-import { StoreImage } from "@/components/site/StoreImage";
+import { ReviewPhotoCarousel } from "./ReviewPhotoCarousel";
+import { ReviewPhotoLightbox, type ReviewPhotoSelection } from "./ReviewPhotoLightbox";
 import { useMemo, useRef, useState } from "react";
 import { Star, CheckCircle2, Search, Camera, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -39,6 +40,7 @@ export function ProductReviews({ productId }: { productId: string }) {
   const [text, setText] = useState("");
   const [sort, setSort] = useState<"recent" | "high" | "low">("recent");
   const [form, setForm] = useState<number | null>(null);
+  const [photo, setPhoto] = useState<ReviewPhotoSelection>(null);
 
   const n = reviews.length;
   const avg = n ? reviews.reduce((s, r) => s + r.rating, 0) / n : 0;
@@ -128,7 +130,7 @@ export function ProductReviews({ productId }: { productId: string }) {
             <div className="min-w-0 flex-1">
               {r.title && <h3 className="line-clamp-1 break-words text-sm font-bold">{r.title}</h3>}
               <p className="mt-1 line-clamp-4 min-h-[5.5em] whitespace-pre-line break-words text-[13px] leading-relaxed">{r.body}</p>
-              {!!r.photos?.length && <div className="mt-3 flex flex-wrap gap-1.5">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer" className="h-14 w-14 shrink-0 overflow-hidden rounded-md border" aria-label={`Photo ${i + 1} de l’avis de ${r.name}`}><StoreImage thumbnail src={p.url} alt={`Photo ${i + 1} partagée par ${r.name}`} loading="lazy" className="h-full w-full object-cover" /></a>)}</div>}
+              {!!r.photos?.length && <div className="mt-3"><ReviewPhotoCarousel compact review={r} onPhoto={(review, index) => setPhoto({ review, index })} /></div>}
               {r.recommend && <p className="mt-3 flex items-center gap-1.5 text-sm"><CheckCircle2 className="h-4 w-4 text-brand" /> Oui, je recommande ce produit.</p>}
             </div>
             {(r.quality != null || r.value != null) && (
@@ -143,6 +145,7 @@ export function ProductReviews({ productId }: { productId: string }) {
       </div>
 
       <ReviewForm productId={productId} initial={form} onClose={() => setForm(null)} />
+      <ReviewPhotoLightbox selection={photo} onChange={setPhoto} />
     </section>
   );
 }
