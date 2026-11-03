@@ -1,7 +1,7 @@
 import { StoreImage } from "@/components/site/StoreImage";
 import type { Section, Slider, Product, CustomButton } from "@/lib/data";
 import { MediaSlider } from "./MediaSlider";
-import { ProductCard } from "./ProductCard";
+import { ProductCard, needsInsetImage } from "./ProductCard";
 import { FeatureIcon } from "./FeatureIcons";
 import { Link } from "@tanstack/react-router";
 import { HomeReviews } from "./HomeReviews";
@@ -27,7 +27,7 @@ export function SectionView({ s, sliders, products, priority = false }: { priori
         )}
         <style>{`@media(min-width:768px){#sec-${s.id}{grid-template-columns:repeat(${cols},minmax(0,1fr))}}`}</style>
         <div id={`sec-${s.id}`} className="grid grid-cols-2 gap-4 md:gap-6">
-          {list.map((p) => <ProductCard key={p.id} p={p} insetPrimaryImage={p.slug === "milano-corner"} />)}
+          {list.map((p) => <ProductCard key={p.id} p={p} insetPrimaryImage={needsInsetImage(p)} />)}
         </div>
       </section>
     );
