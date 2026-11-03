@@ -3,7 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save, UserCheck, Copy } from "lucide-react";
+import { KeyRound, Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save, UserCheck, Copy } from "lucide-react";
 import { db, useProducts, useSettings } from "@/lib/data";
 import { cachedStoreName } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/admin/fields";
+import { DuplicatePinDialog } from "@/components/admin/DuplicatePinDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/admin/docs/$kind")({
@@ -32,6 +33,8 @@ function DocsPage() {
   const [search, setSearch] = useState("");
   const [pickOpen, setPickOpen] = useState(false);
   const [pickSearch, setPickSearch] = useState("");
+  const [pinDoc, setPinDoc] = useState<Doc | null>(null);
+  const [pinChange, setPinChange] = useState(false);
   const { data: orders = [] } = useQuery({ queryKey: ["orders"], queryFn: async () => (await db.from("orders").select("*").order("created_at", { ascending: false }).limit(1000)).data as OrderLike[] });
   const pending = ordersWithoutDoc(orders, all, kind).filter((o) => !pickSearch || `${o.customer_name} ${o.phone} ${o.city}`.toLowerCase().includes(pickSearch.toLowerCase()));
   const list = all.filter((d) => d.kind === kind && (!search || `${d.number} ${d.customer_name} ${d.phone}`.toLowerCase().includes(search.toLowerCase())));
@@ -44,12 +47,7 @@ function DocsPage() {
     await db.from("documents").update({ print_count: (d.print_count ?? 0) + 1 }).eq("id", d.id);
     refresh();
   };
-  const clearDup = async (d: Doc) => {
-    if (!confirm(`Retirer la mention DUPLICATA de ${d.number} ?`)) return;
-    const { error } = await db.from("documents").update({ print_count: 0 }).eq("id", d.id);
-    if (error) return toast.error(error.message);
-    toast.success("Mention DUPLICATA retirée"); refresh();
-  };
+  const clearDup = (d: Doc) => setPinDoc(d);
   const fromOrder = async (o: OrderLike) => {
     const items = orderToDocItems(o.items);
     const due = kind === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null;
@@ -74,6 +72,7 @@ function DocsPage() {
         <div className="flex gap-2">
           <Input placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48" />
           {(kind === "livraison" || kind === "facture") && <Button variant="outline" onClick={() => setPickOpen(true)}><UserCheck className="h-4 w-4" /> Client enregistré ({ordersWithoutDoc(orders, all, kind).length})</Button>}
+          <Button variant="outline" onClick={() => setPinChange(true)} title="Code secret DUPLICATA"><KeyRound className="h-4 w-4" /> Code secret</Button>
           <Button onClick={() => setEdit({ kind, number: nextNumber(kind, all), items: [], status: K.statuses[0], doc_date: new Date().toISOString().slice(0, 10), due_date: kind === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null })}><Plus className="h-4 w-4" /> Nouveau</Button>
         </div>
       </div>
@@ -104,6 +103,8 @@ function DocsPage() {
           </tbody>
         </table>
       </div>
+      <DuplicatePinDialog open={!!pinDoc} onOpenChange={(o) => !o && setPinDoc(null)} mode="reset" docId={pinDoc?.id} docNumber={pinDoc?.number} onDone={refresh} />
+      <DuplicatePinDialog open={pinChange} onOpenChange={setPinChange} mode="change" />
       <Sheet open={pickOpen} onOpenChange={setPickOpen}>
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader><SheetTitle>Clients sans {K.title.toLowerCase()}</SheetTitle></SheetHeader>

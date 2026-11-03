@@ -35,6 +35,24 @@ export type Database = {
         }
         Relationships: []
       }
+      document_print_history: {
+        Row: {
+          created_at: string
+          kind: string
+          order_id: string
+        }
+        Insert: {
+          created_at?: string
+          kind: string
+          order_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          order_id?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           address: string
@@ -92,6 +110,24 @@ export type Database = {
           source_id?: string | null
           status?: string
           total?: number
+        }
+        Relationships: []
+      }
+      duplicate_pin: {
+        Row: {
+          id: number
+          pin_hash: string
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          pin_hash: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          pin_hash?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -577,12 +613,21 @@ export type Database = {
     }
     Functions: {
       admin_exists: { Args: never; Returns: boolean }
+      has_duplicate_pin: { Args: never; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      reset_document_duplicate: {
+        Args: { _doc_id: string; _pin: string }
+        Returns: undefined
+      }
+      set_duplicate_pin: {
+        Args: { _new_pin: string; _old_pin?: string }
+        Returns: undefined
       }
     }
     Enums: {
