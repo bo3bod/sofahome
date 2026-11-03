@@ -117,27 +117,29 @@ export function ProductReviews({ productId }: { productId: string }) {
         </div>
       )}
 
-      <div className="mt-4 divide-y border-t">
+      <div className="mt-6 grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3 md:gap-5">
         {list.map((r) => (
-          <article key={r.id} className="grid gap-4 py-6 md:grid-cols-[180px_1fr_240px]">
-            <div className="text-sm"><div className="font-bold">{r.name}</div>{r.city && <div className="text-muted-foreground">{r.city}</div>}</div>
-            <div>
+          <article key={r.id} aria-label={`Avis de ${r.name}`} className="flex h-full min-w-0 flex-col gap-4 rounded-[20px] border bg-card p-4 text-card-foreground shadow-review sm:p-5">
+            <div className="flex items-start justify-between gap-3 text-sm"><div className="min-w-0 break-words font-bold">{r.name}</div>{r.city && <div className="min-w-0 break-words text-right text-xs text-muted-foreground">{r.city}</div>}</div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <StarRow rating={r.rating} />
-              {r.title && <h3 className="mt-1 font-bold">{r.title}</h3>}
-              <div className="text-xs text-muted-foreground">{ago(r.created_at)}</div>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{r.body}</p>
-              {!!r.photos?.length && <div className="mt-3 flex flex-wrap gap-2">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer" aria-label={`Photo ${i + 1} de l’avis de ${r.name}`}><StoreImage thumbnail src={p.url} alt={`Photo ${i + 1} partagée par ${r.name}`} loading="lazy" className="h-24 w-24 rounded border object-cover" /></a>)}</div>}
+              <time dateTime={r.created_at} className="text-xs text-muted-foreground">{ago(r.created_at)}</time>
+            </div>
+            <div className="min-w-0 flex-1">
+              {r.title && <h3 className="break-words text-sm font-bold">{r.title}</h3>}
+              <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed">{r.body}</p>
+              {!!r.photos?.length && <div className="mt-4 grid grid-cols-2 gap-2">{r.photos.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noreferrer" className="min-w-0 overflow-hidden rounded-lg border" aria-label={`Photo ${i + 1} de l’avis de ${r.name}`}><StoreImage thumbnail src={p.url} alt={`Photo ${i + 1} partagée par ${r.name}`} loading="lazy" className="aspect-square w-full object-cover" /></a>)}</div>}
               {r.recommend && <p className="mt-3 flex items-center gap-1.5 text-sm"><CheckCircle2 className="h-4 w-4 text-brand" /> Oui, je recommande ce produit.</p>}
             </div>
             {(r.quality != null || r.value != null) && (
-              <div className="h-fit space-y-2 bg-muted/50 p-4 text-sm">
+              <div className="mt-auto space-y-3 border-t pt-4 text-xs text-muted-foreground">
                 {r.quality != null && <div><div>Qualité du produit</div><Bar v={r.quality} /></div>}
                 {r.value != null && <div><div>Rapport qualité-prix</div><Bar v={r.value} /></div>}
               </div>
             )}
           </article>
         ))}
-        {!n && <p className="py-8 text-center text-sm text-muted-foreground">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>}
+        {!n && <p className="col-span-full py-8 text-center text-sm text-muted-foreground">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>}
       </div>
 
       <ReviewForm productId={productId} initial={form} onClose={() => setForm(null)} />
