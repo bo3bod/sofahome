@@ -6,12 +6,12 @@ import { FeatureIcon } from "./FeatureIcons";
 import { Link } from "@tanstack/react-router";
 import { HomeReviews } from "./HomeReviews";
 
-export function SectionView({ s, sliders, products, priority = false }: { priority?: boolean; s: Section; sliders: Slider[]; products: Product[] }) {
+export function SectionView({ s, sliders, products, priority = false, tall = false }: { priority?: boolean; tall?: boolean; s: Section; sliders: Slider[]; products: Product[] }) {
   const c = s.config ?? {};
   if (s.type === "reviews") return <HomeReviews title={c.title ?? "Avis clients"} products={products} />;
   if (s.type === "slider") {
     const sl = sliders.find((x) => x.id === c.slider_id);
-    return sl ? <MediaSlider slider={sl} priority={priority} /> : null;
+    return sl ? <MediaSlider slider={sl} priority={priority} tall={tall} /> : null;
   }
   if (s.type === "products") {
     const ids: string[] = c.product_ids ?? [];
