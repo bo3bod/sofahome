@@ -16,6 +16,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { markOrdersSeen } from "@/components/admin/OrderNotifier";
+import { useOrderHelpers } from "@/components/admin/orderActions";
 import { STATUSES, StatusBadge } from "@/components/admin/status";
 
 export const Route = createFileRoute("/admin/orders")({
@@ -54,10 +55,7 @@ function Orders() {
     if (order_id) void navigate({ to: "/admin/orders", search: {}, replace: true });
   };
   const { data: st } = useSettings();
-  const printOrder = (o: Order) => printDocument({ title: "Bon de commande", number: `#${orderNo(o.id)}`, date: new Date(o.created_at).toLocaleString("fr-FR"), store: st?.store_name || cachedStoreName(),
-    customer: { name: o.customer_name, phone: o.phone, city: o.city, address: o.address },
-    items: o.items.map((i: any) => ({ title: i.title, qty: i.qty, price: i.price, detail: Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ") })), total: Number(o.total), extra: o.notes ?? "" });
-  const waOrder = (o: Order) => window.open(waLink(o.phone, `Bonjour ${o.customer_name},\nVotre commande #${orderNo(o.id)} chez ${st?.store_name || cachedStoreName()} :\n${o.items.map((i: any) => `• ${i.title} × ${i.qty}`).join("\n")}\nTotal : ${formatMAD(Number(o.total))} (paiement à la livraison)`), "_blank");
+  const { printOrder, waOrder, setStatus: persistStatus } = useOrderHelpers();
 
   useEffect(() => { markOrdersSeen(); qc.invalidateQueries({ queryKey: ["orders", "unseen"] }); }, [orders.length]);
   useEffect(() => {
@@ -72,9 +70,8 @@ function Orders() {
   }, []);
 
   const setStatus = async (id: string, status: string) => {
-    const { error } = await db.from("orders").update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
-    qc.invalidateQueries({ queryKey: ["orders"] });
+    const ok = await persistStatus(id, status);
+    if (!ok) return;
     if (open?.id === id) setOpen({ ...open, status });
   };
   const [sel, setSel] = useState<Set<string>>(new Set());
