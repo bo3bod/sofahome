@@ -1,3 +1,7 @@
+# Review notifications
+- [ ] Add incoming-review alerts and a persistent unread count in admin, cleared on consulting Avis clients.
+- [ ] Verify notification delivery and read-count behavior with focused tests and signed-in preview where available.
+
 # Review editing and reported error
 - [x] Resolve the reported React hook import error; preview build OK and admin login opens without runtime errors.
 - [x] Enable adding, replacing and removing review photos alongside text editing in admin; 11 focused tests pass, including joint text/photo persistence, removal and upload waiting.
