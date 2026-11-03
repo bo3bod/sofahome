@@ -5,9 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { MessageCircle, Phone, Trash2, Printer } from "lucide-react";
-import { db, useSettings, type Order } from "@/lib/data";
-import { cachedStoreName } from "@/lib/data";
-import { printDocument, waLink } from "@/lib/gestion";
+import { db, type Order } from "@/lib/data";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { formatMAD, orderNo } from "@/lib/pricing";
@@ -54,7 +52,6 @@ function Orders() {
     setOpen(null);
     if (order_id) void navigate({ to: "/admin/orders", search: {}, replace: true });
   };
-  const { data: st } = useSettings();
   const { printOrder, waOrder, setStatus: persistStatus } = useOrderHelpers();
 
   useEffect(() => { markOrdersSeen(); qc.invalidateQueries({ queryKey: ["orders", "unseen"] }); }, [orders.length]);
