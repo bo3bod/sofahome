@@ -6,7 +6,7 @@ import { useReviewStats, type Product } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
 import { useFavorites } from "@/lib/favorites";
 
-export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolean }) {
+export function ProductCard({ p, thumbs = false, insetPrimaryImage = false }: { p: Product; thumbs?: boolean; insetPrimaryImage?: boolean }) {
   const imgs = p.media.filter((m) => m.type === "image");
   const [hovered, setHovered] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
@@ -24,7 +24,7 @@ export function ProductCard({ p, thumbs = false }: { p: Product; thumbs?: boolea
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-secondary"><Box className="h-8 w-8 text-secondary-foreground" /><span className="text-[10px] font-bold uppercase text-secondary-foreground">Vue 3D</span></div>
         ) : first ? (
           <>
-            <StoreImage thumbnail src={first.url} alt={p.title} loading="lazy" className="h-full w-full object-contain p-2 transition duration-500 group-hover:scale-105" />
+            <StoreImage thumbnail src={first.url} alt={p.title} loading="lazy" className={`h-full w-full object-contain ${insetPrimaryImage && first === imgs[0] ? "p-[12%]" : "p-2"} transition duration-500 group-hover:scale-105`} />
             {second && hovered && hover == null && <StoreImage thumbnail src={second.url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-contain p-2 bg-card opacity-0 transition duration-500 group-hover:opacity-100" />}
           </>
         ) : null}

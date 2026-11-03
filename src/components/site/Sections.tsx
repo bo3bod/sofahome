@@ -27,7 +27,7 @@ export function SectionView({ s, sliders, products, priority = false }: { priori
         )}
         <style>{`@media(min-width:768px){#sec-${s.id}{grid-template-columns:repeat(${cols},minmax(0,1fr))}}`}</style>
         <div id={`sec-${s.id}`} className="grid grid-cols-2 gap-4 md:gap-6">
-          {list.map((p) => <ProductCard key={p.id} p={p} />)}
+          {list.map((p) => <ProductCard key={p.id} p={p} insetPrimaryImage={p.slug === "milano-corner"} />)}
         </div>
       </section>
     );
