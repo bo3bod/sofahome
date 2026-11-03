@@ -96,7 +96,7 @@ export function MediaSlider({ slider, editable, onMove, priority = false, tall =
           if (Math.abs(dx) > 40) setI((x) => (dx < 0 ? (x + 1) % n : (x - 1 + n) % n));
         }}
         className={`relative w-full overflow-hidden outline-none ${isMobile ? "" : "bg-secondary"}`}
-        style={isMobile ? { aspectRatio: String(Math.min(ratios[i] || 16 / 9, 2) / (tall ? 1.18 : 1)) } : { height }}
+        style={isMobile ? { aspectRatio: String(Math.min(ratios[i] || 16 / 9, 2) / (tall ? 1.35 : 1)) } : { height }}
       >
         {items.map((m, idx) => (
           <div key={idx} className={`absolute inset-0 transition-opacity duration-700 ${idx === i ? "opacity-100" : "pointer-events-none opacity-0"}`}>
