@@ -15,7 +15,7 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
   const { data: settings } = useSettings();
   const rows = approvedHomeReviews(reviews, products);
   const stats = homeReviewStatistics(reviews);
-  const [viewportRef, carousel] = useEmblaCarousel({ align: "start", loop: true }, []);
+  const [viewportRef, carousel] = useEmblaCarousel({ align: "start", loop: true, watchDrag: (_api, event) => !(event.target instanceof Element && event.target.closest("[data-review-photos]")) }, []);
   const [selected, setSelected] = useState(0);
   const [snaps, setSnaps] = useState<number[]>([]);
   const [allOpen, setAllOpen] = useState(false);

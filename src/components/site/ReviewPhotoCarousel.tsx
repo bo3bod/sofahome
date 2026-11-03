@@ -19,11 +19,11 @@ export function ReviewPhotoCarousel({ review, onPhoto, compact = false }: { revi
   }, [carousel]);
 
   if (!photos.length) return null;
-  return <div className="relative overflow-hidden rounded-lg" role="region" aria-label={`Photos de ${review.name}`} onPointerDown={(event) => event.stopPropagation()} onTouchStart={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()}>
+  return <div data-review-photos className="relative overflow-hidden rounded-lg" role="region" aria-label={`Photos de ${review.name}`} onPointerDown={(event) => event.stopPropagation()} onTouchStart={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()}>
     <div ref={viewportRef} className="overflow-hidden">
     <div className="flex touch-pan-y">
       {photos.map((photo, index) => <div key={`${photo.url}-${index}`} className="min-w-0 shrink-0 grow-0 basis-full">
-        <Button variant="ghost" className="relative block h-auto w-full overflow-hidden rounded-none p-0" aria-label={`Ouvrir la photo ${index + 1} de ${review.name}`} onClick={() => { if (carousel?.clickAllowed() !== false) onPhoto(review, index); }}>
+        <Button variant="ghost" className="relative block h-auto w-full overflow-hidden rounded-none p-0" aria-label={`Ouvrir la photo ${index + 1} de ${review.name}`} onClick={() => onPhoto(review, index)}>
           <StoreImage src={photo.url} alt={`Photo du produit partagée par ${review.name}`} loading="lazy" className={compact ? "h-28 w-full object-cover" : "aspect-[4/3] w-full object-cover"} />
         </Button>
       </div>)}
