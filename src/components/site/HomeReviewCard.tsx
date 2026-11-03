@@ -17,8 +17,7 @@ export function HomeReviewCard({ review: r, product, onPhoto }: { review: Review
   const date = new Date(r.created_at);
   return <article className="flex h-full min-w-0 flex-col rounded-[20px] border bg-card p-4 text-card-foreground shadow-review md:p-5" aria-label={`Avis de ${r.name}`}>
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-muted text-lg font-bold text-muted-foreground" aria-hidden="true">{r.name.trim().slice(0, 1).toUpperCase()}</div>
+      <div className="min-w-0">
         <div className="min-w-0"><p dir="auto" className="break-words text-sm font-bold">{r.name}</p>{r.city && <p className="mt-1 flex min-w-0 items-center gap-1 text-xs"><MapPin className="h-3.5 w-3.5 shrink-0 text-brand" /><span dir="auto" className="break-words">{r.city}</span></p>}</div>
       </div>
       {r.order_id && <span className="inline-flex items-center gap-1 rounded-full bg-review-verified-bg px-2 py-1 text-[10px] font-bold text-review-verified"><Check className="h-3 w-3 shrink-0" />Achat vérifié</span>}
