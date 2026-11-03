@@ -1,3 +1,8 @@
+# Review editing and reported error
+- [ ] Resolve the reported React hook import error and verify the preview.
+- [ ] Enable adding, replacing and removing review photos alongside text editing in admin.
+- [ ] Verify review editing and saved photo readback with administrator access.
+
 # Product page refinement
 - [x] Move the compact rating summary above the purchase row without changing the order button dimensions.
 - [x] Add product rating summary using real approved reviews; two calculation tests pass, desktop/mobile empty state and customer-review navigation verified, no horizontal overflow.
