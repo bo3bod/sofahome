@@ -35,3 +35,4 @@
 - Shared manager display metadata lives in `src/lib/brand.ts`; every admin content route defines its own head via `managerHead` to keep titles consistent without changing route identities.
 - Native notification listeners mount once outside the admin authentication branches; queue a validated order UUID until admin access restores and open the existing details sheet via `/admin/orders?order_id=…`, fetching by ID under existing RLS rather than depending on paginated list membership.
 - Delivery notes and invoices link to existing orders via documents.order_id (no re-entry); documents.print_count drives automatic DUPLICATA marking after the first print, resettable by the admin.
+- Delivery-note/invoice DUPLICATA removal requires a 4-digit admin PIN verified in the database (reset_document_duplicate); print history per order+kind survives deletion so recreated documents stay DUPLICATA.
