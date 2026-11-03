@@ -34,3 +34,4 @@
 - Branding changes affect display names and public website links only; preserve native app IDs, storage keys, asset references, database identifiers, and Firebase resources so installed apps and saved data remain compatible.
 - Shared manager display metadata lives in `src/lib/brand.ts`; every admin content route defines its own head via `managerHead` to keep titles consistent without changing route identities.
 - Native notification listeners mount once outside the admin authentication branches; queue a validated order UUID until admin access restores and open the existing details sheet via `/admin/orders?order_id=…`, fetching by ID under existing RLS rather than depending on paginated list membership.
+- Delivery notes and invoices link to existing orders via documents.order_id (no re-entry); documents.print_count drives automatic DUPLICATA marking after the first print, resettable by the admin.
