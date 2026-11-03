@@ -15,6 +15,8 @@
 - [x] Prioritize visible images, avoid hidden slider/hover media downloads, and remove homepage's all-data loading gate; six tests and mobile/desktop product navigation with thumbnail selection verified.
 
 # Homepage reviews
+- [ ] Recreate the premium review reference with real statistics, carousel controls, photo lightbox and all-reviews view.
+- [ ] Support editing genuine reviews in the existing admin and verify relevant flows on desktop and mobile.
 - [x] Add Avis clients to the existing home-section builder and append the section to the saved homepage; verify approved-only filtering, real review display, product navigation, and mobile rendering.
 - [ ] Verify adding and reordering from the signed-in admin UI: session minting failed because the requesting user has no matching app account; requires an administrator signed in to the preview.
 
