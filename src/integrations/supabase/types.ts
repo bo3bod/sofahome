@@ -48,7 +48,9 @@ export type Database = {
           kind: string
           notes: string
           number: string
+          order_id: string | null
           phone: string
+          print_count: number
           source_id: string | null
           status: string
           total: number
@@ -65,7 +67,9 @@ export type Database = {
           kind: string
           notes?: string
           number: string
+          order_id?: string | null
           phone?: string
+          print_count?: number
           source_id?: string | null
           status?: string
           total?: number
@@ -82,7 +86,9 @@ export type Database = {
           kind?: string
           notes?: string
           number?: string
+          order_id?: string | null
           phone?: string
+          print_count?: number
           source_id?: string | null
           status?: string
           total?: number
