@@ -16,7 +16,7 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
   const { data: settings } = useSettings();
   const rows = approvedHomeReviews(reviews, products);
   const stats = homeReviewStatistics(reviews);
-  const autoScroll = useMemo(() => AutoScroll({ speed: 0.55, startDelay: 1500, stopOnInteraction: false, stopOnMouseEnter: true }), []);
+  const autoScroll = useMemo(() => AutoScroll({ speed: 0.55, startDelay: 1500, stopOnInteraction: false, stopOnMouseEnter: true, breakpoints: { "(min-width: 768px)": { active: false }, "(prefers-reduced-motion: reduce)": { active: false } } }), []);
   const [viewportRef, carousel] = useEmblaCarousel({ align: "start", loop: true }, [autoScroll]);
   const [selected, setSelected] = useState(0);
   const [snaps, setSnaps] = useState<number[]>([]);
@@ -29,11 +29,12 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
     const mobile = window.matchMedia("(max-width: 767px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const motion = () => { if (mobile.matches && !reduced.matches && !allOpen && !photo) autoScroll.play(); else autoScroll.stop(); };
-    const sync = () => { setSelected(carousel.selectedScrollSnap() % Math.max(rows.length, 1)); setSnaps(carousel.scrollSnapList()); motion(); };
-    sync();
-    carousel.on("select", sync).on("reInit", sync);
+    const sync = () => { setSelected(carousel.selectedScrollSnap() % Math.max(rows.length, 1)); setSnaps(carousel.scrollSnapList()); };
+    const reInit = () => { sync(); motion(); };
+    reInit();
+    carousel.on("select", sync).on("reInit", reInit);
     mobile.addEventListener("change", motion); reduced.addEventListener("change", motion);
-    return () => { carousel.off("select", sync).off("reInit", sync); mobile.removeEventListener("change", motion); reduced.removeEventListener("change", motion); };
+    return () => { carousel.off("select", sync).off("reInit", reInit); mobile.removeEventListener("change", motion); reduced.removeEventListener("change", motion); };
   }, [carousel, autoScroll, rows.length, allOpen, photo]);
 
   return <section aria-label={title || "Avis de nos clients"} className="bg-background font-reviews text-foreground">
@@ -50,7 +51,7 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
           <div className="grid gap-4 border-t pt-5 md:col-span-2 md:grid-cols-3 lg:col-span-1 lg:grid-cols-1 lg:border-0 lg:py-0 lg:pl-7">{[{ Icon: Truck, title: "Livraison rapide", text: "Partout au Maroc" }, { Icon: ShieldCheck, title: "Paiement à la livraison", text: "Sécurisé et sans risque" }, { Icon: Headphones, title: "Service client réactif", text: "À votre écoute" }].map(({ Icon, title: label, text }) => <div key={label} className="flex min-w-0 items-center gap-3"><Icon className="h-7 w-7 shrink-0 text-brand" strokeWidth={1.7} /><div className="min-w-0"><p className="text-xs font-bold">{label}</p><p className="mt-1 text-xs text-muted-foreground">{text}</p></div></div>)}</div>
         </div>
         <div className="relative">
-          <div ref={viewportRef} className="overflow-hidden py-2" role="region" aria-label="Carrousel des avis clients" aria-roledescription="carrousel"><div className="flex items-stretch gap-4">{loopRows.map(({ review, product }, i) => <div key={`${review.id}-${i}`} className="min-w-0 shrink-0 basis-[94%] md:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]" aria-hidden={i >= rows.length || undefined}><HomeReviewCard review={review} product={product} onPhoto={(review, index) => setPhoto({ review, index })} /></div>)}</div></div>
+          <div ref={viewportRef} className="overflow-hidden py-2" role="region" aria-label="Carrousel des avis clients" aria-roledescription="carrousel"><div className="flex items-stretch gap-4">{loopRows.map(({ review, product }, i) => <div key={`${review.id}-${i}`} className="min-w-0 shrink-0 basis-[94%] md:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)]"><HomeReviewCard review={review} product={product} onPhoto={(review, index) => setPhoto({ review, index })} /></div>)}</div></div>
           {rows.length > 1 && <><Button variant="outline" size="icon" className="absolute -left-3 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full bg-card shadow-review md:-left-5" aria-label="Avis précédent" onClick={() => carousel?.scrollPrev()}><ChevronLeft /></Button><Button variant="outline" size="icon" className="absolute -right-3 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full bg-card shadow-review md:-right-5" aria-label="Avis suivant" onClick={() => carousel?.scrollNext()}><ChevronRight /></Button></>}
         </div>
         {rows.length > 1 && <div className="mt-3 flex flex-wrap justify-center" aria-label="Navigation des avis">{rows.map(({ review }, index) => <Button key={review.id} variant="ghost" size="icon" className="h-8 w-7 rounded-full" aria-label={`Afficher l’avis ${index + 1}`} aria-current={selected === index ? "true" : undefined} onClick={() => carousel?.scrollTo(Math.min(index, snaps.length - 1))}><span className={`h-2.5 w-2.5 rounded-full ${selected === index ? "bg-brand" : "bg-muted-foreground/30"}`} /></Button>)}</div>}
