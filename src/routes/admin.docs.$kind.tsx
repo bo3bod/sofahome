@@ -1,13 +1,13 @@
 import { managerHead } from "@/lib/brand";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save } from "lucide-react";
+import { Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save, UserCheck, Copy } from "lucide-react";
 import { db, useProducts, useSettings } from "@/lib/data";
 import { cachedStoreName } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
-import { KINDS, docTotal, nextNumber, printDocument, type Doc, type DocKind, type DocItem, useDocs, waLink } from "@/lib/gestion";
+import { KINDS, docTotal, nextNumber, printDocument, type Doc, type DocKind, type DocItem, useDocs, waLink, ordersWithoutDoc, orderToDocItems, isDuplicate, type OrderLike } from "@/lib/gestion";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -30,12 +30,34 @@ function DocsPage() {
   const { data: s } = useSettings();
   const [edit, setEdit] = useState<Partial<Doc> | null>(null);
   const [search, setSearch] = useState("");
+  const [pickOpen, setPickOpen] = useState(false);
+  const [pickSearch, setPickSearch] = useState("");
+  const { data: orders = [] } = useQuery({ queryKey: ["orders"], queryFn: async () => (await db.from("orders").select("*").order("created_at", { ascending: false }).limit(1000)).data as OrderLike[] });
+  const pending = ordersWithoutDoc(orders, all, kind).filter((o) => !pickSearch || `${o.customer_name} ${o.phone} ${o.city}`.toLowerCase().includes(pickSearch.toLowerCase()));
   const list = all.filter((d) => d.kind === kind && (!search || `${d.number} ${d.customer_name} ${d.phone}`.toLowerCase().includes(search.toLowerCase())));
   const refresh = () => qc.invalidateQueries({ queryKey: ["documents"] });
 
-  const print = (d: Doc) => printDocument({ title: KINDS[d.kind].title, number: d.number, date: new Date(d.doc_date).toLocaleDateString("fr-FR"), store: s?.store_name || cachedStoreName(),
-    customer: { name: d.customer_name, phone: d.phone, city: d.city, address: d.address }, items: d.items, total: Number(d.total),
-    extra: d.due_date ? `Échéance : ${new Date(d.due_date).toLocaleDateString("fr-FR")}` : d.notes });
+  const print = async (d: Doc) => {
+    printDocument({ title: KINDS[d.kind].title, number: d.number, date: new Date(d.doc_date).toLocaleDateString("fr-FR"), store: s?.store_name || cachedStoreName(),
+      customer: { name: d.customer_name, phone: d.phone, city: d.city, address: d.address }, items: d.items, total: Number(d.total),
+      extra: d.due_date ? `Échéance : ${new Date(d.due_date).toLocaleDateString("fr-FR")}` : d.notes, duplicate: isDuplicate(d) });
+    await db.from("documents").update({ print_count: (d.print_count ?? 0) + 1 }).eq("id", d.id);
+    refresh();
+  };
+  const clearDup = async (d: Doc) => {
+    if (!confirm(`Retirer la mention DUPLICATA de ${d.number} ?`)) return;
+    const { error } = await db.from("documents").update({ print_count: 0 }).eq("id", d.id);
+    if (error) return toast.error(error.message);
+    toast.success("Mention DUPLICATA retirée"); refresh();
+  };
+  const fromOrder = async (o: OrderLike) => {
+    const items = orderToDocItems(o.items);
+    const due = kind === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null;
+    const { data, error } = await db.from("documents").insert({ kind, number: nextNumber(kind, all), order_id: o.id, customer_name: o.customer_name, phone: o.phone, city: o.city, address: o.address, items, total: docTotal(items) || Number(o.total), status: K.statuses[1] ?? K.statuses[0], due_date: due, notes: `Commande du ${new Date(o.created_at).toLocaleDateString("fr-FR")}` }).select("*").single();
+    if (error || !data) return toast.error(error?.message ?? "Erreur");
+    setPickOpen(false); setPickSearch("");
+    await print(data as unknown as Doc);
+  };
   const wa = (d: Doc) => window.open(waLink(d.phone, `Bonjour ${d.customer_name},\n${KINDS[d.kind].title} N° ${d.number}\n${d.items.map((i) => `• ${i.title} × ${i.qty} — ${formatMAD(i.qty * i.price)}`).join("\n")}\nTotal : ${formatMAD(Number(d.total))}\n${s?.store_name || cachedStoreName()}`), "_blank");
   const convert = async (d: Doc, to: DocKind) => {
     const due = to === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null;
@@ -51,6 +73,7 @@ function DocsPage() {
         <h1 className="font-display text-3xl font-bold">{K.label}</h1>
         <div className="flex gap-2">
           <Input placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48" />
+          {(kind === "livraison" || kind === "facture") && <Button variant="outline" onClick={() => setPickOpen(true)}><UserCheck className="h-4 w-4" /> Client enregistré ({ordersWithoutDoc(orders, all, kind).length})</Button>}
           <Button onClick={() => setEdit({ kind, number: nextNumber(kind, all), items: [], status: K.statuses[0], doc_date: new Date().toISOString().slice(0, 10), due_date: kind === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null })}><Plus className="h-4 w-4" /> Nouveau</Button>
         </div>
       </div>
@@ -65,11 +88,12 @@ function DocsPage() {
                 <td className="p-3 text-xs">{new Date(d.doc_date).toLocaleDateString("fr-FR")}</td>
                 {kind === "facture" && <td className="p-3 text-xs">{d.due_date ? new Date(d.due_date).toLocaleDateString("fr-FR") : "—"}</td>}
                 <td className="whitespace-nowrap p-3 font-bold">{formatMAD(Number(d.total))}</td>
-                <td className="p-3"><span className="rounded-full bg-muted px-2 py-1 text-xs capitalize">{d.status}</span></td>
+                <td className="p-3"><span className="rounded-full bg-muted px-2 py-1 text-xs capitalize">{d.status}</span>{isDuplicate(d) && <span className="ms-1 rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">DUPLICATA</span>}</td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1">
                     <Button size="icon" variant="outline" onClick={() => print(d)} aria-label="Imprimer"><Printer className="h-4 w-4" /></Button>
                     <Button size="icon" variant="outline" disabled={!d.phone} onClick={() => wa(d)} aria-label="WhatsApp"><WhatsAppIcon className="h-4 w-4 text-[#25D366]" /></Button>
+                    {isDuplicate(d) && <Button size="sm" variant="outline" onClick={() => clearDup(d)} title="Retirer DUPLICATA"><Copy className="h-3 w-3" /> Retirer duplicata</Button>}
                     {K.convert.map((to) => <Button key={to} size="sm" variant="outline" onClick={() => convert(d, to)}><ArrowRightLeft className="h-3 w-3" /> {KINDS[to].title}</Button>)}
                     <Button size="icon" variant="ghost" className="text-destructive" onClick={() => del(d)} aria-label="Supprimer"><Trash2 className="h-4 w-4" /></Button>
                   </div>
@@ -80,6 +104,21 @@ function DocsPage() {
           </tbody>
         </table>
       </div>
+      <Sheet open={pickOpen} onOpenChange={setPickOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader><SheetTitle>Clients sans {K.title.toLowerCase()}</SheetTitle></SheetHeader>
+          <Input className="mt-4" placeholder="Nom, téléphone, ville..." value={pickSearch} onChange={(e) => setPickSearch(e.target.value)} />
+          <div className="mt-3 divide-y rounded-xl border">
+            {pending.map((o) => (
+              <button key={o.id} type="button" onClick={() => fromOrder(o)} className="flex w-full items-center justify-between gap-3 p-3 text-start hover:bg-muted/50">
+                <div className="min-w-0"><div className="truncate font-semibold">{o.customer_name}</div><div className="text-xs text-muted-foreground" dir="ltr">{o.phone} · {o.city}</div><div className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleDateString("fr-FR")}</div></div>
+                <div className="flex shrink-0 items-center gap-2"><span className="font-bold text-price">{formatMAD(Number(o.total))}</span><Printer className="h-4 w-4" /></div>
+              </button>
+            ))}
+            {!pending.length && <div className="p-8 text-center text-sm text-muted-foreground">Tous les clients ont déjà ce document</div>}
+          </div>
+        </SheetContent>
+      </Sheet>
       <Editor doc={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />
     </div>
   );
