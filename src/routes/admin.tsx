@@ -13,6 +13,7 @@ import { NativePush } from "@/components/admin/NativePush";
 import logoAsset from "@/assets/sofamaroc-logo.png.asset.json";
 import { useSettings, cachedStoreName, cachedLogoUrl } from "@/lib/data";
 import { MANAGER_NAME, WEBSITE_URL, managerHead } from "@/lib/brand";
+import { useReviewNotifications } from "@/hooks/use-review-notifications";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -64,19 +65,22 @@ function CountBadge({ n }: { n: number }) {
 
 function AdminLayout() {
   const [state, setState] = useState<"loading" | "out" | "denied" | "ok">("loading");
+  const [adminId, setAdminId] = useState<string | null>(null);
   const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(false);
   const [hold, setHold] = useState(true);
   const nav = useNavigate();
   const unseen = useUnseenOrders(state === "ok");
+  const unseenReviews = useReviewNotifications(state === "ok" ? adminId : null);
   const { data: settingsRow } = useSettings();
   const storeName = settingsRow?.store_name || cachedStoreName();
   const logoUrl = settingsRow?.logo_url || cachedLogoUrl() || logoAsset.url;
 
   const check = async () => {
     const { data } = await supabase.auth.getUser();
-    if (!data.user) return setState("out");
+    if (!data.user) { setAdminId(null); return setState("out"); }
     const { data: ok } = await (supabase as any).rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+    setAdminId(ok ? data.user.id : null);
     setState(ok ? "ok" : "denied");
   };
   useEffect(() => {
@@ -138,6 +142,7 @@ function AdminLayout() {
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} activeOptions={{ exact: "exact" in n }} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm opacity-75 transition hover:bg-sidebar-accent hover:opacity-100" activeProps={{ className: "!opacity-100 bg-sidebar-primary text-sidebar-primary-foreground hover:!bg-sidebar-primary" }}>
               <n.icon className="h-4 w-4" /> {n.label}
               {n.to === "/admin/orders" && <CountBadge n={unseen} />}
+              {n.to === "/admin/reviews" && <CountBadge n={unseenReviews} />}
             </Link>
           ))}
           <div className="px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-widest opacity-50">Gestion</div>
@@ -159,6 +164,10 @@ function AdminLayout() {
             <Link to="/admin/orders" className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label="Notifications">
               <Bell className="h-5 w-5" />
               {unseen > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-5 text-primary-foreground">{unseen > 99 ? "99+" : unseen}</span>}
+            </Link>
+            <Link to="/admin/reviews" className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted" aria-label={`Avis clients : ${unseenReviews} non lus`} title="Nouveaux avis clients">
+              <MessageSquareQuote className="h-5 w-5" />
+              {unseenReviews > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-brand px-1 text-center text-[10px] font-bold leading-5 text-primary-foreground">{unseenReviews > 99 ? "99+" : unseenReviews}</span>}
             </Link>
             <Button variant="ghost" size="icon" onClick={toggleDark} aria-label="Mode">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
             <Button variant="ghost" size="icon" onClick={async () => { await supabase.auth.signOut(); nav({ to: "/admin", replace: true }); }} aria-label="Déconnexion"><LogOut className="h-4 w-4" /></Button>

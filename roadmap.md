@@ -1,3 +1,8 @@
+# Review notifications
+- [x] Add incoming-review sound/toast/browser alerts, account-scoped device-persistent unread counts beside Avis clients and in the header; clear fetched unread reviews on consulting the page without changing approval.
+- [x] Eight focused notification and review-editing tests pass; administration login opens without runtime errors and preview build OK.
+- [ ] Verify actual incoming review and badge clearing in signed-in admin: requester has no matching account for session minting; requires administrator sign-in in the preview. Android push delivery while the app is closed is not added by this browser Realtime alert feature.
+
 # Review editing and reported error
 - [x] Resolve the reported React hook import error; preview build OK and admin login opens without runtime errors.
 - [x] Enable adding, replacing and removing review photos alongside text editing in admin; 11 focused tests pass, including joint text/photo persistence, removal and upload waiting.

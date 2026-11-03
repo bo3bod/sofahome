@@ -127,6 +127,13 @@
       "when": 1793722849151,
       "tag": "0017_duplicate_pin_and_history",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793724925353,
+      "tag": "0018_reviews_realtime_notifications",
+      "breakpoints": true
     }
   ]
 }
