@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import AutoScroll from "embla-carousel-auto-scroll";
 import { CheckCircle2, ChevronLeft, ChevronRight, Headphones, House, ShieldCheck, Star, Truck } from "lucide-react";
 import { useReviews, useSettings, type Product } from "@/lib/data";
 import { approvedHomeReviews, homeReviewStatistics } from "@/lib/homeReviews";
@@ -16,8 +15,7 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
   const { data: settings } = useSettings();
   const rows = approvedHomeReviews(reviews, products);
   const stats = homeReviewStatistics(reviews);
-  const autoScroll = useMemo(() => AutoScroll({ speed: 0.55, startDelay: 1500, stopOnInteraction: false, stopOnMouseEnter: true, breakpoints: { "(min-width: 768px)": { active: false }, "(prefers-reduced-motion: reduce)": { active: false } } }), []);
-  const [viewportRef, carousel] = useEmblaCarousel({ align: "start", loop: true }, [autoScroll]);
+  const [viewportRef, carousel] = useEmblaCarousel({ align: "start", loop: true }, []);
   const [selected, setSelected] = useState(0);
   const [snaps, setSnaps] = useState<number[]>([]);
   const [allOpen, setAllOpen] = useState(false);
@@ -26,16 +24,11 @@ export function HomeReviews({ title, products }: { title: string; products: Prod
 
   useEffect(() => {
     if (!carousel) return;
-    const mobile = window.matchMedia("(max-width: 767px)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const motion = () => { if (mobile.matches && !reduced.matches && !allOpen && !photo) autoScroll.play(); else autoScroll.stop(); };
     const sync = () => { setSelected(carousel.selectedScrollSnap() % Math.max(rows.length, 1)); setSnaps(carousel.scrollSnapList()); };
-    const reInit = () => { sync(); motion(); };
-    reInit();
-    carousel.on("select", sync).on("reInit", reInit);
-    mobile.addEventListener("change", motion); reduced.addEventListener("change", motion);
-    return () => { carousel.off("select", sync).off("reInit", reInit); mobile.removeEventListener("change", motion); reduced.removeEventListener("change", motion); };
-  }, [carousel, autoScroll, rows.length, allOpen, photo]);
+    sync();
+    carousel.on("select", sync).on("reInit", sync);
+    return () => { carousel.off("select", sync).off("reInit", sync); };
+  }, [carousel, rows.length]);
 
   return <section aria-label={title || "Avis de nos clients"} className="bg-background font-reviews text-foreground">
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
