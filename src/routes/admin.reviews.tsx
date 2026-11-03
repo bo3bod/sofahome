@@ -1,6 +1,6 @@
 import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Check, EyeOff, Pencil, Trash2 } from "lucide-react";
 import { db, useReviews, useProducts, useInvalidate, type Review } from "@/lib/data";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { MediaUploader } from "@/components/admin/fields";
 
 export const Route = createFileRoute("/admin/reviews")({ head: () => managerHead("Avis clients", "Gérez les avis clients de la boutique SOFAHOME."), component: ReviewsAdmin });
 
@@ -19,6 +20,7 @@ function ReviewsAdmin() {
   const [tab, setTab] = useState<"pending" | "approved">("pending");
   const [editing, setEditing] = useState<Review | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const list = reviews.filter((r) => (tab === "pending" ? !r.approved : r.approved));
   const pending = reviews.filter((r) => !r.approved).length;
 
@@ -35,13 +37,14 @@ function ReviewsAdmin() {
     inv("reviews");
   };
 
-  const saveReview = async (event: React.FormEvent) => {
+  const saveReview = async (event: FormEvent) => {
     event.preventDefault();
-    if (!editing || saving) return;
+    if (!editing || saving || uploading) return;
     setSaving(true);
     try {
-      const { error } = await db.from("reviews").update({ name: editing.name.trim(), city: editing.city.trim(), title: editing.title.trim(), body: editing.body.trim(), rating: editing.rating }).eq("id", editing.id);
+      const { data, error } = await db.from("reviews").update({ name: editing.name.trim(), city: editing.city.trim(), title: editing.title.trim(), body: editing.body.trim(), rating: editing.rating, photos: (editing.photos ?? []).map(({ url }) => ({ url })) }).eq("id", editing.id).select("id").single();
       if (error) throw error;
+      if (!data) throw new Error("Avis introuvable ou accès refusé");
       inv("reviews");
       setEditing(null);
       toast.success("Avis mis à jour");
@@ -79,16 +82,22 @@ function ReviewsAdmin() {
         ))}
         {!list.length && <p className="py-12 text-center text-sm text-muted-foreground">Aucun avis ici.</p>}
       </div>
-      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && !saving && setEditing(null)}>
+      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && !saving && !uploading && setEditing(null)}>
         <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-xl">
           <DialogTitle>Modifier l’avis</DialogTitle><DialogDescription>Avis client existant.</DialogDescription>
           {editing && <form onSubmit={saveReview} className="space-y-4">
+            <fieldset disabled={saving} className="min-w-0 space-y-4">
             <label className="block space-y-1 text-sm">Nom<Input required maxLength={80} value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} /></label>
             <label className="block space-y-1 text-sm">Ville<Input maxLength={80} value={editing.city} onChange={(event) => setEditing({ ...editing, city: event.target.value })} /></label>
             <label className="block space-y-1 text-sm">Note<select className="h-10 w-full rounded-md border bg-background px-3" value={editing.rating} onChange={(event) => setEditing({ ...editing, rating: Number(event.target.value) })}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} / 5</option>)}</select></label>
             <label className="block space-y-1 text-sm">Titre<Input maxLength={150} value={editing.title} onChange={(event) => setEditing({ ...editing, title: event.target.value })} /></label>
             <label className="block space-y-1 text-sm">Avis<Textarea required maxLength={2000} rows={6} value={editing.body} onChange={(event) => setEditing({ ...editing, body: event.target.value })} /></label>
-            <Button type="submit" className="w-full" disabled={saving}>{saving ? "Enregistrement…" : "Enregistrer"}</Button>
+            <div className="space-y-2">
+              <div className="text-sm font-medium">Photos de l’avis</div>
+              <MediaUploader accept="image/*" label="Ajouter des photos" value={(editing.photos ?? []).map(({ url }) => ({ url, type: "image" }))} onBusyChange={setUploading} onChange={(media) => setEditing((current) => current ? { ...current, photos: media.filter((photo) => photo.type === "image").map(({ url }) => ({ url })) } : current)} />
+            </div>
+            </fieldset>
+            <Button type="submit" className="w-full" disabled={saving || uploading}>{saving ? "Enregistrement…" : uploading ? "Téléversement…" : "Enregistrer"}</Button>
           </form>}
         </DialogContent>
       </Dialog>

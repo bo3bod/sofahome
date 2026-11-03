@@ -59,6 +59,7 @@ export function MediaUploader({
   multiple = true,
   label = "Ajouter images / vidéo",
   models3d = false,
+  onBusyChange,
 }: {
   value: Media[];
   onChange: (m: Media[]) => void;
@@ -67,6 +68,7 @@ export function MediaUploader({
   label?: string;
   /** Show a button to add a 3D model file (GLB / GLTF / USDZ). */
   models3d?: boolean;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const vref = useRef<HTMLInputElement>(null);
@@ -80,6 +82,7 @@ export function MediaUploader({
     if (!files?.length) return;
     const list = Array.from(files);
     setBusy(list.length);
+    onBusyChange?.(true);
     const out: Media[] = [];
     for (const f of list) {
       try {
@@ -90,6 +93,7 @@ export function MediaUploader({
       setBusy((b) => b - 1);
     }
     onChange(multiple ? [...value, ...out] : out.slice(0, 1));
+    onBusyChange?.(false);
   };
   const move = (i: number, d: number) => {
     const j = i + d;

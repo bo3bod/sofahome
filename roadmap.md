@@ -1,3 +1,8 @@
+# Review editing and reported error
+- [x] Resolve the reported React hook import error; preview build OK and admin login opens without runtime errors.
+- [x] Enable adding, replacing and removing review photos alongside text editing in admin; 11 focused tests pass, including joint text/photo persistence, removal and upload waiting.
+- [ ] Verify review editing and saved photo readback with administrator access: no account matches the requesting user; requires administrator sign-in in the preview.
+
 # Product page refinement
 - [x] Move the compact rating summary above the purchase row without changing the order button dimensions.
 - [x] Add product rating summary using real approved reviews; two calculation tests pass, desktop/mobile empty state and customer-review navigation verified, no horizontal overflow.
