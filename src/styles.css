@@ -63,6 +63,11 @@
   --color-header-foreground: var(--site-header-fg, oklch(0.99 0 0));
   --color-brand: var(--site-primary, oklch(0.55 0.22 25));
   --color-price: var(--site-price, oklch(0.55 0.22 25));
+  --color-review-gold: var(--review-gold);
+  --color-review-verified: var(--review-verified);
+  --color-review-verified-bg: var(--review-verified-bg);
+  --font-reviews: Arial, Helvetica, sans-serif;
+  --shadow-review: 0 4px 16px -6px oklch(0.16 0 0 / 0.14);
   --font-sans: "Tajawal", system-ui, sans-serif;
   --font-display: "El Messiri", "Tajawal", serif;
   --shadow-soft: 0 10px 40px -12px oklch(0.13 0 0 / 0.18);
@@ -70,6 +75,9 @@
 }
 
 :root {
+  --review-gold: oklch(0.78 0.17 75);
+  --review-verified: oklch(0.46 0.15 145);
+  --review-verified-bg: oklch(0.96 0.045 145);
   --radius: 0.75rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.16 0 0);
@@ -106,6 +114,9 @@
 }
 
 .dark {
+  --review-gold: oklch(0.82 0.16 80);
+  --review-verified: oklch(0.8 0.15 145);
+  --review-verified-bg: oklch(0.24 0.04 145);
   --background: oklch(0.12 0 0);
   --foreground: oklch(0.96 0 0);
   --card: oklch(0.17 0 0);

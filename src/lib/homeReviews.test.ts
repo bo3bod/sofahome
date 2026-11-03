@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Product, Review } from "./data";
-import { approvedHomeReviews } from "./homeReviews";
+import { approvedHomeReviews, homeReviewStatistics } from "./homeReviews";
 
 const review = (id: string, approved: boolean, product_id = "sofa"): Review => ({
   id, approved, product_id, name: "Client", city: "Rabat", rating: 4,
@@ -8,6 +8,19 @@ const review = (id: string, approved: boolean, product_id = "sofa"): Review => (
 });
 
 describe("homepage approved reviews", () => {
+  it("calculates real totals and rating distribution without pending reviews", () => {
+    const stats = homeReviewStatistics([{ ...review("one", true), rating: 5 }, { ...review("two", true), rating: 3 }, review("pending", false)]);
+    expect(stats.count).toBe(2);
+    expect(stats.average).toBe(4);
+    expect(stats.distribution.map((row) => row.percent)).toEqual([50, 0, 50, 0, 0]);
+  });
+  it("never treats moderation approval as a verified purchase", () => {
+    expect(homeReviewStatistics([review("approved", true)]).verifiedCount).toBe(0);
+    expect(homeReviewStatistics([{ ...review("linked", true), order_id: "order" }]).verifiedCount).toBe(1);
+  });
+  it("keeps the empty average unknown instead of inventing a rating", () => {
+    expect(homeReviewStatistics([])).toMatchObject({ count: 0, average: null, verifiedCount: 0 });
+  });
   it("includes every approved review and excludes pending reviews", () => {
     const rows = [review("accepted", true), review("pending", false), review("other", true, "armchair")];
     expect(approvedHomeReviews(rows, []).map(({ review }) => review.id)).toEqual(["accepted", "other"]);
