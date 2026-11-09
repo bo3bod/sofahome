@@ -19,6 +19,7 @@ import { ProductReviews } from "@/components/site/Reviews";
 import { ProductFAQ } from "@/components/site/ProductFAQ";
 import { Button } from "@/components/ui/button";
 import { productRating } from "@/lib/productRating";
+import { productBannerMedia } from "@/lib/productBannerMedia";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -84,7 +85,7 @@ function ProductPage() {
   const dirMedia = dirImgs.map((url) => ({ url, type: "image" as const }));
   const modelItems = (p.media ?? []).filter((m) => m.type === "model");
   const allMedia = colorImgs.length ? [...colorImgs, ...dirMedia, ...modelItems] : [...(p.media ?? []), ...dirMedia];
-  const productVideos = Array.from(new Map([...(p.media ?? []), ...colorImgs].filter((m) => m.type === "video").map((m) => [m.url, m])).values());
+  const bannerMedia = productBannerMedia(p.media ?? [], color);
   const media = allMedia.filter((m) => m.type !== "video");
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
@@ -326,11 +327,11 @@ function ProductPage() {
             );
           })(),
           trust: <TrustBadges />,
-          video: productVideos.length ? (
-            <section aria-label="Vidéos du produit" className="mx-auto max-w-7xl space-y-4 px-4 py-4">
-              {productVideos.map((video) => (
-                <div key={video.url} className="aspect-video overflow-hidden rounded-lg bg-muted">
-                  <video src={video.url} autoPlay muted loop playsInline preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture className="pointer-events-none h-full w-full object-cover" />
+          video: bannerMedia.length ? (
+            <section aria-label="Images et vidéos du produit" className="mx-auto max-w-7xl space-y-4 px-4 py-4" data-product-banner>
+              {bannerMedia.map((m) => (
+                <div key={m.url} className="aspect-video overflow-hidden rounded-lg bg-muted">
+                  {m.type === "image" ? <StoreImage src={m.url} alt={`${p.title} — ${color?.label ?? ""}`} loading="lazy" className="h-full w-full object-contain" /> : <video src={m.url} autoPlay muted loop playsInline preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture className="pointer-events-none h-full w-full object-cover" />}
                 </div>
               ))}
             </section>

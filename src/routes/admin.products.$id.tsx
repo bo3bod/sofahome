@@ -320,6 +320,9 @@ function FabricColors({ f, onColors }: { f: Fabric; onColors: (c: Fabric["colors
               <Button size="icon" variant="ghost" className="text-destructive" onClick={() => onColors(f.colors.filter((_, k) => k !== ci))}><Trash2 className="h-4 w-4" /></Button>
             </div>
             <MediaUploader value={c.images.map((url) => ({ url, type: (/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image") as "video" | "image" }))} onChange={(m: Media[]) => uc({ images: m.map((x) => x.url) })} label="Photos et vidéos de cette couleur" />
+            <Field label="Image dans l’emplacement vidéo">
+              <MediaUploader accept="image/*" multiple={false} value={c.banner_image_url ? [{ url: c.banner_image_url, type: "image" }] : []} onChange={(m) => uc({ banner_image_url: m.find((x) => x.type === "image")?.url ?? null })} label={c.banner_image_url ? "Remplacer l’image" : "Ajouter une image"} />
+            </Field>
           </div>
         );
       })}

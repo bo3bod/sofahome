@@ -1,3 +1,8 @@
+# Variant banner image
+- [x] Add a separate optional image upload per color for the existing video block; retain gallery photos and existing videos without moving all variant images into the banner.
+- [x] Three focused selection tests pass and preview build OK; real product gallery verified unchanged.
+- [ ] Verify uploading/saving the new color banner and public readback: administrator sign-in required because the requester has no matching account for session minting.
+
 # Review notifications
 - [x] Add incoming-review sound/toast/browser alerts, account-scoped device-persistent unread counts beside Avis clients and in the header; clear fetched unread reviews on consulting the page without changing approval.
 - [x] Eight focused notification and review-editing tests pass; administration login opens without runtime errors and preview build OK.
