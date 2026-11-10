@@ -60,3 +60,5 @@
 - [x] Verify storefront, desktop/mobile login and loading screens; 25 tests pass; no data or Firebase resources changed.
 - [ ] Verify signed-in dashboard and real-device push delivery: requires an administrator signed in to the preview and a registered Android device.
 - [ ] Apply native display name to installed Android app: requires a new native release; this project contains configuration, not an Android release package.
+# Fabric swatch framing
+- [x] Fabric color photos fill their swatch frame at the photo's own proportions: frame adapts to the image, no cropping and no white bands. Verified at 390px and 1280px on square (1254x1254) and non-square (214x166) swatches; 5 selection/banner tests pass; build OK.
