@@ -1,3 +1,9 @@
+# Security scan findings
+- [x] Protect private notification settings while keeping the intentional public contact email and storefront customization available.
+- [x] Restrict public offers to live offers, sections to active sections, and sliders to those assigned to active homepage sections; preserve existing administrator policies.
+- [x] Twelve regression tests pass; anonymous direct settings access blocked, private fields absent from projection, live offers/active sections/assigned sliders verified in browser. Store and admin login render without runtime errors; basic scan has no findings, all four persisted findings marked fixed.
+- [ ] Verify signed-in private settings read/save: requester has no matching administrator account for session minting; requires administrator sign-in in preview.
+
 # Variant banner image
 - [x] Add a separate optional image upload per color for the existing video block; retain gallery photos and existing videos without moving all variant images into the banner.
 - [x] Three focused selection tests pass and preview build OK; real product gallery verified unchanged.

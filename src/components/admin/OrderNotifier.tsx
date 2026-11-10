@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useSettings } from "@/lib/data";
+import { useAdminSettings } from "@/lib/data";
 import { formatMAD, orderNo } from "@/lib/pricing";
 import { MANAGER_NAME } from "@/lib/brand";
 
@@ -30,7 +30,7 @@ export function playOrderSound(url?: string | null) {
 
 /** Écoute les nouvelles commandes partout dans l'admin : son + notification système + toast. */
 export function OrderNotifier() {
-  const { data: s } = useSettings();
+  const { data: s } = useAdminSettings();
   const qc = useQueryClient();
   const sound = useRef<string | null | undefined>(null);
   sound.current = s?.notify_sound_url;

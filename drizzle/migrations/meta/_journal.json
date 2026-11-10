@@ -134,6 +134,13 @@
       "when": 1793724925353,
       "tag": "0018_reviews_realtime_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794327135503,
+      "tag": "0019_secure_storefront_reads",
+      "breakpoints": true
     }
   ]
 }

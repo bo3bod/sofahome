@@ -11,6 +11,7 @@
 
 # Project rules
 - Storefront reads go through `src/lib/data.ts` hooks with the browser client; admin writes use the same client guarded by RLS `has_role(admin)` — no separate admin API needed.
+- Public settings use the fixed-field storefront_settings RPC; private settings use a separate short-lived admin query cache under existing admin RLS, so notification details cannot leak through storefront reads. Public offers are live-only, homepage sections active-only, and sliders must belong to an active slider section; admin ALL policies preserve management of hidden records.
 - Orders are created only via the `createOrder` server function, which recomputes prices server-side (`src/lib/pricing.ts`) so clients can't set totals.
 - The `media` bucket is private (workspace blocks public buckets); uploads store long-lived signed URLs in jsonb columns.
 - Storefront images use StoreImage with immutable CDN display/thumbnail derivatives keyed to original media paths; retain original uploads and fall back to them on errors so product records and private storage stay unchanged.

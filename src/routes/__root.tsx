@@ -113,10 +113,10 @@ b.style.cssText='position:relative;margin-top:16px;width:64px;height:2px;border-
 d.appendChild(b);
 document.documentElement.appendChild(d);
 var api=${JSON.stringify(import.meta.env.VITE_SUPABASE_URL||"")},key=${JSON.stringify(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||"")};
-if(api&&key){fetch(api+'/rest/v1/settings?id=eq.1&select=store_name,logo_url',{headers:{apikey:key,Authorization:'Bearer '+key}})
-.then(function(r){return r.ok?r.json():null}).then(function(rows){
-if(!rows||!rows.length)return;
-var sn=rows[0].store_name,sl=rows[0].logo_url;
+if(api&&key){fetch(api+'/rest/v1/rpc/storefront_settings',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:'{}'})
+.then(function(r){return r.ok?r.json():null}).then(function(row){
+if(!row)return;
+var sn=row.store_name,sl=row.logo_url;
 if(sn){try{localStorage.setItem('sofa:store_name',sn)}catch(e){}}
 if(sl){try{localStorage.setItem('sofa:logo_url',sl)}catch(e){}i.src=sl;}
 }).catch(function(){});}

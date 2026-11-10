@@ -28,7 +28,7 @@ export type Settings = {
   store_address?: string | null;
   maps_query?: string | null;
   google_review_url?: string | null;
-  notify_email: string | null;
+  notify_email?: string | null;
   review_delay_minutes?: number;
   notify_sound_url?: string | null;
   trust_title?: string | null;
@@ -97,13 +97,21 @@ export const useSettings = () =>
   useQuery({
     queryKey: ["settings"],
     queryFn: async () => {
-      const s = await q<Settings>(db.from("settings").select("*").eq("id", 1).single());
+      const s = await q<Settings>(db.rpc("storefront_settings"));
       try {
         if (s.store_name) localStorage.setItem("sofa:store_name", s.store_name);
         if (s.logo_url) localStorage.setItem("sofa:logo_url", s.logo_url);
       } catch { /* private mode */ }
       return s;
     },
+  });
+// Separate cache prevents private admin settings from appearing in public reads.
+export const useAdminSettings = (enabled = true) =>
+  useQuery({
+    queryKey: ["settings", "admin"],
+    enabled,
+    gcTime: 0,
+    queryFn: () => q<Settings>(db.from("settings").select("*").eq("id", 1).single()),
   });
 export const useProducts = () =>
   useQuery({ queryKey: ["products"], queryFn: () => q<Product[]>(db.from("products").select("*").order("position").order("created_at")) });

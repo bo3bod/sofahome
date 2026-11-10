@@ -7,7 +7,7 @@ import { getReviewsSeen, markReviewsSeen, type ReviewAlert } from "@/lib/reviewN
 
 const mocks = vi.hoisted(() => ({ path: "/admin", rows: [] as ReviewAlert[], callback: undefined as undefined | ((payload: { new: ReviewAlert }) => void), toast: vi.fn(), sound: vi.fn(), remove: vi.fn(), navigate: vi.fn(), subscribe: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => mocks.navigate, useRouterState: ({ select }: { select: (state: unknown) => unknown }) => select({ location: { pathname: mocks.path } }) }));
-vi.mock("@/lib/data", () => ({ useSettings: () => ({ data: {} }) }));
+vi.mock("@/lib/data", () => ({ useAdminSettings: () => ({ data: {} }) }));
 vi.mock("sonner", () => ({ toast: { success: mocks.toast } }));
 vi.mock("@/components/admin/OrderNotifier", () => ({ playOrderSound: mocks.sound }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {

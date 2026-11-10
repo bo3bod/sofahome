@@ -629,6 +629,7 @@ export type Database = {
         Args: { _new_pin: string; _old_pin?: string }
         Returns: undefined
       }
+      storefront_settings: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"
