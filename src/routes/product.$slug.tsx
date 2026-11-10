@@ -20,6 +20,7 @@ import { ProductFAQ } from "@/components/site/ProductFAQ";
 import { Button } from "@/components/ui/button";
 import { productRating } from "@/lib/productRating";
 import { productBannerMedia } from "@/lib/productBannerMedia";
+import { initialProductSelection, selectFabric } from "@/lib/productSelection";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -54,7 +55,7 @@ function ProductPage() {
   const [qty, setQty] = useState(1);
   const [ar, setAr] = useState(false);
   const touchX = useRef<number | null>(null);
-  const [colorIdx, setColorIdx] = useState(0);
+  const [colorIdx, setColorIdx] = useState(-1);
   const { data: all = [] } = useProducts();
   const [listOpen, setListOpen] = useState(true);
   const [specsOpen, setSpecsOpen] = useState(true);
@@ -62,12 +63,8 @@ function ProductPage() {
 
   useEffect(() => {
     if (!p) return;
-    const init: Record<string, string> = {};
-    (p.variant_groups ?? []).forEach((g) => g.values[0] && (init[g.name] = g.values[0].label));
-    if (p.has_direction) init[DIRECTION] = "Droite";
-    const f0 = p.fabrics?.[0];
-    if (f0) { init[FABRIC] = f0.name; if (f0.colors[0]) init[COLOR] = f0.colors[0].label; }
-    setColorIdx(0);
+    const init = initialProductSelection(p);
+    setColorIdx(-1);
     setSpecsOpen(true);
     setDescOpen(false);
     setSel(init);
@@ -91,7 +88,7 @@ function ProductPage() {
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
   const { count: reviewCount, avg: reviewAvg } = productRating(prodReviews, p.id);
-  const pickFabric = (name: string) => { const f = p.fabrics?.find((x) => x.name === name); setColorIdx(0); setSel({ ...sel, [FABRIC]: name, [COLOR]: f?.colors[0]?.label ?? "" }); setActive(0); setView("media"); };
+  const pickFabric = (name: string) => { setColorIdx(-1); setSel((previous) => selectFabric(previous, name)); setActive(0); setView("media"); };
   const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const openCollapse = (id: "specs" | "desc") => { id === "specs" ? setSpecsOpen(true) : setDescOpen(true); setTimeout(() => go(id), 60); };
