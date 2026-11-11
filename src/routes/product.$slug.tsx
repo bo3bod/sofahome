@@ -155,11 +155,11 @@ function ProductPage() {
               {!!fabric?.colors.length && (
                 <div className="mt-5">
                   <div className="mb-2 text-sm"><span className="font-bold">Couleur :</span> <span className="text-muted-foreground">{sel[COLOR]}</span></div>
-                  <div className="flex flex-wrap items-start gap-3">
-                    {(fabric.colors ?? []).map((c, i) => { const on = sel[COLOR] === c.label && colorIdx === i; return (
-                      <button key={`${c.label}-${i}`} type="button" onClick={() => pickColor(i, c.label)} title={c.label} aria-label={c.label} aria-pressed={on} className={`relative w-14 cursor-pointer overflow-hidden rounded-lg border transition sm:w-16 lg:w-20 ${on ? "border-2 border-foreground" : "border-border hover:scale-105"}`} style={{ backgroundColor: c.color }}>
-                        {c.swatch ? <StoreImage thumbnail loading="lazy" src={c.swatch} alt="" className="block h-auto w-full" /> : <span className="block aspect-square w-full" />}
-                        {on && <span className="absolute inset-0 flex items-center justify-center bg-foreground/30"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-background shadow-sm"><Check className="h-5 w-5 text-brand" strokeWidth={3.5} /></span></span>}
+                  <div className="grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
+                    {(fabric.colors ?? []).map((c, i) => { const on = sel[COLOR] === c.label && colorIdx === i; const off = !!c.unavailable; return (
+                      <button key={`${c.label}-${i}`} type="button" disabled={off} onClick={() => pickColor(i, c.label)} title={off ? `${c.label} — Non disponible` : c.label} aria-label={off ? `${c.label} (non disponible)` : c.label} aria-pressed={on} className={`relative aspect-square w-full overflow-hidden rounded-full bg-muted transition ${on ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : off ? "cursor-not-allowed" : "cursor-pointer hover:scale-105"}`} style={!c.swatch && c.color ? { backgroundColor: c.color } : undefined}>
+                        {c.swatch && <StoreImage thumbnail loading="lazy" src={c.swatch} alt="" className={`absolute inset-0 h-full w-full object-contain p-1.5 ${off ? "opacity-40 grayscale-[30%]" : ""}`} />}
+                        {off && <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-px w-[120%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-foreground/60" />}
                       </button>); })}
                   </div>
                 </div>

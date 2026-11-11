@@ -317,6 +317,7 @@ function FabricColors({ f, onColors }: { f: Fabric; onColors: (c: Fabric["colors
               <div><div className="mb-1 text-xs">Pastille</div><VariantImage value={c.swatch} onChange={(swatch) => uc({ swatch })} /></div>
               <div className="min-w-32 flex-1"><Field label="Nom de la couleur"><Input value={c.label} onChange={(e) => uc({ label: e.target.value })} /></Field></div>
               <Field label="Couleur"><input type="color" value={c.color ?? "#cccccc"} onChange={(e) => uc({ color: e.target.value })} className="h-10 w-16 rounded border" /></Field>
+              <label className="flex h-10 cursor-pointer items-center gap-2 rounded border bg-background px-3 text-xs font-medium"><input type="checkbox" checked={!!c.unavailable} onChange={(e) => uc({ unavailable: e.target.checked })} className="h-4 w-4 accent-[var(--brand)]" />Non disponible</label>
               <Button size="icon" variant="ghost" className="text-destructive" onClick={() => onColors(f.colors.filter((_, k) => k !== ci))}><Trash2 className="h-4 w-4" /></Button>
             </div>
             <MediaUploader value={c.images.map((url) => ({ url, type: (/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image") as "video" | "image" }))} onChange={(m: Media[]) => uc({ images: m.map((x) => x.url) })} label="Photos et vidéos de cette couleur" />
