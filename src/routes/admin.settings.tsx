@@ -5,6 +5,7 @@ import { sendTestPush } from "@/lib/push.functions";
 import { updateAdminEmail } from "@/lib/account.functions";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { normalizeInstagramProfile } from "@/lib/instagram";
 import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload, Facebook, Instagram, Youtube } from "lucide-react";
 import { TikTokIcon } from "@/components/site/BrandIcons";
 import { db, useAdminSettings, useInvalidate, uploadMedia } from "@/lib/data";
@@ -35,7 +36,8 @@ function SettingsPage() {
   useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email ?? null, notify_sound_url: s.notify_sound_url ?? null, store_address: s.store_address ?? "", maps_query: s.maps_query ?? "", google_review_url: s.google_review_url ?? "", review_delay_minutes: s.review_delay_minutes ?? 60 }); }, [s]);
   const save = async () => {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
-    const { error } = await db.from("settings").update({ ...f, whatsapp, updated_at: new Date().toISOString() }).eq("id", 1);
+    const instagram = normalizeInstagramProfile(f.instagram);
+    const { error } = await db.from("settings").update({ ...f, whatsapp, instagram, updated_at: new Date().toISOString() }).eq("id", 1);
     if (error) return toast.error(error.message);
     toast.success("Enregistré");
     inv("settings");
@@ -103,7 +105,7 @@ function SettingsPage() {
           </div>
           <div className="flex items-start gap-3">
             <Instagram className="mt-7 h-6 w-6 text-primary" />
-            <div className="flex-1"><Field label="Instagram" hint="Lien complet, ex. https://instagram.com/votrecompte"><Input dir="ltr" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} /></Field></div>
+            <div className="flex-1"><Field label="Instagram" hint="Lien du compte ou nom d'utilisateur, ex. https://instagram.com/votrecompte ou @votrecompte"><Input dir="ltr" value={f.instagram} onChange={(e) => setF({ ...f, instagram: e.target.value })} /></Field></div>
           </div>
           <div className="flex items-start gap-3">
             <TikTokIcon className="mt-7 h-6 w-6 text-primary" />

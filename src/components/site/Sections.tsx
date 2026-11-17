@@ -5,9 +5,12 @@ import { ProductCard, needsInsetImage } from "./ProductCard";
 import { FeatureIcon } from "./FeatureIcons";
 import { Link } from "@tanstack/react-router";
 import { HomeReviews } from "./HomeReviews";
+import { InstagramFeed } from "./InstagramFeed";
+import { useSettings } from "@/lib/data";
 
 export function SectionView({ s, sliders, products, priority = false, tall = false }: { priority?: boolean; tall?: boolean; s: Section; sliders: Slider[]; products: Product[] }) {
   const c = s.config ?? {};
+  if (s.type === "instagram") return <InstagramSection c={c} />;
   if (s.type === "reviews") return <HomeReviews title={c.title ?? "Avis clients"} products={products} />;
   if (s.type === "slider") {
     const sl = sliders.find((x) => x.id === c.slider_id);
@@ -114,4 +117,9 @@ export function SectionView({ s, sliders, products, priority = false, tall = fal
     );
   }
   return null;
+}
+
+function InstagramSection({ c }: { c: any }) {
+  const { data: settings } = useSettings();
+  return <InstagramFeed title={c.title} posts={Array.isArray(c.posts) ? c.posts : []} profile={settings?.instagram} />;
 }

@@ -3,12 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FEATURE_ICON_KEYS, featureIconLabel } from "@/components/site/FeatureIcons";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles, Tags, Star } from "lucide-react";
+import { ArrowUp, ArrowDown, Trash2, Save, Images, Package, MousePointerClick, Type, Plus, BadgeCheck, Sparkles, Tags, Star, Instagram } from "lucide-react";
 import { db, useSections, useSliders, useProducts, useInvalidate, type Section, type CustomButton } from "@/lib/data";
 import { Card, Field, BulkButtonColors, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { instagramPostUrl } from "@/lib/instagram";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -23,6 +24,7 @@ const TYPES = [
   { type: "features", label: "Avantages", icon: BadgeCheck, config: { items: [{ icon: "durable", title: "Haute qualité", text: "Matériaux durables" }, { icon: "delivery", title: "Livraison dans toutes les villes", text: "" }, { icon: "custom", title: "Paiement à la livraison", text: "" }, { icon: "support", title: "Service client", text: "" }] } },
   { type: "categories", label: "Catégories", icon: Tags, config: { title: "Nos catégories", categories: [] } },
   { type: "reviews", label: "Avis clients", icon: Star, config: { title: "Avis de nos clients" } },
+  { type: "instagram", label: "Instagram", icon: Instagram, config: { title: "Suivez-nous sur Instagram", posts: [] } },
   { type: "promo", label: "Bannière promotionnelle", icon: Sparkles, config: { title: "Essayez le canapé chez vous avant de l'acheter", body: "", image: "", button_text: "Découvrir", button_link: "#products" } },
 ] as const;
 
@@ -98,6 +100,7 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
   const { data: sliders = [] } = useSliders();
   const { data: products = [] } = useProducts();
   const c = s.config ?? {};
+  if (s.type === "instagram") return <InstagramConfig c={c} onChange={onChange} />;
   if (s.type === "reviews") return <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>;
   if (s.type === "slider")
     return (
@@ -210,6 +213,21 @@ function SectionConfig({ s, onChange }: { s: Section; onChange: (c: any) => void
     <div className="space-y-3">
       <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
       <Field label="Texte"><Textarea rows={4} value={c.body ?? ""} onChange={(e) => onChange({ ...c, body: e.target.value })} /></Field>
+    </div>
+  );
+}
+
+function InstagramConfig({ c, onChange }: { c: any; onChange: (c: any) => void }) {
+  const [text, setText] = useState(((c.posts ?? []) as string[]).join("\n"));
+  const lines = text.split(/\s+/).filter(Boolean);
+  const bad = lines.filter((l) => !instagramPostUrl(l));
+  return (
+    <div className="space-y-3">
+      <Field label="Titre"><Input value={c.title ?? ""} onChange={(e) => onChange({ ...c, title: e.target.value })} /></Field>
+      <Field label="Liens des publications / reels Instagram (un par ligne)" hint="Copiez le lien d'une photo ou vidéo Instagram (Partager → Copier le lien). Les photos et vidéos s'affichent directement sur le site.">
+        <Textarea dir="ltr" rows={5} value={text} placeholder="https://www.instagram.com/p/XXXX/" onChange={(e) => { const v = e.target.value; setText(v); onChange({ ...c, posts: v.split(/\s+/).map(instagramPostUrl).filter(Boolean) }); }} />
+      </Field>
+      {bad.length > 0 && <p className="text-xs text-destructive">Lien non reconnu : {bad.join(", ")}</p>}
     </div>
   );
 }
