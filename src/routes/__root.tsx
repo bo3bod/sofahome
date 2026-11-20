@@ -16,6 +16,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
+import consentDefaults from "@/lib/consentDefaults.js?raw";
+import { TrackingRuntime } from "@/components/site/TrackingRuntime";
 
 function NotFoundComponent() {
   return (
@@ -56,6 +58,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
+    scripts: [{ children: consentDefaults }],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -135,6 +138,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
+        <TrackingRuntime />
         <Outlet />
         <Toaster position="top-center" richColors />
       </CartProvider>

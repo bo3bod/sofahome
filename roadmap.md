@@ -1,4 +1,12 @@
 # Security scan findings
+# Tracking & Integrations
+- [x] Add administrator settings for Meta Pixel, GA4, GTM, restricted HEAD/BODY scripts, toggles, validation and non-transmitting test mode.
+- [x] Add consent-gated runtime, product views, successful cart additions and checkout starts without changing storefront design or order logic.
+- [ ] Verify administrator save/readback, permissions, rendering and event gates.
+- [ ] Automatic regional consent banner: waiting for owner's banner/skip choice; default skips tracking in consent/unknown regions.
+- [ ] Purchase wiring: waiting for owner's choice of confirmed order versus paid delivery; no Purchase sent yet.
+- [ ] Provider receipt: real IDs/account connection are not configured; no claim of connected or counted conversions.
+
 - [x] Protect private notification settings while keeping the intentional public contact email and storefront customization available.
 - [x] Restrict public offers to live offers, sections to active sections, and sliders to those assigned to active homepage sections; preserve existing administrator policies.
 - [x] Twelve regression tests pass; anonymous direct settings access blocked, private fields absent from projection, live offers/active sections/assigned sliders verified in browser. Store and admin login render without runtime errors; basic scan has no findings, all four persisted findings marked fixed.

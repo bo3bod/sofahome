@@ -589,6 +589,51 @@ export type Database = {
           },
         ]
       }
+      tracking_settings: {
+        Row: {
+          custom_body: string
+          custom_enabled: boolean
+          custom_head: string
+          ga4_enabled: boolean
+          ga4_id: string
+          gtm_enabled: boolean
+          gtm_id: string
+          id: number
+          meta_enabled: boolean
+          meta_id: string
+          test_mode: boolean
+          updated_at: string
+        }
+        Insert: {
+          custom_body?: string
+          custom_enabled?: boolean
+          custom_head?: string
+          ga4_enabled?: boolean
+          ga4_id?: string
+          gtm_enabled?: boolean
+          gtm_id?: string
+          id?: number
+          meta_enabled?: boolean
+          meta_id?: string
+          test_mode?: boolean
+          updated_at?: string
+        }
+        Update: {
+          custom_body?: string
+          custom_enabled?: boolean
+          custom_head?: string
+          ga4_enabled?: boolean
+          ga4_id?: string
+          gtm_enabled?: boolean
+          gtm_id?: string
+          id?: number
+          meta_enabled?: boolean
+          meta_id?: string
+          test_mode?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -630,6 +675,7 @@ export type Database = {
         Returns: undefined
       }
       storefront_settings: { Args: never; Returns: Json }
+      storefront_tracking_settings: { Args: never; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"

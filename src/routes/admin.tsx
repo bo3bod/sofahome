@@ -1,7 +1,7 @@
 import { PasswordInput } from "@/components/admin/PasswordInput";
 import { createFileRoute, Link, Outlet, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { MessageSquareQuote, LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe, ArrowLeft } from "lucide-react";
+import { Activity, MessageSquareQuote, LayoutDashboard, Package, Images, LayoutTemplate, Palette, Flame, ClipboardList, Settings, Tags, Boxes, FileText, ShoppingCart, Truck, Receipt, Undo2, RotateCcw, Wallet, BarChart3, AlarmClock, Moon, Sun, LogOut, ExternalLink, Menu, Bell, Globe, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -32,6 +32,7 @@ const NAV = [
   { to: "/admin/appearance", label: "Couleurs et boutons", icon: Palette },
   { to: "/admin/offers", label: "Offres", icon: Flame },
   { to: "/admin/settings", label: "Paramètres et WhatsApp", icon: Settings },
+  { to: "/admin/tracking", label: "Tracking & Integrations", icon: Activity },
 ] as const;
 
 const GESTION = [

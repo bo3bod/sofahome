@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as PrintRouteImport } from './routes/print'
@@ -30,6 +31,7 @@ import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSlidersRouteImport } from './routes/admin.sliders'
 import { Route as AdminStockRouteImport } from './routes/admin.stock'
+import { Route as AdminTrackingRouteImport } from './routes/admin.tracking'
 import { Route as CategoryNameRouteImport } from './routes/category.$name'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as SuiviIndexRouteImport } from './routes/suivi.index'
@@ -56,6 +58,11 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavorisRoute = FavorisRouteImport.update({
@@ -143,6 +150,11 @@ const AdminStockRoute = AdminStockRouteImport.update({
   path: '/stock',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminTrackingRoute = AdminTrackingRouteImport.update({
+  id: '/tracking',
+  path: '/tracking',
+  getParentRoute: () => AdminRoute,
+} as any)
 const CategoryNameRoute = CategoryNameRouteImport.update({
   id: '/category/$name',
   path: '/category/$name',
@@ -184,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/favoris': typeof FavorisRoute
   '/offers': typeof OffersRoute
   '/print': typeof PrintRoute
@@ -200,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
   '/admin/stock': typeof AdminStockRoute
+  '/admin/tracking': typeof AdminTrackingRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/suivi/$id': typeof SuiviIdRoute
@@ -213,6 +227,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/favoris': typeof FavorisRoute
   '/offers': typeof OffersRoute
   '/print': typeof PrintRoute
@@ -229,6 +244,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
   '/admin/stock': typeof AdminStockRoute
+  '/admin/tracking': typeof AdminTrackingRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/suivi/$id': typeof SuiviIdRoute
@@ -244,6 +260,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/confidentialite': typeof ConfidentialiteRoute
   '/favoris': typeof FavorisRoute
   '/offers': typeof OffersRoute
   '/print': typeof PrintRoute
@@ -260,6 +277,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/sliders': typeof AdminSlidersRoute
   '/admin/stock': typeof AdminStockRoute
+  '/admin/tracking': typeof AdminTrackingRoute
   '/category/$name': typeof CategoryNameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/suivi/$id': typeof SuiviIdRoute
@@ -276,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/favoris'
     | '/offers'
     | '/print'
@@ -292,6 +311,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/sliders'
     | '/admin/stock'
+    | '/admin/tracking'
     | '/category/$name'
     | '/product/$slug'
     | '/suivi/$id'
@@ -305,6 +325,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/favoris'
     | '/offers'
     | '/print'
@@ -321,6 +342,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/sliders'
     | '/admin/stock'
+    | '/admin/tracking'
     | '/category/$name'
     | '/product/$slug'
     | '/suivi/$id'
@@ -335,6 +357,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cart'
     | '/checkout'
+    | '/confidentialite'
     | '/favoris'
     | '/offers'
     | '/print'
@@ -351,6 +374,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/sliders'
     | '/admin/stock'
+    | '/admin/tracking'
     | '/category/$name'
     | '/product/$slug'
     | '/suivi/$id'
@@ -366,6 +390,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
   FavorisRoute: typeof FavorisRoute
   OffersRoute: typeof OffersRoute
   PrintRoute: typeof PrintRoute
@@ -404,6 +429,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favoris': {
@@ -525,6 +557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStockRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/tracking': {
+      id: '/admin/tracking'
+      path: '/tracking'
+      fullPath: '/admin/tracking'
+      preLoaderRoute: typeof AdminTrackingRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/category/$name': {
       id: '/category/$name'
       path: '/category/$name'
@@ -590,6 +629,7 @@ interface AdminRouteChildren {
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSlidersRoute: typeof AdminSlidersRoute
   AdminStockRoute: typeof AdminStockRoute
+  AdminTrackingRoute: typeof AdminTrackingRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminDocsKindRoute: typeof AdminDocsKindRoute
   AdminProductsIdRoute: typeof AdminProductsIdRoute
@@ -609,6 +649,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSlidersRoute: AdminSlidersRoute,
   AdminStockRoute: AdminStockRoute,
+  AdminTrackingRoute: AdminTrackingRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminDocsKindRoute: AdminDocsKindRoute,
   AdminProductsIdRoute: AdminProductsIdRoute,
@@ -622,6 +663,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
   FavorisRoute: FavorisRoute,
   OffersRoute: OffersRoute,
   PrintRoute: PrintRoute,

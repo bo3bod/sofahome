@@ -12,6 +12,7 @@ import { OfferPopup } from "./OfferPopup";
 import { SearchDialog } from "./SearchDialog";
 import { StoreMap } from "./StoreMap";
 import { useFavorites } from "@/lib/favorites";
+import { TrackingPreferences } from "./TrackingPreferences";
 
 export function SiteLayout({ children, popup = true }: { children: ReactNode; popup?: boolean }) {
   const { data: s } = useSettings();
@@ -136,6 +137,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             {cats.map((c) => <Link key={c} to="/category/$name" params={{ name: c }} className="hover:text-brand">{c}</Link>)}
           </FooterCol>
           <FooterCol title="Informations générales">
+            <TrackingPreferences />
             <span className="flex items-center gap-2"><Banknote className="h-4 w-4" strokeWidth={1.5} /> Paiement à la livraison</span>
             <span className="flex items-center gap-2"><Truck className="h-4 w-4" strokeWidth={1.5} /> Livraison partout au Maroc</span>
             <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" strokeWidth={1.5} /> Garantie qualité</span>

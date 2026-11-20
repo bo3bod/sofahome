@@ -141,6 +141,20 @@
       "when": 1794327135503,
       "tag": "0019_secure_storefront_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795187674938,
+      "tag": "0020_tracking_integrations",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795187848644,
+      "tag": "0021_revoke_anonymous_tracking_table_access",
+      "breakpoints": true
     }
   ]
 }

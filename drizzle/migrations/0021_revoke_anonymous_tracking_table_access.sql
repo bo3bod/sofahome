@@ -1,0 +1,1 @@
+REVOKE ALL ON public.tracking_settings FROM anon;
