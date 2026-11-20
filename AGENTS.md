@@ -11,7 +11,7 @@
 
 # Project rules
 - Tracking configuration uses a separate admin-RLS table and public fixed-field RPC; its database trigger and shared client validator permit only approved external script tags to avoid arbitrary executable HTML.
-- One root tracking runtime gates every tag/event through the shared consent module, suppresses private/admin URLs, uses stable event IDs and keeps GTM exclusive of direct tags to prevent duplicate reporting; COD Purchase requires an agreed outcome before wiring.
+- One root tracking runtime gates every tag/event through the shared consent module, suppresses private/admin URLs and keeps GTM exclusive of direct tags; Purchase fires only after createOrder succeeds using its server-computed total and stable order event ID.
 - Storefront reads go through `src/lib/data.ts` hooks with the browser client; admin writes use the same client guarded by RLS `has_role(admin)` — no separate admin API needed.
 - Public settings use the fixed-field storefront_settings RPC; private settings use a separate short-lived admin query cache under existing admin RLS, so notification details cannot leak through storefront reads. Public offers are live-only, homepage sections active-only, and sliders must belong to an active slider section; admin ALL policies preserve management of hidden records.
 - Orders are created only via the `createOrder` server function, which recomputes prices server-side (`src/lib/pricing.ts`) so clients can't set totals.

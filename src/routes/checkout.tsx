@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 import { formatMAD } from "@/lib/pricing";
 import { useSettings, btnStyle } from "@/lib/data";
 import { createOrder } from "@/lib/orders.functions";
-import { safelyTrack } from "@/lib/shopTracking";
+import { trackShopEvent } from "@/lib/shopTracking";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -28,17 +28,12 @@ function Checkout() {
   const { data: s } = useSettings();
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
-  const began = useRef(false);
-  useEffect(() => {
-    if (began.current || !c.items.length) return;
-    began.current = true;
-    safelyTrack("InitiateCheckout", { content_ids: c.items.map(i => i.product_id), currency: "MAD", value: c.total, num_items: c.count, items: c.items.map(i => ({ item_id: i.product_id, price: i.price, quantity: i.qty })) });
-  }, [c.items, c.total, c.count]);
 
   const submit = async (cu: Customer) => {
     setBusy(true);
     try {
       const r = await createOrder({ data: { ...cu, source: "site", items: c.items.map((i) => ({ product_id: i.product_id, qty: i.qty, options: i.options })) } });
+      await trackShopEvent("Purchase", { content_ids: r.items.map((i: { product_id: string }) => i.product_id), currency: "MAD", value: r.total, transaction_id: r.id, items: r.items.map((i: { product_id: string; price: number; qty: number }) => ({ item_id: i.product_id, price: i.price, quantity: i.qty })) }, `order:${r.id}`).catch(() => {});
       c.clear();
       nav({ to: "/thank-you", search: { id: r.id } });
     } catch (e: any) {

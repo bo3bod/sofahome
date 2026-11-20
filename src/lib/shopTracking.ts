@@ -29,24 +29,25 @@ export function initPixel(id: string) {
 }
 // Payloads contain product IDs, quantities and MAD values only; never customer data or query strings.
 export async function trackShopEvent(name: ShopEvent, params: Record<string, unknown> = {}, id?: string) {
-  const snapshot = settings;
+  const snapshot = JSON.stringify(settings);
   const [ads, analytics] = await Promise.all([canTrack('advertising'), canTrack('analytics')]);
-  if (snapshot !== settings || location.pathname.startsWith('/admin')) return;
+  if (snapshot !== JSON.stringify(settings) || location.pathname.startsWith('/admin')) return;
   const eventId = id ?? crypto.randomUUID();
-  if (sent.has(eventId)) return;
+  const key = `${name}:${eventId}`;
+  if (sent.has(key)) return;
   if (settings.test_mode) {
     window.dispatchEvent(new CustomEvent('tracking-test', { detail: { event: name, params, eventId, advertising: ads, analytics } }));
     return;
   }
   let dispatched = false;
-  if (settings.meta_enabled && eventAllowed(settings, ads) && await canTrack('advertising')) {
+  if (settings.meta_enabled && eventAllowed(settings, ads)) {
     initPixel(settings.meta_id); window.fbq?.('track', name, params, { eventID: eventId }); dispatched = true;
   }
-  if (settings.ga4_enabled && eventAllowed(settings, analytics) && await canTrack('analytics')) {
+  if (settings.ga4_enabled && eventAllowed(settings, analytics)) {
     const map = { PageView: 'page_view', ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' };
     googleTag('event', map[name], { ...params, send_to: settings.ga4_id }); dispatched = true;
   }
   if (settings.gtm_enabled && ads && analytics) { window.dataLayer ??= []; window.dataLayer.push({ event: name, ecommerce: params, event_id: eventId }); dispatched = true; }
-  if (dispatched) sent.add(eventId);
+  if (dispatched) sent.add(key);
 }
 export function safelyTrack(name: ShopEvent, params: Record<string, unknown> = {}, id?: string) { void trackShopEvent(name, params, id).catch(() => {}); }
