@@ -1,18 +1,26 @@
-import { canTrack } from './consent';
-import { EMPTY_TRACKING, eventAllowed, type TrackingSettings, type ShopEvent } from './trackingSettings';
-type Pixel = ((...args: unknown[]) => void) & { callMethod?: (...args: unknown[]) => void; queue: unknown[][]; push?: Pixel; loaded: boolean; version: string };
+import { canTrack, readChoice } from './consent';
+import { EMPTY_TRACKING, type TrackingSettings, type ShopEvent } from './trackingSettings';
+type Pixel = ((...args: unknown[]) => void) & { callMethod?: (...args: unknown[]) => void; queue: unknown[][]; push?: Pixel; loaded: boolean; version: string; getState?: () => { pixels?: { id: string }[] } };
 declare global { interface Window { fbq?: Pixel; _fbq?: Pixel; dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
 let settings: TrackingSettings = EMPTY_TRACKING;
-let initialized = '';
+const pixelIds = new Set<string>();
+const googleIds = new Set<string>();
 const sent = new Set<string>();
 export function setTrackingSettings(s: TrackingSettings) { settings = s; }
+export function privateTrackingPath(path: string) { return /^\/(?:admin|suivi)(?:\/|$)/.test(path) || path === '/thank-you'; }
+export function guardTrackingNavigation(path: string) {
+  const blocked = privateTrackingPath(path) || settings.test_mode || readChoice('analytics') === 'denied';
+  for (const id of googleIds) (window as unknown as Record<string, unknown>)[`ga-disable-${id}`] = blocked;
+  if (privateTrackingPath(path) || settings.test_mode || readChoice('advertising') === 'denied') window.fbq?.('consent', 'revoke');
+}
 export function googleTag(...args: unknown[]) {
   window.dataLayer ??= [];
   window.gtag ??= function () { window.dataLayer?.push(arguments); };
   window.gtag(...args);
 }
+function hasScript(src: string) { return Array.from(document.scripts).some(el => el.src === src); }
 export function loadTrackingScript(src: string, body = false) {
-  if (Array.from(document.querySelectorAll('script[data-sofa-tracking]')).some(el => el.getAttribute('src') === src)) return;
+  if (hasScript(src)) return;
   const script = document.createElement('script'); script.async = true; script.src = src; script.dataset['sofaTracking'] = 'true';
   script.onerror = () => window.dispatchEvent(new CustomEvent('tracking-status', { detail: { source: new URL(src).hostname, status: 'Erreur de chargement' } }));
   script.onload = () => window.dispatchEvent(new CustomEvent('tracking-status', { detail: { source: new URL(src).hostname, status: 'Script chargé — réception non vérifiée' } }));
@@ -20,34 +28,86 @@ export function loadTrackingScript(src: string, body = false) {
 }
 export function initPixel(id: string) {
   if (!window.fbq) {
+    pixelIds.clear();
     const fbq: Pixel = Object.assign((...args: unknown[]) => { if (fbq.callMethod) fbq.callMethod.apply(fbq, args); else fbq.queue.push(args); }, { queue: [] as unknown[][], loaded: true, version: '2.0' });
     fbq.push = fbq; window.fbq = fbq; window._fbq ??= fbq;
   }
   window.fbq('consent', 'grant');
-  if (initialized !== id) { window.fbq('init', id, {}, { agent: 'lovable' }); initialized = id; }
+  const known = window.fbq.getState?.().pixels?.some(p => p.id === id) || window.fbq.queue?.some(args => args[0] === 'init' && args[1] === id);
+  if (!known && !pixelIds.has(id)) {
+    window.fbq('set', 'autoConfig', false, id);
+    window.fbq('init', id, {}, { agent: 'lovable' });
+  }
+  pixelIds.add(id);
   loadTrackingScript('https://connect.facebook.net/en_US/fbevents.js');
 }
-// Payloads contain product IDs, quantities and MAD values only; never customer data or query strings.
+export function initGoogle(id: string) {
+  const src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+  // Reuse independently installed tags. Never configure automatic page views.
+  if (!googleIds.has(id)) {
+    googleTag('set', 'developer_id.dZjgwMW', true);
+    if (!hasScript(src)) {
+      googleTag('js', new Date());
+      googleTag('config', id, { send_page_view: false, page_location: location.origin + location.pathname, page_referrer: location.origin + '/' });
+    }
+    googleIds.add(id);
+  }
+  loadTrackingScript(src);
+}
+function alreadySent(key: string, purchase: boolean) {
+  if (sent.has(key)) return true;
+  try { return purchase && sessionStorage.getItem(`sofa:tracking:${key}`) === 'sent'; } catch { return false; }
+}
+function remember(key: string, purchase: boolean) {
+  sent.add(key);
+  if (purchase) try { sessionStorage.setItem(`sofa:tracking:${key}`, 'sent'); } catch { /* In-memory dedupe remains available. */ }
+}
+// No customer data, queries or private referrers are included.
 export async function trackShopEvent(name: ShopEvent, params: Record<string, unknown> = {}, id?: string) {
-  const snapshot = JSON.stringify(settings);
-  const [ads, analytics] = await Promise.all([canTrack('advertising'), canTrack('analytics')]);
-  if (snapshot !== JSON.stringify(settings) || location.pathname.startsWith('/admin')) return;
+  if (privateTrackingPath(location.pathname)) return;
+  const current = settings;
+  const snapshot = JSON.stringify(current);
+  const [adsAllowed, analyticsAllowed] = await Promise.all([canTrack('advertising'), canTrack('analytics')]);
+  if (snapshot !== JSON.stringify(settings) || privateTrackingPath(location.pathname)) return;
+  // Refusal/GPC during a pending lookup must override its earlier result.
+  const ads = adsAllowed && readChoice('advertising') !== 'denied';
+  const analytics = analyticsAllowed && readChoice('analytics') !== 'denied';
   const eventId = id ?? crypto.randomUUID();
-  const key = `${name}:${eventId}`;
-  if (sent.has(key)) return;
-  if (settings.test_mode) {
-    window.dispatchEvent(new CustomEvent('tracking-test', { detail: { event: name, params, eventId, advertising: ads, analytics } }));
+  const purchase = name === 'Purchase';
+  if (current.test_mode) {
+    const key = `local:${name}:${eventId}`;
+    if (!alreadySent(key, false)) { remember(key, false); window.dispatchEvent(new CustomEvent('tracking-test', { detail: { event: name, params, eventId, advertising: ads, analytics } })); }
     return;
   }
-  let dispatched = false;
-  if (settings.meta_enabled && eventAllowed(settings, ads)) {
-    initPixel(settings.meta_id); window.fbq?.('track', name, params, { eventID: eventId }); dispatched = true;
+  const base = `${name}:${eventId}`;
+  const safePage = { page_location: location.origin + location.pathname, page_referrer: location.origin + '/', page_path: location.pathname };
+  if (!current.gtm_enabled && current.meta_enabled && ads) {
+    const key = `meta:${current.meta_id}:${base}`;
+    if (!alreadySent(key, purchase)) {
+      initPixel(current.meta_id);
+      const items = params['items'] as { item_id: string; quantity?: number; price?: number }[] | undefined;
+      const meta = { ...params, ...(items ? { contents: items.map(i => ({ id: i.item_id, quantity: i.quantity ?? 1, item_price: i.price })), content_type: 'product' } : {}), ...safePage };
+      window.fbq?.('trackSingle', current.meta_id, name, meta, { eventID: eventId });
+      remember(key, purchase);
+    }
   }
-  if (settings.ga4_enabled && eventAllowed(settings, analytics)) {
-    const map = { PageView: 'page_view', ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' };
-    googleTag('event', map[name], { ...params, send_to: settings.ga4_id }); dispatched = true;
+  if (!current.gtm_enabled && current.ga4_enabled && analytics) {
+    const key = `ga4:${current.ga4_id}:${base}`;
+    if (!alreadySent(key, purchase)) {
+      initGoogle(current.ga4_id);
+      const map = { PageView: 'page_view', ViewContent: 'view_item', AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase' };
+      googleTag('event', map[name], { ...params, ...safePage, send_to: current.ga4_id });
+      remember(key, purchase);
+    }
   }
-  if (settings.gtm_enabled && ads && analytics) { window.dataLayer ??= []; window.dataLayer.push({ event: name, ecommerce: params, event_id: eventId }); dispatched = true; }
-  if (dispatched) sent.add(key);
+  if (current.gtm_enabled && ads && analytics) {
+    const key = `gtm:${current.gtm_id}:${base}`;
+    if (!alreadySent(key, purchase)) {
+      window.dataLayer ??= [];
+      window.dataLayer.push({ ecommerce: null });
+      window.dataLayer.push({ event: name, ecommerce: params, event_id: eventId, ...safePage });
+      remember(key, purchase);
+    }
+  }
 }
 export function safelyTrack(name: ShopEvent, params: Record<string, unknown> = {}, id?: string) { void trackShopEvent(name, params, id).catch(() => {}); }

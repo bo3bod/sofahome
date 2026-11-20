@@ -1,3 +1,8 @@
+# Meta / GA4 audit
+- [ ] Use the saved measurement ID through an admin-authorized settings action, preserving switches and GTM.
+- [ ] Repair initialization, per-destination deduplication, consent races, privacy-safe URLs and ecommerce item names.
+- [ ] Run regression tests and real storefront flow; save detailed evidence and remaining provider checks.
+
 # Tracking & Integrations
 - [x] Add administrator settings for Meta Pixel, GA4, GTM, restricted HEAD/BODY scripts, toggles, validation and non-transmitting test mode.
 - [x] Add consent-gated runtime, product views, successful cart additions and checkout starts without changing storefront design or order logic.
