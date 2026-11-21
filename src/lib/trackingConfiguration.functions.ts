@@ -10,7 +10,7 @@ export const applySavedTrackingConfiguration = createServerFn({ method: 'POST' }
     if (roleError || !admin) throw new Error('Accès administrateur requis.');
     const measurement = process.env['GOOGLE_ANALYTICS_MEASUREMENT_ID']?.trim().toUpperCase();
     if (!measurement || !/^G-[A-Z0-9]{4,20}$/.test(measurement)) throw new Error('Le secret GA4 est absent ou invalide.');
-    const { error } = await (context.supabase as any).from('tracking_settings').update({ ga4_id: measurement, meta_id: '1697203535474283', updated_at: new Date().toISOString() }).eq('id', 1);
+    const { error } = await (context.supabase as any).from('tracking_settings').update({ ga4_id: measurement, updated_at: new Date().toISOString() }).eq('id', 1);
     if (error) throw new Error('Enregistrement des identifiants impossible.');
     return { saved: true };
   });

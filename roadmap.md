@@ -1,7 +1,10 @@
 # Meta / GA4 audit
-- [ ] Use the saved measurement ID through an admin-authorized settings action, preserving switches and GTM.
-- [ ] Repair initialization, per-destination deduplication, consent races, privacy-safe URLs and ecommerce item names.
-- [ ] Run regression tests and real storefront flow; save detailed evidence and remaining provider checks.
+- [x] Owner confirmed the Pixel entered in admin is authoritative; saved GA4 action preserves it along with switches and GTM. GA4 saved successfully in the signed-in test.
+- [x] Repair repeated initialization, per-destination deduplication, consent races and ecommerce item names; 24 regression tests pass.
+- [x] Verify real successful and rejected orders, local zero-transmission mode, consent-region/unknown-region blocking, desktop/mobile and GA4 request responses. Both exact test orders and temporary role removed.
+- [ ] Disable automatic history page views in GA4 Enhanced measurement: browser still observes provider-generated duplicates and a private-navigation hit despite the app guard; requires GA4 property administrator access.
+- [ ] Verify Meta event transmission/receipt in Events Manager using the admin-configured Pixel; SDK loaded and received calls, but no browser event requests observed. No connected Meta account for receipt/restriction checks.
+- [ ] Publish and verify the live domain after the remaining provider settings are corrected; no deployment performed in this audit.
 
 # Tracking & Integrations
 - [x] Add administrator settings for Meta Pixel, GA4, GTM, restricted HEAD/BODY scripts, toggles, validation and non-transmitting test mode.
@@ -9,7 +12,7 @@
 - [x] Verify signed-in administrator save/readback and mobile/desktop rendering; public table read denied, 15 tests pass, refusal blocks scripts. A real test order emitted AddToCart, InitiateCheckout and Purchase (4490 MAD server total) locally without provider scripts; both test orders removed by exact ID and settings restored disabled.
 - [x] Owner chose no automatic banner: skip tracking in consent/unknown regions, with optional permanent preferences.
 - [x] Owner chose successful order registration for Purchase (not paid revenue); wire only after server success with server-computed total and stable order event ID.
-- [ ] Provider receipt: real IDs/account connection are not configured; no claim of connected or counted conversions.
+- [ ] Provider receipt: identifiers are now configured; Meta account remains unconnected and receipt/attribution in either provider interface is unverified. See the Meta / GA4 audit above.
 
 # Security scan findings
 - [x] Protect private notification settings while keeping the intentional public contact email and storefront customization available.
