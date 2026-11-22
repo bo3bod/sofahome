@@ -1,3 +1,8 @@
+# Checkout presentation
+- [x] Match supplied checkout reference on mobile and desktop, with typed city and Adresse field; checked at 320, 390, 768 and 1280px without overflow.
+- [x] Provide editable checkout logo and all checkout copy in existing administrator settings; signed-in save/reload and public readback verified, original text restored and temporary admin role removed.
+- [x] Verify real product-to-checkout confirmation, typed city/address and successful order; exact test order deleted, 16 existing tracking/settings tests pass, preview build OK.
+
 # Meta / GA4 audit
 - [x] Owner confirmed the Pixel entered in admin is authoritative; saved GA4 action preserves it along with switches and GTM. GA4 saved successfully in the signed-in test.
 - [x] Repair repeated initialization, per-destination deduplication, consent races and ecommerce item names; 24 regression tests pass.

@@ -34,7 +34,7 @@ export type Settings = {
   trust_title?: string | null;
   product_layout?: import("./productLayout").ProductLayout | null;
   trust_items?: { icon: string; title: string; text: string }[] | null;
-  theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string; announcement?: string };
+  theme: { header_bg?: string; header_fg?: string; primary?: string; price?: string; background?: string; text?: string; announcement?: string; checkout?: import("./checkoutCopy").CheckoutPresentation };
   buttons: Record<string, ButtonStyle>;
 };
 export type Product = {

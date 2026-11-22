@@ -11,7 +11,7 @@ import { formatMAD } from "@/lib/pricing";
 
 export const Route = createFileRoute("/admin/appearance")({ head: () => managerHead("Couleurs et boutons", "Personnalisez les couleurs et boutons de la boutique SOFAHOME."), component: Appearance });
 
-const THEME_FIELDS: { k: keyof Settings["theme"]; label: string; def: string }[] = [
+const THEME_FIELDS: { k: Exclude<keyof Settings["theme"], "checkout">; label: string; def: string }[] = [
   { k: "header_bg", label: "Fond de la barre supérieure et du pied de page", def: "#0a0a0a" },
   { k: "header_fg", label: "Texte de la barre supérieure", def: "#ffffff" },
   { k: "primary", label: "Couleur principale (rouge)", def: "#d90429" },

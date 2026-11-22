@@ -13,8 +13,10 @@ import { SearchDialog } from "./SearchDialog";
 import { StoreMap } from "./StoreMap";
 import { useFavorites } from "@/lib/favorites";
 import { TrackingPreferences } from "./TrackingPreferences";
+import { checkoutCopy } from "@/lib/checkoutCopy";
+import { Button } from "@/components/ui/button";
 
-export function SiteLayout({ children, popup = true }: { children: ReactNode; popup?: boolean }) {
+export function SiteLayout({ children, popup = true, checkout = false }: { children: ReactNode; popup?: boolean; checkout?: boolean }) {
   const { data: s } = useSettings();
   const { count } = useCart();
   const { data: products } = useProducts();
@@ -31,6 +33,8 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
   }, []);
   const cats = Array.from(new Set([...((s as any)?.categories ?? []), ...(products ?? []).filter((p) => p.active).map((p) => ((p as any).category ?? "").trim())].filter(Boolean))) as string[];
   const t = s?.theme ?? {};
+  const checkoutText = checkoutCopy(t.checkout);
+  const checkoutLogo = t.checkout?.logo_url || s?.logo_url;
   const announcement = (t.announcement ?? "").replace(/[\p{Extended_Pictographic}\u{FE0F}]/gu, "").trim();
   const vars = {
     "--site-header-bg": t.header_bg,
@@ -43,12 +47,17 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
 
   return (
     <div className="site-root min-h-screen flex flex-col" style={vars}>
-      {announcement && (
+      {!checkout && announcement && (
         <div className="flex items-center justify-center gap-2 bg-header px-4 py-2.5 text-center text-xs font-bold text-header-foreground sm:text-sm">
           <Truck className="h-4 w-4 shrink-0" strokeWidth={1.5} /> {announcement}
         </div>
       )}
       <header className="sticky top-0 z-40 border-b bg-background text-foreground">
+        {checkout ? <div className="mx-auto grid h-20 max-w-6xl grid-cols-[48px_minmax(0,1fr)_48px] items-center gap-3 px-4 sm:h-24 sm:px-6">
+          <Button variant="ghost" size="icon" onClick={() => setMenu(true)} aria-label={checkoutText.menu}><Menu className="!h-7 !w-7" strokeWidth={1.5} /></Button>
+          <Link to="/" className="flex min-w-0 justify-center">{checkoutLogo ? <StoreImage src={checkoutLogo} alt={s?.store_name || "SOFAHOME"} className="h-16 w-full max-w-48 object-contain sm:h-20 sm:max-w-56" /> : <span className="truncate text-2xl font-bold">{s?.store_name || "SOFAHOME"}</span>}</Link>
+          {s?.whatsapp && <Button asChild variant="ghost" size="icon" className="text-brand"><a href={`https://wa.me/${s.whatsapp}`} aria-label={checkoutText.support} target="_blank" rel="noreferrer"><Headset className="!h-7 !w-7" /></a></Button>}
+        </div> : <>
         <div className="flex h-20 items-stretch">
           <button onClick={() => setMenu(true)} className="flex items-center px-4 hover:text-brand" aria-label="Catégories">
             <Menu className="h-6 w-6" strokeWidth={1.5} />
@@ -93,8 +102,10 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
             </Link>
           </div>
         </div>
+        </>}
       </header>
       <main className="flex-1">{children}</main>
+      {!checkout && <>
       <StoreMap s={s} />
       <footer className="bg-header text-header-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
@@ -151,6 +162,7 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         </div>
         <div className="bg-foreground/90 py-4 text-center text-xs text-background/70">© {new Date().getFullYear()} {s?.store_name || cachedStoreName()}, tous droits réservés</div>
       </footer>
+      </>}
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="w-72 p-0 [&>button:first-child]:hidden">
           <SheetHeader className="bg-header p-5 text-header-foreground">
@@ -179,9 +191,8 @@ export function SiteLayout({ children, popup = true }: { children: ReactNode; po
         </button>
       )}
       {s?.whatsapp && (
-        <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp"
-          className={`fixed right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full text-white transition hover:-translate-y-1 ${isProductPage ? "bottom-24" : "bottom-5"}`}
-          style={{ backgroundColor: "#25D366", boxShadow: "0 8px 24px rgba(37,211,102,.45)" }}>
+        <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" aria-label={checkout ? checkoutText.whatsapp : "Discuter sur WhatsApp"}
+          className={`fixed right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-primary-foreground shadow-whatsapp transition hover:-translate-y-1 ${isProductPage ? "bottom-24" : "bottom-5"}`}>
           <WhatsAppIcon className="h-7 w-7" />
         </a>
       )}

@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { TrustCard } from "@/components/admin/TrustCard";
 import { LayoutCard } from "@/components/admin/LayoutCard";
+import { CheckoutSettings } from "@/components/admin/CheckoutSettings";
 
 export const Route = createFileRoute("/admin/settings")({
   component: SettingsPage,
@@ -61,6 +62,7 @@ function SettingsPage() {
         </div>
       </Card>
       <LayoutCard />
+      <CheckoutSettings />
       <TrustCard />
       <PushCard />
       <Card title="Son et notifications des nouvelles commandes">

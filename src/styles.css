@@ -64,6 +64,10 @@
   --color-brand: var(--site-primary, oklch(0.55 0.22 25));
   --color-price: var(--site-price, oklch(0.55 0.22 25));
   --color-review-gold: var(--review-gold);
+  --color-checkout-success: var(--checkout-success);
+  --color-whatsapp: var(--whatsapp);
+  --shadow-whatsapp: 0 8px 24px color-mix(in oklab, var(--whatsapp) 45%, transparent);
+  --shadow-checkout: 0 2px 12px color-mix(in oklab, var(--foreground) 7%, transparent);
   --color-review-verified: var(--review-verified);
   --color-review-verified-bg: var(--review-verified-bg);
   --font-reviews: Arial, Helvetica, sans-serif;
@@ -75,6 +79,8 @@
 }
 
 :root {
+  --checkout-success: oklch(0.58 0.19 145);
+  --whatsapp: oklch(0.72 0.2 145);
   --review-gold: oklch(0.78 0.17 75);
   --review-verified: oklch(0.46 0.15 145);
   --review-verified-bg: oklch(0.96 0.045 145);
@@ -114,6 +120,7 @@
 }
 
 .dark {
+  --checkout-success: oklch(0.78 0.17 145);
   --review-gold: oklch(0.82 0.16 80);
   --review-verified: oklch(0.8 0.15 145);
   --review-verified-bg: oklch(0.24 0.04 145);
@@ -164,6 +171,12 @@
   background-color: var(--site-background, var(--color-background));
   color: var(--site-text, var(--color-foreground));
 }
+
+.checkout-page { font-family: Arial, Helvetica, sans-serif; }
+.checkout-heading, .checkout-product-title { font-family: Arial, Helvetica, sans-serif; }
+.checkout-heading { font-size: 1.25rem; font-weight: 750; line-height: 1.25; }
+.checkout-panel { border-radius: 1rem; background: var(--color-background); box-shadow: var(--shadow-checkout); border: 1px solid var(--color-border); }
+@media (min-width: 640px) { .checkout-heading { font-size: 1.5rem; } }
 
 @keyframes pop-in { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
 @utility animate-pop { animation: pop-in .45s cubic-bezier(.2,.9,.3,1.2) both; }
