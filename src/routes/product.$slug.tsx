@@ -1,4 +1,5 @@
 import { StoreImage } from "@/components/site/StoreImage";
+import { storefrontImage } from "@/lib/storefrontImages";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeLayout, layoutRows } from "@/lib/productLayout";
@@ -68,6 +69,19 @@ function ProductPage() {
     setSpecsOpen(true);
     setDescOpen(false);
     setSel(init);
+  }, [p?.id]);
+
+  // Warm the browser cache with every gallery/variant image so switching colors is instant.
+  useEffect(() => {
+    if (!p) return;
+    const urls = new Set<string>();
+    const isImg = (u?: string) => !!u && !/\.(mp4|webm|mov|m4v|ogg|glb|gltf)(\?|$)/i.test(u);
+    (p.media ?? []).forEach((m) => m.type === "image" && urls.add(m.url));
+    Object.values(p.direction_images ?? {}).forEach((u) => isImg(u as string) && urls.add(u as string));
+    p.fabrics?.forEach((f) => f.colors?.forEach((c) => c.images?.forEach((u) => isImg(u) && urls.add(u))));
+    const run = () => [...urls].forEach((u) => { const im = new Image(); im.decoding = "async"; im.src = storefrontImage(u); });
+    const t = window.setTimeout(run, 300);
+    return () => window.clearTimeout(t);
   }, [p?.id]);
 
   const offer = p ? offers?.find((o) => o.product_id === p.id && isOfferLive(o)) : undefined;
