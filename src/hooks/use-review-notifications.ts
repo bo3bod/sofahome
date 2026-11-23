@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminSettings } from "@/lib/data";
 import { getReviewsSeen, markReviewsSeen, type ReviewAlert } from "@/lib/reviewNotifications";
-import { playOrderSound } from "@/components/admin/OrderNotifier";
+import { playReviewSound } from "@/components/admin/OrderNotifier";
 import { MANAGER_NAME } from "@/lib/brand";
 
 export function useReviewNotifications(userId: string | null) {
@@ -14,8 +14,8 @@ export function useReviewNotifications(userId: string | null) {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const viewing = path.replace(/\/$/, "") === "/admin/reviews";
   const { data: settings } = useAdminSettings(Boolean(userId));
-  const sound = useRef(settings?.notify_sound_url);
-  sound.current = settings?.notify_sound_url;
+  const sound = useRef(settings?.review_sound_url);
+  sound.current = settings?.review_sound_url;
   const queryKey = ["review-notifications", userId];
   const { data: unread } = useQuery({
     queryKey,
@@ -40,7 +40,7 @@ export function useReviewNotifications(userId: string | null) {
     const channel = supabase.channel(`review-alerts-${userId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, (payload) => {
         const review = payload.new as ReviewAlert;
-        playOrderSound(sound.current);
+        playReviewSound(sound.current);
         const title = `${MANAGER_NAME} — Nouvel avis client`;
         const open = () => { navigate({ to: "/admin/reviews" }); };
         toast.success(title, { description: review.name, action: { label: "Voir les avis", onClick: open } });

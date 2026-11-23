@@ -9,7 +9,7 @@ import { normalizeInstagramProfile } from "@/lib/instagram";
 import { Save, MessageCircle, Mail, Store, KeyRound, Bell, Play, Upload, Facebook, Instagram, Youtube } from "lucide-react";
 import { TikTokIcon } from "@/components/site/BrandIcons";
 import { db, useAdminSettings, useInvalidate, uploadMedia } from "@/lib/data";
-import { playOrderSound } from "@/components/admin/OrderNotifier";
+import { playOrderSound, playReviewSound } from "@/components/admin/OrderNotifier";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
@@ -33,8 +33,8 @@ export const Route = createFileRoute("/admin/settings")({
 function SettingsPage() {
   const { data: s } = useAdminSettings();
   const inv = useInvalidate();
-  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null, store_address: "", maps_query: "", google_review_url: "", review_delay_minutes: 60 });
-  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email ?? null, notify_sound_url: s.notify_sound_url ?? null, store_address: s.store_address ?? "", maps_query: s.maps_query ?? "", google_review_url: s.google_review_url ?? "", review_delay_minutes: s.review_delay_minutes ?? 60 }); }, [s]);
+  const [f, setF] = useState({ store_name: "", logo_url: "" as string | null, whatsapp: "", facebook: "", instagram: "", tiktok: "", youtube: "", contact_email: "" as string | null, notify_email: "" as string | null, notify_sound_url: null as string | null, review_sound_url: null as string | null, store_address: "", maps_query: "", google_review_url: "", review_delay_minutes: 60 });
+  useEffect(() => { if (s) setF({ store_name: s.store_name, logo_url: s.logo_url, whatsapp: s.whatsapp, facebook: s.facebook ?? "", instagram: s.instagram ?? "", tiktok: s.tiktok ?? "", youtube: s.youtube ?? "", contact_email: s.contact_email ?? null, notify_email: s.notify_email ?? null, notify_sound_url: s.notify_sound_url ?? null, review_sound_url: s.review_sound_url ?? null, store_address: s.store_address ?? "", maps_query: s.maps_query ?? "", google_review_url: s.google_review_url ?? "", review_delay_minutes: s.review_delay_minutes ?? 60 }); }, [s]);
   const save = async () => {
     const whatsapp = f.whatsapp.replace(/\D/g, "");
     const instagram = normalizeInstagramProfile(f.instagram);
@@ -83,6 +83,27 @@ function SettingsPage() {
               <Button variant="outline" onClick={() => playOrderSound(f.notify_sound_url)}><Play className="h-4 w-4" /> Tester</Button>
               {f.notify_sound_url && <Button variant="ghost" onClick={() => setF({ ...f, notify_sound_url: null })}>Revenir au bip</Button>}
               <Button variant="outline" onClick={async () => { if (!("Notification" in window)) return toast.error("Non supporté sur cet appareil"); const r = await Notification.requestPermission(); r === "granted" ? new Notification("Notifications activées", { body: f.store_name || "SOFAHOME" }) : toast.error("Notifications refusées dans le navigateur"); }}><Bell className="h-4 w-4" /> Activer les notifications</Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+      <Card title="Son des nouveaux avis clients">
+        <div className="flex items-start gap-3">
+          <Bell className="mt-1 h-6 w-6 text-primary" />
+          <div className="flex-1 space-y-3 text-sm">
+            <p className="text-muted-foreground">Ce son est joué à l'arrivée d'un nouvel avis, distinct du son des commandes.</p>
+            <div>Son actuel : <b>{f.review_sound_url ? "Personnalisé" : "Carillon par défaut"}</b></div>
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 hover:bg-muted">
+                <Upload className="h-4 w-4" /> Choisir un son depuis l'appareil
+                <input type="file" accept="audio/*" className="hidden" onChange={async (e) => {
+                  const file = e.target.files?.[0]; if (!file) return;
+                  try { const m = await uploadMedia(file); setF((x) => ({ ...x, review_sound_url: m.url })); toast.success("Son chargé — pensez à Enregistrer"); }
+                  catch (err: any) { toast.error(err.message ?? "Échec"); }
+                }} />
+              </label>
+              <Button variant="outline" onClick={() => playReviewSound(f.review_sound_url)}><Play className="h-4 w-4" /> Tester</Button>
+              {f.review_sound_url && <Button variant="ghost" onClick={() => setF({ ...f, review_sound_url: null })}>Revenir au son par défaut</Button>}
             </div>
           </div>
         </div>

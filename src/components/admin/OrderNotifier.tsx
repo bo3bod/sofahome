@@ -23,6 +23,29 @@ function defaultBeep() {
   } catch {}
 }
 
+/** Son par défaut des avis : deux notes montantes, différent du bip des commandes. */
+function defaultReviewChime() {
+  try {
+    const ctx = new AudioContext();
+    [[0, 660], [0.18, 990]].forEach(([t, f]) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.35, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.35);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.35);
+    });
+  } catch {}
+}
+
+export function playReviewSound(url?: string | null) {
+  if (!url) return defaultReviewChime();
+  new Audio(url).play().catch(defaultReviewChime);
+}
+
 export function playOrderSound(url?: string | null) {
   if (!url) return defaultBeep();
   new Audio(url).play().catch(defaultBeep);

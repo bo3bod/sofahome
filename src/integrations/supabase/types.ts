@@ -461,6 +461,7 @@ export type Database = {
           notify_sound_url: string | null
           product_layout: Json | null
           review_delay_minutes: number
+          review_sound_url: string | null
           store_address: string | null
           store_name: string
           theme: Json
@@ -485,6 +486,7 @@ export type Database = {
           notify_sound_url?: string | null
           product_layout?: Json | null
           review_delay_minutes?: number
+          review_sound_url?: string | null
           store_address?: string | null
           store_name?: string
           theme?: Json
@@ -509,6 +511,7 @@ export type Database = {
           notify_sound_url?: string | null
           product_layout?: Json | null
           review_delay_minutes?: number
+          review_sound_url?: string | null
           store_address?: string | null
           store_name?: string
           theme?: Json

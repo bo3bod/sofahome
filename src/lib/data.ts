@@ -31,6 +31,7 @@ export type Settings = {
   notify_email?: string | null;
   review_delay_minutes?: number;
   notify_sound_url?: string | null;
+  review_sound_url?: string | null;
   trust_title?: string | null;
   product_layout?: import("./productLayout").ProductLayout | null;
   trust_items?: { icon: string; title: string; text: string }[] | null;
