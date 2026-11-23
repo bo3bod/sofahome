@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, ShoppingCart, Truck, Check } from "lucide-react";
 import { orderNo } from "@/lib/pricing";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { InstallButton } from "@/components/site/InstallButton";
@@ -27,7 +27,14 @@ function ThankYou() {
   useEffect(() => { if (id) rememberOrder(id); }, [id]);
   return (
     <SiteLayout popup={false}>
-      <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-24 text-center animate-fade-up">
+      <nav aria-label="Étapes" className="relative mx-auto mt-6 grid max-w-2xl grid-cols-3 px-3 text-center">
+        <div className="absolute left-[16.67%] right-[16.67%] top-5 h-0.5 bg-brand" />
+        {[{ label: "Panier", Icon: ShoppingCart }, { label: "Informations", Icon: Truck }, { label: "Confirmation", Icon: Check }].map(({ label, Icon }, i) => <div key={label} className="relative min-w-0 px-1" aria-current={i === 2 ? "step" : undefined}>
+          <span className={`mx-auto mb-2 grid h-10 w-10 place-items-center rounded-full ${i === 2 ? "bg-brand text-primary-foreground" : "bg-accent text-brand"}`}><Icon className="h-5 w-5" /></span>
+          <span className={`block text-sm sm:text-base ${i === 2 ? "font-bold text-brand" : "text-muted-foreground"}`}>{label}</span>
+        </div>)}
+      </nav>
+      <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-12 text-center animate-fade-up">
         <div className="rounded-full bg-accent p-5"><CheckCircle2 className="h-16 w-16 text-brand" /></div>
         <h1 className="mt-6 font-display text-4xl font-bold">Merci !</h1>
         <p className="mt-3 text-muted-foreground">Votre commande a bien été reçue. Nous vous contacterons rapidement pour confirmer la livraison. Paiement à la livraison.</p>
