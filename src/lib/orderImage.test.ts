@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderImage, orderSelectionKey } from "./orderImage";
+import { adminOrderAppearance, orderImage, orderSelectionKey, orderVariantSnapshot } from "./orderImage";
 
 const product = {
   media: [{ type: "image" as const, url: "base.jpg" }],
@@ -32,5 +32,30 @@ describe("ordered color snapshot", () => {
     expect(orderImage(duplicateLabels, { Tissu: "Velours", Couleur: "Couleur" }, 1)).toBe("vert.jpg");
     expect(orderImage(duplicateLabels, { Tissu: "Velours", Couleur: "Couleur" }, 0)).toBe("rouge.jpg");
     expect(orderSelectionKey("sofa", { Couleur: "Couleur" }, 0)).not.toBe(orderSelectionKey("sofa", { Couleur: "Couleur" }, 1));
+  });
+  it("retains the exact name, original image, real variant ID and product fallback", () => {
+    const catalog = { ...product, fabrics: [{ name: "Velours", colors: [{ id: "color-vert", label: "Vert", images: ["vert-original.jpg"] }] }] };
+    expect(orderVariantSnapshot(catalog, { Tissu: "Velours", Couleur: "Vert" }, 0)).toEqual({ variant_snapshot_version: 1, variant_id: "color-vert", color_name: "Vert", color_image_url: "vert-original.jpg", product_image_url: "base.jpg" });
+  });
+  it("does not replace the purchased snapshot when the current catalog changes", () => {
+    const snapshot = orderVariantSnapshot(product, { Tissu: "Velours", Couleur: "Vert" });
+    const changed = { ...product, fabrics: [{ name: "Velours", colors: [{ label: "Vert", images: ["new-vert.jpg"] }] }] };
+    expect(adminOrderAppearance(snapshot, changed).image).toBe("velours-vert.jpg");
+  });
+  it("uses the main product fallback when the chosen color has no photo, not another option's photo", () => {
+    const catalog = { ...product, fabrics: [{ name: "Velours", colors: [{ label: "Vert", images: [] }] }] };
+    const snapshot = orderVariantSnapshot(catalog, { Tissu: "Velours", Couleur: "Vert", Composition: "Mousse" });
+    expect(snapshot.color_image_url).toBeNull();
+    expect(orderImage(catalog, { Tissu: "Velours", Couleur: "Vert", Composition: "Mousse" })).toBe("base.jpg");
+    expect(adminOrderAppearance(snapshot).image).toBe("base.jpg");
+  });
+  it("recovers a historic color only from an unambiguous fabric/color match", () => {
+    expect(adminOrderAppearance({ image: "base.jpg", options: { Tissu: "Bouclé", Couleur: "Rouge" } }, product).image).toBe("boucle-rouge.jpg");
+    const duplicates = { ...product, fabrics: [{ name: "Velours", colors: [{ label: "Couleur", images: ["red.jpg"] }, { label: "Couleur", images: ["green.jpg"] }] }] };
+    expect(adminOrderAppearance({ image: "historic.jpg", options: { Tissu: "Velours", Couleur: "Couleur" } }, duplicates).image).toBe("historic.jpg");
+  });
+  it("recovers by stable variant ID without guessing from a historic index", () => {
+    const catalog = { ...product, fabrics: [{ name: "Velours", colors: [{ id: "green-id", label: "Couleur", images: ["green.jpg"] }] }] };
+    expect(adminOrderAppearance({ image: "base.jpg", variant_id: "green-id", options: { Couleur: "Couleur" } }, catalog).image).toBe("green.jpg");
   });
 });

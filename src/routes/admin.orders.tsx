@@ -16,6 +16,8 @@ import { Input } from "@/components/ui/input";
 import { markOrdersSeen } from "@/components/admin/OrderNotifier";
 import { useOrderHelpers } from "@/components/admin/orderActions";
 import { STATUSES, StatusBadge } from "@/components/admin/status";
+import { OrderItemAppearance } from "@/components/admin/OrderItemAppearance";
+import type { Product } from "@/lib/data";
 
 export const Route = createFileRoute("/admin/orders")({
   validateSearch: (search: Record<string, unknown>): { order_id?: string } => ({ order_id: notificationOrderId(search.order_id) }),
@@ -39,6 +41,16 @@ function Orders() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Order | null>(null);
+  const legacyProductIds = [...new Set((open?.items ?? []).filter((item) => item.variant_snapshot_version !== 1 && !item.color_image_url).map((item) => String(item.product_id)))];
+  const { data: legacyProducts = [] } = useQuery<Product[]>({
+    queryKey: ["orders", "legacy-variant-products", legacyProductIds],
+    enabled: legacyProductIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await db.from("products").select("id,media,fabrics,variant_groups").in("id", legacyProductIds);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   useEffect(() => {
     if (!order_id) { setOpen(null); return; }
     setOpen(null);
@@ -170,13 +182,7 @@ function Orders() {
                   <Button variant="outline" className="w-full min-w-0 px-2" onClick={() => printOrder(open)}><Printer className="h-4 w-4" /> Imprimer</Button>
                 </div>
                 <div className="divide-y rounded-xl border">
-                  {open.items.map((i: any, k: number) => (
-                    <div key={k} className="flex min-w-0 gap-3 p-3">
-                      {i.image && <img src={i.image} alt="" className="h-14 w-14 rounded-md object-cover" />}
-                      <div className="min-w-0 flex-1"><div className="break-words font-semibold">{i.title} × {i.qty}</div><div className="text-xs text-muted-foreground">{Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ")}</div></div>
-                      <b className="shrink-0 whitespace-nowrap">{formatMAD(i.price * i.qty)}</b>
-                    </div>
-                  ))}
+                  {open.items.map((i: any, k: number) => <OrderItemAppearance key={k} item={i} product={legacyProducts.find((p) => p.id === i.product_id)} />)}
                 </div>
                 <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="whitespace-nowrap text-primary">{formatMAD(open.total)}</span></div>
                 <div className="space-y-2">

@@ -1,4 +1,5 @@
 # Current fixes
+- [ ] Save explicit color/name/image/fallback snapshots and display a zoomable color thumbnail beside the name in admin; recover legacy images only from unambiguous catalog matches and verify a new order on mobile/desktop.
 - [x] Preserve exact selected color images, including identical swatch labels, with a catalog-validated color index; signed-in admin rendered the selected second velour image, total 8490 MAD unchanged. Both test orders and temporary roles removed.
 - [x] Repair Purchase cancellation by private-receipt navigation; persisted server response, bounded SDK wait and cross-tab destination deduplication verified. Owner reconfirmed registration semantics; 35 tests pass, real order called official Pixel Purchase once with 8490 MAD, no page errors.
 - [ ] Verify Meta transmission/Events Manager receipt and published-domain behavior: no Meta browser transmission observed on localhost and no connected Meta account; requires provider access and publication/live-domain check.

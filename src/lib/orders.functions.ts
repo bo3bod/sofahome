@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { computePrice } from "./pricing";
-import { orderImage } from "./orderImage";
+import { orderImage, orderVariantSnapshot } from "./orderImage";
 
 type Input = {
   customer_name: string;
@@ -46,7 +46,7 @@ export const createOrder = createServerFn({ method: "POST" })
       if (!p) throw new Error("Produit introuvable");
       const offer = (offers ?? []).find((o: any) => o.product_id === p.id);
       const price = computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], i.options);
-      return { product_id: p.id, title: p.title, qty: i.qty, price, options: i.options, image: orderImage(p, i.options, i.fabric_color_index), ...(i.fabric_color_index !== undefined ? { fabric_color_index: i.fabric_color_index } : {}) };
+      return { product_id: p.id, title: p.title, qty: i.qty, price, options: i.options, image: orderImage(p, i.options, i.fabric_color_index), ...orderVariantSnapshot(p, i.options, i.fabric_color_index), ...(i.fabric_color_index !== undefined ? { fabric_color_index: i.fabric_color_index } : {}) };
     });
     const total = items.reduce((s: number, x: any) => s + x.price * x.qty, 0);
     const { data: order, error: e2 } = await sb
