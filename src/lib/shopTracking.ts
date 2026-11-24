@@ -23,7 +23,7 @@ export function loadTrackingScript(src: string, body = false) {
   if (hasScript(src)) return;
   const script = document.createElement('script'); script.async = true; script.src = src; script.dataset['sofaTracking'] = 'true';
   script.onerror = () => window.dispatchEvent(new CustomEvent('tracking-status', { detail: { source: new URL(src).hostname, status: 'Erreur de chargement' } }));
-  script.onload = () => window.dispatchEvent(new CustomEvent('tracking-status', { detail: { source: new URL(src).hostname, status: 'Script chargé — réception non vérifiée' } }));
+  script.onload = () => { script.dataset['sofaTrackingLoaded'] = 'true'; window.dispatchEvent(new CustomEvent('tracking-status', { detail: { source: new URL(src).hostname, status: 'Script chargé — réception non vérifiée' } })); };
   (body ? document.body : document.head).appendChild(script);
 }
 export function initPixel(id: string) {
@@ -56,11 +56,11 @@ export function initGoogle(id: string) {
 }
 function alreadySent(key: string, purchase: boolean) {
   if (sent.has(key)) return true;
-  try { return purchase && sessionStorage.getItem(`sofa:tracking:${key}`) === 'sent'; } catch { return false; }
+  try { return purchase && (localStorage.getItem(`sofa:tracking:${key}`) === 'sent' || sessionStorage.getItem(`sofa:tracking:${key}`) === 'sent'); } catch { return false; }
 }
 function remember(key: string, purchase: boolean) {
   sent.add(key);
-  if (purchase) try { sessionStorage.setItem(`sofa:tracking:${key}`, 'sent'); } catch { /* In-memory dedupe remains available. */ }
+  if (purchase) try { localStorage.setItem(`sofa:tracking:${key}`, 'sent'); sessionStorage.setItem(`sofa:tracking:${key}`, 'sent'); } catch { /* In-memory dedupe remains available. */ }
 }
 // No customer data, queries or private referrers are included.
 export async function trackShopEvent(name: ShopEvent, params: Record<string, unknown> = {}, id?: string) {
@@ -111,3 +111,32 @@ export async function trackShopEvent(name: ShopEvent, params: Record<string, unk
   }
 }
 export function safelyTrack(name: ShopEvent, params: Record<string, unknown> = {}, id?: string) { void trackShopEvent(name, params, id).catch(() => {}); }
+
+type ConfirmedOrder = {
+  id: string;
+  status: string;
+  total: number;
+  items: { product_id: string; title: string; price: number; qty: number }[];
+};
+
+/** Only call with the persisted createOrder response, never cart/form data. */
+export async function trackConfirmedPurchase(order: ConfirmedOrder): Promise<void> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(order.id) ||
+      !['new', 'confirmed', 'packed', 'shipped', 'delivered'].includes(order.status) ||
+      typeof order.total !== 'number' || !Number.isFinite(order.total) || order.total < 0 || !order.items.length) return;
+  await trackShopEvent('Purchase', {
+    content_ids: order.items.map(i => i.product_id), currency: 'MAD', value: order.total,
+    transaction_id: order.id,
+    items: order.items.map(i => ({ item_id: i.product_id, item_name: i.title, price: i.price, quantity: i.qty })),
+  }, `order:${order.id}`);
+  // Let the SDK consume its queue before the private receipt revokes/unloads tags.
+  // A blocked/slow provider must never leave the customer stuck in checkout.
+  if (settings.test_mode) return;
+  const pending = Array.from(document.querySelectorAll<HTMLScriptElement>('script[data-sofa-tracking]'))
+    .filter(script => script.dataset['sofaTrackingLoaded'] !== 'true');
+  await Promise.all(pending.map(script => new Promise<void>(resolve => {
+    const done = () => { clearTimeout(timer); script.removeEventListener('load', done); script.removeEventListener('error', done); resolve(); };
+    const timer = setTimeout(done, 2500);
+    script.addEventListener('load', done, { once: true }); script.addEventListener('error', done, { once: true });
+  })));
+}

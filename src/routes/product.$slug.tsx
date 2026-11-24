@@ -124,7 +124,7 @@ function ProductPage() {
     }
   };
 
-  const item = { product_id: p.id, slug: p.slug, title: p.title, image: arImage, price, qty, options: sel };
+  const item = { product_id: p.id, slug: p.slug, title: p.title, image: arImage, price, qty, options: sel, ...(colorIdx >= 0 && sel[COLOR] ? { fabric_color_index: colorIdx } : {}) };
 
   return (
     <SiteLayout popup={false}>

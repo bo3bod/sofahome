@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../lib/consent', () => ({ canTrack: vi.fn().mockResolvedValue(true), readChoice: vi.fn().mockReturnValue(null) }));
 import { canTrack, readChoice } from '../lib/consent';
-import { guardTrackingNavigation, initGoogle, loadTrackingScript, setTrackingSettings, trackShopEvent } from '../lib/shopTracking';
+import { guardTrackingNavigation, initGoogle, loadTrackingScript, setTrackingSettings, trackShopEvent, trackConfirmedPurchase } from '../lib/shopTracking';
 import { EMPTY_TRACKING } from '../lib/trackingSettings';
 describe('shop tracking', () => {
- beforeEach(() => { vi.mocked(canTrack).mockResolvedValue(true); vi.mocked(readChoice).mockReturnValue(null); document.querySelectorAll('script').forEach(el => el.remove()); delete window.fbq; delete window.gtag; window.dataLayer = []; sessionStorage.clear(); window.history.replaceState({}, '', '/'); setTrackingSettings({ ...EMPTY_TRACKING, meta_id: '123456789', meta_enabled: true, test_mode: false }); });
+ beforeEach(() => { vi.mocked(canTrack).mockResolvedValue(true); vi.mocked(readChoice).mockReturnValue(null); document.querySelectorAll('script').forEach(el => el.remove()); delete window.fbq; delete window.gtag; window.dataLayer = []; sessionStorage.clear(); localStorage.clear(); window.history.replaceState({}, '', '/'); setTrackingSettings({ ...EMPTY_TRACKING, meta_id: '123456789', meta_enabled: true, test_mode: false }); });
  it('sends an outcome only once with a stable event ID', async () => { await trackShopEvent('Purchase', { currency: 'MAD', value: 3000 }, 'order-test-unique'); await trackShopEvent('Purchase', { currency: 'MAD', value: 3000 }, 'order-test-unique'); const purchases = window.fbq?.queue.filter(args => args[2] === 'Purchase') ?? []; expect(purchases).toHaveLength(1); expect(purchases[0]?.[3]).toMatchObject({ currency: 'MAD', value: 3000 }); expect(purchases[0]?.[4]).toEqual({ eventID: 'order-test-unique' }); });
  it('does not load Meta or send events when consent is denied', async () => { vi.mocked(canTrack).mockResolvedValue(false); await trackShopEvent('AddToCart', {}, 'denied-event'); expect(window.fbq).toBeUndefined(); expect(document.querySelector('script[data-sofa-tracking]')).toBeNull(); });
  it('test mode does not load tracking providers', async () => { setTrackingSettings({ ...EMPTY_TRACKING, meta_id: '123456789', meta_enabled: true }); await trackShopEvent('PageView', {}, 'test-local'); expect(window.fbq).toBeUndefined(); expect(document.querySelector('script[data-sofa-tracking]')).toBeNull(); });
@@ -38,4 +38,30 @@ describe('shop tracking', () => {
  it('never loads tags or sends events on private order or admin URLs', async () => { for (const path of ['/admin/orders', '/suivi/order-secret', '/thank-you']) { window.history.replaceState({}, '', path); await trackShopEvent('PageView', {}, path); } expect(document.scripts).toHaveLength(0); expect(window.fbq).toBeUndefined(); });
  it('blocks Google automatic hits before navigating to a private receipt', () => { setTrackingSettings({ ...EMPTY_TRACKING, ga4_enabled: true, ga4_id: 'G-PRIVATE123', test_mode: false }); initGoogle('G-PRIVATE123'); guardTrackingNavigation('/thank-you'); expect((window as unknown as Record<string,unknown>)['ga-disable-G-PRIVATE123']).toBe(true); guardTrackingNavigation('/'); expect((window as unknown as Record<string,unknown>)['ga-disable-G-PRIVATE123']).toBe(false); });
  it('keeps GTM exclusive even for an invalid mixed runtime configuration', async () => { setTrackingSettings({ ...EMPTY_TRACKING, gtm_enabled: true, gtm_id: 'GTM-AUDIT123', meta_enabled: true, meta_id: '1697203535474283', ga4_enabled: true, ga4_id: 'G-AUDIT123', test_mode: false }); await trackShopEvent('AddToCart', { currency: 'MAD', value: 3000 }, 'gtm-cart'); expect(window.fbq).toBeUndefined(); expect(document.scripts).toHaveLength(0); expect(window.dataLayer).toEqual([ { ecommerce: null }, expect.objectContaining({ event: 'AddToCart', ecommerce: { currency: 'MAD', value: 3000 } }) ]); });
+ it('keeps Purchase deduplication across a new tab and module remount', async () => {
+   await trackShopEvent('Purchase', { currency: 'MAD', value: 4490 }, 'persisted-order');
+   sessionStorage.clear(); delete window.fbq;
+   vi.resetModules();
+   const fresh = await import('../lib/shopTracking');
+   fresh.setTrackingSettings({ ...EMPTY_TRACKING, meta_id: '123456789', meta_enabled: true, test_mode: false });
+   await fresh.trackShopEvent('Purchase', { currency: 'MAD', value: 4490 }, 'persisted-order');
+   expect(window.fbq).toBeUndefined();
+ });
+ it('rejects cancelled, pending, failed and invalid order responses', async () => {
+   for (const status of ['cancelled', 'pending', 'failed', 'invalid']) await trackConfirmedPurchase({ id: '00000000-0000-0000-0000-000000000001', status, total: 4490, items: [{ product_id: 'sofa', title: 'Canapé', qty: 1, price: 4490 }] });
+   expect(window.fbq).toBeUndefined(); expect(document.scripts).toHaveLength(0);
+ });
+ it('waits for Purchase consent and SDK processing before private receipt navigation', async () => {
+   let permit: ((value: boolean) => void) | undefined;
+   const permission = new Promise<boolean>(resolve => { permit = resolve; });
+   vi.mocked(canTrack).mockReturnValue(permission);
+   const result = trackConfirmedPurchase({ id: '00000000-0000-0000-0000-000000000002', status: 'new', total: 4490, items: [{ product_id: 'sofa', title: 'Canapé', qty: 1, price: 4490 }] });
+   expect(window.fbq).toBeUndefined(); permit?.(true);
+   await vi.waitFor(() => expect(document.querySelector('script[data-sofa-tracking]')).not.toBeNull());
+   expect(window.fbq?.queue.find(a => a[2] === 'Purchase')?.[3]).toMatchObject({ currency: 'MAD', value: 4490 });
+   document.querySelector('script[data-sofa-tracking]')?.dispatchEvent(new Event('load'));
+   await result;
+   guardTrackingNavigation('/thank-you');
+   expect(window.fbq?.queue.filter(a => a[2] === 'Purchase')).toHaveLength(1);
+ });
 });

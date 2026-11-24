@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { safelyTrack } from "./shopTracking";
+import { orderSelectionKey } from "./orderImage";
 
 export type CartItem = {
   key: string;
@@ -10,6 +11,7 @@ export type CartItem = {
   price: number;
   qty: number;
   options: Record<string, string>;
+  fabric_color_index?: number;
 };
 
 type Ctx = {
@@ -37,7 +39,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("cart", JSON.stringify(next));
   };
   const add: Ctx["add"] = (i) => {
-    const key = i.product_id + JSON.stringify(i.options);
+    const key = orderSelectionKey(i.product_id, i.options, i.fabric_color_index);
     const ex = items.find((x) => x.key === key);
     save(ex ? items.map((x) => (x.key === key ? { ...x, qty: x.qty + i.qty } : x)) : [...items, { ...i, key }]);
     safelyTrack("AddToCart", { content_ids: [i.product_id], content_type: "product", currency: "MAD", value: i.price * i.qty, num_items: i.qty, items: [{ item_id: i.product_id, item_name: i.title, price: i.price, quantity: i.qty }] });

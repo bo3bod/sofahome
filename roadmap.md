@@ -1,3 +1,7 @@
+# Current fixes
+- [ ] Preserve the customer's exact selected color image in orders and verify administrator readback without changing pricing or other workflows.
+- [ ] Inspect and repair Meta Purchase tracking per the uploaded brief; verify confirmed-order semantics, persistent deduplication and provider receipt where accessible.
+
 # Checkout presentation
 - [x] Match supplied checkout reference on mobile and desktop, with typed city and Adresse field; checked at 320, 390, 768 and 1280px without overflow.
 - [x] Provide editable checkout logo and all checkout copy in existing administrator settings; signed-in save/reload and public readback verified, original text restored and temporary admin role removed.

@@ -13,10 +13,12 @@
 - Checkout presentation and editable copy live in settings.theme.checkout, exposed through the existing public settings projection; preserve order submission and server pricing independently of presentation.
 - Tracking configuration uses a separate admin-RLS table and public fixed-field RPC; its database trigger and shared client validator permit only approved external script tags to avoid arbitrary executable HTML.
 - One root tracking runtime gates every tag/event through the shared consent module, suppresses private/admin URLs and keeps GTM exclusive of direct tags; Purchase fires only after createOrder succeeds using its server-computed total and stable order event ID.
-- Tracking deduplication is destination-specific, with same-tab Purchase persistence; saved measurement destinations are applied only by a role-checked server function without returning secret values.
+- Tracking deduplication is destination-specific, with persistent cross-tab Purchase markers (legacy session markers retained); saved measurement destinations are applied only by a role-checked server function without returning secret values.
+- Checkout awaits consent-gated trackConfirmedPurchase from the persisted order response and a bounded SDK queue flush before private-receipt navigation, preventing cancellation by receipt privacy guards.
 - Storefront reads go through `src/lib/data.ts` hooks with the browser client; admin writes use the same client guarded by RLS `has_role(admin)` — no separate admin API needed.
 - Public settings use the fixed-field storefront_settings RPC; private settings use a separate short-lived admin query cache under existing admin RLS, so notification details cannot leak through storefront reads. Public offers are live-only, homepage sections active-only, and sliders must belong to an active slider section; admin ALL policies preserve management of hidden records.
 - Orders are created only via the `createOrder` server function, which recomputes prices server-side (`src/lib/pricing.ts`) so clients can't set totals.
+- Order item images are snapshotted from catalog data via orderImage, prioritizing the chosen fabric/color over generic media so admin details retain the purchased appearance.
 - The `media` bucket is private (workspace blocks public buckets); uploads store long-lived signed URLs in jsonb columns.
 - Storefront images use StoreImage with immutable CDN display/thumbnail derivatives keyed to original media paths; retain original uploads and fall back to them on errors so product records and private storage stay unchanged.
 - Site colors live in the `settings` row and are applied as CSS variables in `SiteLayout`; components use the `header`/`brand`/`price` tokens, never hardcoded colors.

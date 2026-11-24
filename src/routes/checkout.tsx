@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 import { formatMAD } from "@/lib/pricing";
 import { useSettings, useProducts, btnStyle } from "@/lib/data";
 import { createOrder } from "@/lib/orders.functions";
-import { trackShopEvent } from "@/lib/shopTracking";
+import { trackConfirmedPurchase } from "@/lib/shopTracking";
 import { checkoutCopy } from "@/lib/checkoutCopy";
 import { StoreImage } from "@/components/site/StoreImage";
 import { Check, Headset, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
@@ -37,8 +37,8 @@ function Checkout() {
   const submit = async (cu: Customer) => {
     setBusy(true);
     try {
-      const r = await createOrder({ data: { ...cu, source: "site", items: c.items.map((i) => ({ product_id: i.product_id, qty: i.qty, options: i.options })) } });
-      void trackShopEvent("Purchase", { content_ids: r.items.map((i: { product_id: string }) => i.product_id), currency: "MAD", value: r.total, transaction_id: r.id, items: r.items.map((i: { product_id: string; title: string; price: number; qty: number }) => ({ item_id: i.product_id, item_name: i.title, price: i.price, quantity: i.qty })) }, `order:${r.id}`).catch(() => {});
+      const r = await createOrder({ data: { ...cu, source: "site", items: c.items.map((i) => ({ product_id: i.product_id, qty: i.qty, options: i.options, ...(i.fabric_color_index !== undefined ? { fabric_color_index: i.fabric_color_index } : {}) })) } });
+      await trackConfirmedPurchase(r).catch(() => {});
       await nav({ to: "/thank-you", search: { id: r.id } });
       c.clear();
     } catch (e: any) {
