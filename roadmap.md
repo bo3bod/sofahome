@@ -1,6 +1,7 @@
 # Current fixes
-- [ ] Preserve the customer's exact selected color image in orders and verify administrator readback without changing pricing or other workflows.
-- [ ] Inspect and repair Meta Purchase tracking per the uploaded brief; verify confirmed-order semantics, persistent deduplication and provider receipt where accessible.
+- [x] Preserve exact selected color images, including identical swatch labels, with a catalog-validated color index; signed-in admin rendered the selected second velour image, total 8490 MAD unchanged. Both test orders and temporary roles removed.
+- [x] Repair Purchase cancellation by private-receipt navigation; persisted server response, bounded SDK wait and cross-tab destination deduplication verified. Owner reconfirmed registration semantics; 35 tests pass, real order called official Pixel Purchase once with 8490 MAD, no page errors.
+- [ ] Verify Meta transmission/Events Manager receipt and published-domain behavior: no Meta browser transmission observed on localhost and no connected Meta account; requires provider access and publication/live-domain check.
 
 # Checkout presentation
 - [x] Match supplied checkout reference on mobile and desktop, with typed city and Adresse field; checked at 320, 390, 768 and 1280px without overflow.
