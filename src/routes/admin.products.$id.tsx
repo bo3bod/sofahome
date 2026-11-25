@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Plus, Trash2, Save, ArrowLeft, ImagePlus, ChevronDown } from "lucide-react";
 import { useSortable, Grip } from "@/components/admin/useSortable";
 import { db, useProducts, useSettings, useInvalidate, slugify, uploadMedia, type Product, type Media, type Fabric } from "@/lib/data";
-import type { VariantGroup } from "@/lib/pricing";
+import type { VariantGroup, VariantValue } from "@/lib/pricing";
 import { Card, Field, MediaUploader } from "@/components/admin/fields";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -324,6 +324,7 @@ function FabricColors({ f, onColors }: { f: Fabric; onColors: (c: Fabric["colors
             <Field label="Image dans l’emplacement vidéo">
               <MediaUploader accept="image/*" multiple={false} value={c.banner_image_url ? [{ url: c.banner_image_url, type: "image" }] : []} onChange={(m) => uc({ banner_image_url: m.find((x) => x.type === "image")?.url ?? null })} label={c.banner_image_url ? "Remplacer l’image" : "Ajouter une image"} />
             </Field>
+            <ColorPieces value={c.piece_options} onChange={(piece_options) => uc({ piece_options })} />
           </div>
         );
       })}
@@ -349,6 +350,26 @@ function FabricGroup({ f, sort, onName, onColors, onDelete }: { f: Fabric; sort:
       {open && <div className="mt-3"><FabricColors f={f} onColors={onColors} /></div>}
     </div>
   );
+}
+
+function ColorPieces({ value, onChange }: { value: VariantValue[] | undefined; onChange: (values: VariantValue[] | undefined) => void }) {
+  return <div className="min-w-0 space-y-3 border-t pt-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h4 className="text-sm font-bold">Nombre de pièces — cette couleur</h4>
+      {value === undefined ? <Button size="sm" variant="outline" onClick={() => onChange([1, 2, 3].map((n) => ({ label: `${n} pièce${n > 1 ? "s" : ""}`, price: null })))}><Plus /> Nombre de pièces</Button> : <Button size="sm" variant="ghost" onClick={() => onChange(undefined)}>Utiliser les options du produit</Button>}
+    </div>
+    {value?.map((v, i) => {
+      const update = (patch: Partial<VariantValue>) => onChange(value.map((x, j) => j === i ? { ...x, ...patch } : x));
+      return <div key={i} className="grid min-w-0 items-end gap-2 sm:grid-cols-[64px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <VariantImage value={v.image} onChange={(image) => { if (image) update({ image }); else { const { image: removed, ...rest } = v; onChange(value.map((x, j) => j === i ? rest : x)); } }} />
+        <Field label="Nombre de pièces"><Input value={v.label} onChange={(e) => update({ label: e.target.value })} /></Field>
+        <Field label="Prix MAD"><Input type="number" value={v.price ?? ""} onChange={(e) => update({ price: e.target.value === "" ? null : Number(e.target.value) })} /></Field>
+        <Field label="Taille"><Input value={v.size ?? ""} onChange={(e) => update({ size: e.target.value })} placeholder="200×90 cm" /></Field>
+        <Button size="icon" variant="ghost" aria-label={`Supprimer ${v.label}`} className="text-destructive" onClick={() => onChange(value.filter((_, j) => j !== i))}><Trash2 /></Button>
+      </div>;
+    })}
+    {value !== undefined && <Button size="sm" variant="outline" onClick={() => onChange([...value, { label: `${value.length + 1} pièces`, price: null }])}><Plus /> Ajouter une option</Button>}
+  </div>;
 }
 
 function FabricsEditor({ value, onChange, extra }: { value: Fabric[]; onChange: (f: Fabric[]) => void; extra?: React.ReactNode }) {

@@ -21,7 +21,7 @@ import { ProductFAQ } from "@/components/site/ProductFAQ";
 import { Button } from "@/components/ui/button";
 import { productRating } from "@/lib/productRating";
 import { productBannerMedia } from "@/lib/productBannerMedia";
-import { initialProductSelection, selectFabric } from "@/lib/productSelection";
+import { initialProductSelection, selectFabric, productVariantGroups, resetPieceSelection, PIECES } from "@/lib/productSelection";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -78,38 +78,42 @@ function ProductPage() {
     const isImg = (u?: string) => !!u && !/\.(mp4|webm|mov|m4v|ogg|glb|gltf)(\?|$)/i.test(u);
     (p.media ?? []).forEach((m) => m.type === "image" && urls.add(m.url));
     Object.values(p.direction_images ?? {}).forEach((u) => isImg(u as string) && urls.add(u as string));
-    p.fabrics?.forEach((f) => f.colors?.forEach((c) => c.images?.forEach((u) => isImg(u) && urls.add(u))));
+    p.fabrics?.forEach((f) => f.colors?.forEach((c) => { c.images?.forEach((u) => isImg(u) && urls.add(u)); c.piece_options?.forEach((v) => { if (v.image && isImg(v.image)) urls.add(v.image); }); }));
     const run = () => [...urls].forEach((u) => { const im = new Image(); im.decoding = "async"; im.src = storefrontImage(u); });
     const t = window.setTimeout(run, 300);
     return () => window.clearTimeout(t);
   }, [p?.id]);
 
   const offer = p ? offers?.find((o) => o.product_id === p.id && isOfferLive(o)) : undefined;
-  const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], sel) : 0), [p, sel, offer]);
+  const groups = p ? productVariantGroups(p, sel, colorIdx) : [];
+  const price = useMemo(() => (p ? computePrice(offer ? offer.price : p.price, productVariantGroups(p, sel, colorIdx), sel) : 0), [p, sel, offer, colorIdx]);
   if (isLoading) return <SiteLayout popup={false}><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2"><Skeleton className="aspect-square rounded-2xl" /><Skeleton className="h-96" /></div></SiteLayout>;
   if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">Produit introuvable. <Link to="/" className="text-brand">Accueil</Link></div></SiteLayout>;
 
   const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
   const color = sel[COLOR] ? fabric?.colors[colorIdx] : undefined;
+  const pieceImage = color?.piece_options?.find((v) => v.label === sel[PIECES])?.image;
   const colorImgs = (color?.images ?? []).map((url) => ({ url, type: (/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image") as "video" | "image" }));
   const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !(p.media ?? []).some((m) => m.url === u) && !colorImgs.some((c) => c.url === u)) : [];
   const dirMedia = dirImgs.map((url) => ({ url, type: "image" as const }));
   const modelItems = (p.media ?? []).filter((m) => m.type === "model");
-  const allMedia = colorImgs.length ? [...colorImgs, ...dirMedia, ...modelItems] : [...(p.media ?? []), ...dirMedia];
+  const baseMedia = colorImgs.length ? [...colorImgs, ...dirMedia, ...modelItems] : [...(p.media ?? []), ...dirMedia];
+  const allMedia = pieceImage ? [{ url: pieceImage, type: "image" as const }, ...baseMedia.filter((m) => m.url !== pieceImage)] : baseMedia;
   const bannerMedia = productBannerMedia(p.media ?? [], color);
   const media = allMedia.filter((m) => m.type !== "video");
   const bundle = (p.bundle_ids ?? []).map((id) => all.find((x) => x.id === id)).filter(Boolean) as typeof all;
   const related = (p.related_ids ?? []).map((id) => all.find((x) => x.id === id && x.active)).filter(Boolean) as typeof all;
   const off = p.compare_price && p.compare_price > price ? Math.round((1 - price / p.compare_price) * 100) : 0;
   const { count: reviewCount, avg: reviewAvg } = productRating(prodReviews, p.id);
-  const pickFabric = (name: string) => { setColorIdx(-1); setSel((previous) => selectFabric(previous, name)); setActive(0); setView("media"); };
-  const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel({ ...sel, [COLOR]: on ? "" : label }); setActive(0); setView("media"); };
+  const pickFabric = (name: string) => { setColorIdx(-1); setSel((previous) => resetPieceSelection(p, selectFabric(previous, name))); setActive(0); setView("media"); };
+  const pickColor = (i: number, label: string) => { const on = sel[COLOR] === label && colorIdx === i; setColorIdx(on ? -1 : i); setSel(resetPieceSelection(p, { ...sel, [COLOR]: on ? "" : label }, on ? undefined : i)); setActive(0); setView("media"); };
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const openCollapse = (id: "specs" | "desc") => { id === "specs" ? setSpecsOpen(true) : setDescOpen(true); setTimeout(() => go(id), 60); };
   const cur = media[active] ?? media[0];
   const has3d = !!p.model_url || p.spin_images.length > 1;
   const arImage = (() => {
-    for (const g of p.variant_groups ?? []) {
+    if (pieceImage) return pieceImage;
+    for (const g of groups) {
       const v = g.values.find((x) => x.label === sel[g.name]);
       if (v?.image) return v.image;
     }
@@ -118,6 +122,7 @@ function ProductPage() {
 
   const pick = (g: string, label: string, image?: string) => {
     setSel({ ...sel, [g]: label });
+    if (g === PIECES) { setActive(0); setView("media"); return; }
     if (image) {
       const idx = media.findIndex((m) => m.url === image);
       if (idx >= 0) { setActive(idx); setView("media"); }
@@ -182,7 +187,7 @@ function ProductPage() {
           )}
 
           <div className="mt-6 space-y-5">
-            {(p.variant_groups ?? []).map((g) => (
+            {groups.map((g) => (
               <div key={g.name}>
                 <div className="mb-2 text-sm font-bold">{g.name}: <span className="font-normal text-muted-foreground">{sel[g.name]}</span></div>
                 {g.name === "Nombre de pièces" ? (
@@ -190,12 +195,12 @@ function ProductPage() {
                     {(g.values ?? []).map((v) => {
                       const on = sel[g.name] === v.label;
                       return (
-                        <button key={v.label} type="button" onClick={() => pick(g.name, v.label, v.image)} aria-pressed={on} className={`relative flex flex-col items-center overflow-hidden rounded-xl border-2 bg-background p-2 text-center transition ${on ? "border-brand" : "border-border hover:border-foreground/30"}`}>
+                        <Button variant="outline" key={v.label} type="button" onClick={() => pick(g.name, v.label, v.image)} aria-pressed={on} className={`relative h-auto min-w-0 flex-col whitespace-normal overflow-hidden rounded-lg border-2 bg-background p-2 text-center transition ${on ? "border-brand" : "border-border hover:border-foreground/30"}`}>
                           {v.image && <StoreImage thumbnail loading="lazy" src={v.image} alt={v.label} className="aspect-[4/3] w-full rounded-lg object-contain" />}
                           <span className="mt-1 block text-sm font-semibold">{v.label}</span>
                           {(v.size || v.price != null) && <span className="block text-[11px] text-muted-foreground">{[v.size, v.price != null ? formatMAD(v.price) : ""].filter(Boolean).join(" · ")}</span>}
                           {on && <Check className="absolute right-2 top-2 h-4 w-4 text-brand" />}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>

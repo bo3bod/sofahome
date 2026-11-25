@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { VariantGroup } from "./pricing";
+import type { VariantGroup, VariantValue } from "./pricing";
 
 // Loose client: jsonb columns are app-shaped, typed below.
 export const db = supabase as any;
@@ -64,7 +64,7 @@ export type Product = {
   active: boolean;
   position: number;
 };
-export type FabricColor = { label: string; color?: string; swatch?: string; images: string[]; banner_image_url?: string | null; unavailable?: boolean };
+export type FabricColor = { label: string; color?: string; swatch?: string; images: string[]; banner_image_url?: string | null; unavailable?: boolean; piece_options?: VariantValue[] };
 export type Fabric = { name: string; colors: FabricColor[] };
 export type Review = { id: string; product_id: string; name: string; city: string; rating: number; quality: number | null; value: number | null; title: string; body: string; recommend: boolean; approved: boolean; created_at: string; photos?: { url: string }[]; order_id?: string | null };
 export type Slider = { id: string; name: string; height: number; mobile_height: number; max_width: number; autoplay: boolean; interval_ms: number; items: Media[] };

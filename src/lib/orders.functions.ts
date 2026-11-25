@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { computePrice } from "./pricing";
 import { orderImage, orderVariantSnapshot } from "./orderImage";
+import { productVariantGroups, PIECES } from "./productSelection";
 
 type Input = {
   customer_name: string;
@@ -45,7 +46,13 @@ export const createOrder = createServerFn({ method: "POST" })
       const p = products.find((x: any) => x.id === i.product_id);
       if (!p) throw new Error("Produit introuvable");
       const offer = (offers ?? []).find((o: any) => o.product_id === p.id);
-      const price = computePrice(offer ? offer.price : p.price, p.variant_groups ?? [], i.options);
+      const groups = productVariantGroups(p, i.options, i.fabric_color_index);
+      const pieces = groups.find((g) => g.name === PIECES);
+      if (groups !== p.variant_groups) {
+        if (pieces && !pieces.values.some((v) => v.label === i.options[PIECES])) throw new Error("Veuillez sélectionner un nombre de pièces disponible pour cette couleur");
+        if (!pieces && i.options[PIECES]) throw new Error("Ce nombre de pièces n’est pas disponible pour cette couleur");
+      }
+      const price = computePrice(offer ? offer.price : p.price, groups, i.options);
       return { product_id: p.id, title: p.title, qty: i.qty, price, options: i.options, image: orderImage(p, i.options, i.fabric_color_index), ...orderVariantSnapshot(p, i.options, i.fabric_color_index), ...(i.fabric_color_index !== undefined ? { fabric_color_index: i.fabric_color_index } : {}) };
     });
     const total = items.reduce((s: number, x: any) => s + x.price * x.qty, 0);

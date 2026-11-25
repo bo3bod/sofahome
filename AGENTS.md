@@ -28,6 +28,7 @@
 - Admin review edits persist text and ordered photo URLs together under existing RLS, reusing the private-media uploader and waiting for uploads before saving to avoid losing new photos.
 - Product-page rating summaries use productRating to count and average only the current product's approved reviews, with an explicit empty state instead of invented social proof.
 - Product selection defaults and fabric transitions live in productSelection with focused regression tests, so fabric color state is consistent on opening and switching products or fabrics.
+- Per-color piece_options in fabrics JSON override the shared piece group through productVariantGroups for both UI and server pricing; absent options preserve legacy behavior, color changes reset piece selection, and order snapshots retain the chosen color-piece image.
 - Product-page review cards remain in ProductReviews so the responsive grid retains the existing filtering, rating details, photo links, and submission workflow.
 - Product review photos are compressed locally and uploaded through a bounded JPEG-only server function scoped to an active product; the browser still inserts the pending review under RLS, without granting anonymous access to the media bucket.
 - Homepage reviews use the existing home-section builder ordering and review hook, explicitly filter approved reviews even in admin sessions, and retain reviews when the product is unavailable without linking to an inaccessible product.

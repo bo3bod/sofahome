@@ -17,7 +17,10 @@ function selectedColor(product: OrderProduct, options: Record<string, string>, c
   const matches = fabric?.colors.filter((c) => c.label === options["Couleur"]) ?? [];
   const indexed = colorIndex === undefined ? undefined : fabric?.colors[colorIndex];
   const color = indexed?.label === options["Couleur"] ? indexed : matches.length === 1 ? matches[0] : undefined;
-  if (color) return { name: color.label, id: color.id ?? null, image: color.images.find(isImage) || (color.banner_image_url && isImage(color.banner_image_url) ? color.banner_image_url : null) };
+  if (color) {
+    const pieceImage = color.piece_options?.find((v) => v.label === options["Nombre de pièces"])?.image;
+    return { name: color.label, id: color.id ?? null, image: pieceImage && isImage(pieceImage) ? pieceImage : color.images.find(isImage) || (color.banner_image_url && isImage(color.banner_image_url) ? color.banner_image_url : null) };
+  }
   // Do not substitute a similarly named variant when a fabric color is ambiguous.
   if (fabric) return undefined;
   const values = product.variant_groups?.filter((g) => g.name === "Couleur").flatMap((g) => g.values.filter((v) => v.label === options["Couleur"])) ?? [];
