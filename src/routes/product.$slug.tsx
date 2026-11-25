@@ -185,6 +185,21 @@ function ProductPage() {
             {(p.variant_groups ?? []).map((g) => (
               <div key={g.name}>
                 <div className="mb-2 text-sm font-bold">{g.name}: <span className="font-normal text-muted-foreground">{sel[g.name]}</span></div>
+                {g.name === "Nombre de pièces" ? (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {(g.values ?? []).map((v) => {
+                      const on = sel[g.name] === v.label;
+                      return (
+                        <button key={v.label} type="button" onClick={() => pick(g.name, v.label, v.image)} aria-pressed={on} className={`relative flex flex-col items-center overflow-hidden rounded-xl border-2 bg-background p-2 text-center transition ${on ? "border-brand" : "border-border hover:border-foreground/30"}`}>
+                          {v.image && <StoreImage thumbnail loading="lazy" src={v.image} alt={v.label} className="aspect-[4/3] w-full rounded-lg object-contain" />}
+                          <span className="mt-1 block text-sm font-semibold">{v.label}</span>
+                          {(v.size || v.price != null) && <span className="block text-[11px] text-muted-foreground">{[v.size, v.price != null ? formatMAD(v.price) : ""].filter(Boolean).join(" · ")}</span>}
+                          {on && <Check className="absolute right-2 top-2 h-4 w-4 text-brand" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
                 <div className="flex flex-wrap gap-2">
                   {(g.values ?? []).map((v) => {
                     const on = sel[g.name] === v.label;
@@ -202,6 +217,7 @@ function ProductPage() {
                     );
                   })}
                 </div>
+                )}
               </div>
             ))}
             <div className="flex flex-wrap items-end gap-3">

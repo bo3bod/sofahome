@@ -188,7 +188,7 @@ function EditProduct() {
       </Card>
 
       <FabricsEditor value={p.fabrics ?? []} onChange={(f) => set("fabrics", f)} extra={<div className="mt-6 border-t pt-4">
-        <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-bold">Autres options (forme, taille…)</h3><Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button></div>
+        <div className="mb-2 flex items-center justify-between gap-2"><h3 className="text-sm font-bold">Autres options (forme, taille…)</h3><div className="flex flex-wrap gap-2">{!p.variant_groups.some((g) => g.name === "Nombre de pièces") && <Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nombre de pièces", values: [{ label: "1 pièce", price: null }, { label: "2 pièces", price: null }, { label: "3 pièces", price: null }] }])}><Plus className="h-4 w-4" /> Nombre de pièces</Button>}<Button size="sm" variant="outline" onClick={() => setGroups([...p.variant_groups, { name: "Nouveau groupe", values: [] }])}><Plus className="h-4 w-4" /> Groupe</Button></div></div>
         <p className="mb-4 text-xs text-muted-foreground">Ex. : couleur, forme, tissu, taille. Chaque option peut avoir son prix, son image, sa taille et sa couleur. Si le prix est vide, le prix de base s'applique.</p>
         <div className="space-y-4">
           {p.variant_groups.map((g, gi) => (
@@ -196,7 +196,7 @@ function EditProduct() {
               <div className="mb-3 flex items-center gap-2">
                 <Input value={g.name} onChange={(e) => setGroups(p.variant_groups.map((x, j) => (j === gi ? { ...x, name: e.target.value } : x)))} className="max-w-xs font-bold" />
                 <div className="flex gap-1">
-                  {["Couleur", "Forme", "Tissu", "Taille"].map((n) => <button key={n} className="rounded bg-muted px-2 py-1 text-xs" onClick={() => setGroups(p.variant_groups.map((x, j) => (j === gi ? { ...x, name: n } : x)))}>{n}</button>)}
+                  {["Couleur", "Forme", "Tissu", "Taille", "Nombre de pièces"].map((n) => <button key={n} className="rounded bg-muted px-2 py-1 text-xs" onClick={() => setGroups(p.variant_groups.map((x, j) => (j === gi ? { ...x, name: n } : x)))}>{n}</button>)}
                 </div>
                 <Button size="icon" variant="ghost" className="ml-auto text-destructive" onClick={() => setGroups(p.variant_groups.filter((_, j) => j !== gi))}><Trash2 className="h-4 w-4" /></Button>
               </div>
