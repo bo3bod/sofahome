@@ -77,15 +77,13 @@ export function StarRow({ rating, size = "h-3.5 w-3.5" }: { rating: number; size
   );
 }
 
-/** Note réelle si le produit a des avis approuvés, sinon note indicative stable. */
+/** Note réelle si le produit a des avis approuvés, sinon note indicative stable. Le nombre d'avis n'est jamais affiché. */
 function Stars({ id, real }: { id: string; real?: { avg: number; count: number } }) {
   const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   const rating = real ? real.avg : 4.5 + (h % 6) / 10;
-  const count = real ? real.count : 12 + (h % 140);
   return (
     <div className="mt-1.5 flex items-center gap-1" aria-label={`Note ${rating.toFixed(1)} sur 5`}>
       <StarRow rating={rating} />
-      <span className="text-[11px] text-muted-foreground">({count})</span>
     </div>
   );
 }
