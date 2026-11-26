@@ -10,7 +10,7 @@ import { createOrder } from "@/lib/orders.functions";
 import { trackConfirmedPurchase } from "@/lib/shopTracking";
 import { checkoutCopy } from "@/lib/checkoutCopy";
 import { StoreImage } from "@/components/site/StoreImage";
-import { Check, Headset, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
+import { Check, Headset, ShieldCheck, ShoppingCart, Trash2, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -72,7 +72,7 @@ function Checkout() {
                       {Object.entries(i.options).map(([key, value]) => <p key={key} className="mt-1 break-words text-sm">{value}</p>)}
                       <p className="mt-1 text-sm">{copy.quantity} : {i.qty}</p>
                     </div>
-                    <div className="text-right"><p className="text-sm font-bold leading-snug text-price sm:text-xl">{formatMAD(i.price * i.qty)}</p>{oldPrice && <p className="text-xs text-muted-foreground line-through sm:text-sm">{formatMAD(oldPrice)}</p>}</div>
+                    <div className="text-right"><p className="text-sm font-bold leading-snug text-price sm:text-xl">{formatMAD(i.price * i.qty)}</p>{oldPrice && <p className="text-xs text-muted-foreground line-through sm:text-sm">{formatMAD(oldPrice)}</p>}{c.items.length > 1 && <button type="button" onClick={() => c.remove(i.key)} aria-label={copy.removeItem} title={copy.removeItem} className="mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:text-destructive sm:text-sm"><Trash2 className="h-4 w-4" />{copy.removeItem}</button>}</div>
                   </div>
                 </div>;
               })}</div>

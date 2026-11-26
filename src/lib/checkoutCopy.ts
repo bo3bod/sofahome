@@ -1,6 +1,6 @@
 export const CHECKOUT_COPY = {
   cartStep: "Panier", informationStep: "Informations", confirmationStep: "Confirmation",
-  orderTitle: "Votre commande", quantity: "Quantité", delivery: "Livraison", freeDelivery: "Gratuite", total: "Total à payer",
+  orderTitle: "Votre commande", quantity: "Quantité", removeItem: "Supprimer", delivery: "Livraison", freeDelivery: "Gratuite", total: "Total à payer",
   informationTitle: "Informations de livraison", name: "Nom complet", namePlaceholder: "Votre nom et prénom",
   phone: "Numéro de téléphone", phonePlaceholder: "06 00 00 00 00", city: "Ville", cityPlaceholder: "Écrivez votre ville",
   address: "Adresse", addressPlaceholder: "Ex. : Quartier, rue, n° de maison…",

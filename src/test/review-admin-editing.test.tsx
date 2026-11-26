@@ -29,7 +29,7 @@ describe("admin review editing", () => {
     fireEvent.change(screen.getByLabelText("Avis"), { target: { value: "Texte corrigé" } });
     fireEvent.click(screen.getByText("Replace photo"));
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
-    await waitFor(() => expect(mocks.update).toHaveBeenCalledWith({ name: "Client test", city: "Rabat", title: "Titre", body: "Texte corrigé", rating: 5, photos: [{ url: "https://example.com/new.jpg" }] }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledWith({ name: "Client test", city: "Rabat", title: "Titre", body: "Texte corrigé", rating: 5, created_at: "2026-11-03", photos: [{ url: "https://example.com/new.jpg" }] }));
     await waitFor(() => expect(mocks.invalidate).toHaveBeenCalledWith("reviews"));
   });
   it("persists removal of all photos", async () => {
