@@ -23,7 +23,7 @@ export function ReviewPhotoCarousel({ review, onPhoto, compact = false }: { revi
     <div className="flex touch-pan-y">
       {photos.map((photo, index) => <div key={`${photo.url}-${index}`} className="min-w-0 shrink-0 grow-0 basis-full">
         <Button variant="ghost" className="relative block h-auto w-full overflow-hidden rounded-none p-0" aria-label={`Ouvrir la photo ${index + 1} de ${review.name}`} onClick={() => onPhoto(review, index)}>
-          <StoreImage src={photo.url} alt={`Photo du produit partagée par ${review.name}`} loading="lazy" className={compact ? "h-28 w-full object-cover" : "aspect-[4/3] w-full object-cover"} />
+          <StoreImage src={photo.url} alt={`Photo du produit partagée par ${review.name}`} loading="lazy" className={compact ? "aspect-[4/3] w-full bg-muted object-contain" : "aspect-[4/3] w-full bg-muted object-contain"} />
         </Button>
       </div>)}
     </div>
