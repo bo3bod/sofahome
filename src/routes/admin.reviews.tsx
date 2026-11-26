@@ -2,10 +2,12 @@ import { managerHead } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Check, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { CalendarIcon, Check, EyeOff, Pencil, Trash2 } from "lucide-react";
 import { db, useReviews, useProducts, useInvalidate, type Review } from "@/lib/data";
 import { StarRow } from "@/components/site/ProductCard";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,7 +44,7 @@ function ReviewsAdmin() {
     if (!editing || saving || uploading) return;
     setSaving(true);
     try {
-      const { data, error } = await db.from("reviews").update({ name: editing.name.trim(), city: editing.city.trim(), title: editing.title.trim(), body: editing.body.trim(), rating: editing.rating, photos: (editing.photos ?? []).map(({ url }) => ({ url })) }).eq("id", editing.id).select("id").single();
+      const { data, error } = await db.from("reviews").update({ name: editing.name.trim(), city: editing.city.trim(), title: editing.title.trim(), body: editing.body.trim(), rating: editing.rating, created_at: editing.created_at, photos: (editing.photos ?? []).map(({ url }) => ({ url })) }).eq("id", editing.id).select("id").single();
       if (error) throw error;
       if (!data) throw new Error("Avis introuvable ou accès refusé");
       inv("reviews");
@@ -90,6 +92,14 @@ function ReviewsAdmin() {
             <label className="block space-y-1 text-sm">Nom<Input required maxLength={80} value={editing.name} onChange={(event) => setEditing({ ...editing, name: event.target.value })} /></label>
             <label className="block space-y-1 text-sm">Ville<Input maxLength={80} value={editing.city} onChange={(event) => setEditing({ ...editing, city: event.target.value })} /></label>
             <label className="block space-y-1 text-sm">Note<select className="h-10 w-full rounded-md border bg-background px-3" value={editing.rating} onChange={(event) => setEditing({ ...editing, rating: Number(event.target.value) })}>{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} / 5</option>)}</select></label>
+            <div className="space-y-1 text-sm">Date de publication
+              <Popover>
+                <PopoverTrigger asChild><Button type="button" variant="outline" className="w-full justify-start gap-2 font-normal"><CalendarIcon className="h-4 w-4" />{new Date(editing.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</Button></PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar mode="single" selected={new Date(editing.created_at)} defaultMonth={new Date(editing.created_at)} disabled={{ after: new Date() }} onSelect={(d) => { if (!d) return; const x = new Date(d); x.setHours(12, 0, 0, 0); setEditing({ ...editing, created_at: x.toISOString() }); }} initialFocus className="pointer-events-auto p-3" />
+                </PopoverContent>
+              </Popover>
+            </div>
             <label className="block space-y-1 text-sm">Titre<Input maxLength={150} value={editing.title} onChange={(event) => setEditing({ ...editing, title: event.target.value })} /></label>
             <label className="block space-y-1 text-sm">Avis<Textarea required maxLength={2000} rows={6} value={editing.body} onChange={(event) => setEditing({ ...editing, body: event.target.value })} /></label>
             <div className="space-y-2">
