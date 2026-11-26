@@ -10,7 +10,8 @@ import { createOrder } from "@/lib/orders.functions";
 import { trackConfirmedPurchase } from "@/lib/shopTracking";
 import { checkoutCopy } from "@/lib/checkoutCopy";
 import { StoreImage } from "@/components/site/StoreImage";
-import { Check, Headset, ShieldCheck, ShoppingCart, Trash2, Truck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Check, Headset, Plus, ShieldCheck, ShoppingCart, Trash2, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -65,7 +66,8 @@ function Checkout() {
               <div className="space-y-4">{c.items.map((i) => {
                 const product = products?.find((p) => p.id === i.product_id);
                 const oldPrice = product?.price === i.price && product.compare_price && product.compare_price > i.price ? product.compare_price * i.qty : null;
-                return <div key={i.key} className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[120px_minmax(0,1fr)]">
+                return <div key={i.key} className="min-w-0">
+                  <div className="grid grid-cols-[80px_minmax(0,1fr)] items-start gap-3 sm:grid-cols-[120px_minmax(0,1fr)]">
                   {i.image ? <StoreImage src={i.image} alt={i.title} className="aspect-[1.6] w-full rounded-lg bg-muted object-cover" /> : <div className="aspect-[1.6] rounded-lg bg-muted" />}
                   <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
                     <div className="min-w-0"><h3 className="checkout-product-title text-base font-bold leading-snug sm:text-lg">{i.title}</h3>
@@ -74,10 +76,13 @@ function Checkout() {
                     </div>
                     <div className="text-right"><p className="text-sm font-bold leading-snug text-price sm:text-xl">{formatMAD(i.price * i.qty)}</p>{oldPrice && <p className="text-xs text-muted-foreground line-through sm:text-sm">{formatMAD(oldPrice)}</p>}{c.items.length > 1 && <button type="button" onClick={() => c.remove(i.key)} aria-label={copy.removeItem} title={copy.removeItem} className="mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:text-destructive sm:text-sm"><Trash2 className="h-4 w-4" />{copy.removeItem}</button>}</div>
                   </div>
+                  </div>
+                  <Link to="/product/$slug" params={{ slug: i.slug }} className="mt-2 inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold text-brand hover:underline"><ArrowLeft className="h-4 w-4 shrink-0" />{copy.backToProduct}</Link>
                 </div>;
               })}</div>
               <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t px-1 py-3 text-sm sm:text-base"><span className="flex items-center gap-3"><Truck className="h-6 w-6 shrink-0" />{copy.delivery}</span><span className="font-bold text-checkout-success">{copy.freeDelivery}</span></div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-brand/5 p-2 pl-3"><span className="text-base font-bold sm:text-lg">{copy.total}</span><span className="rounded-lg bg-brand px-3 py-1.5 text-lg font-bold text-primary-foreground sm:text-xl">{formatMAD(c.total)}</span></div>
+              <Button asChild variant="outline" className="mt-4 w-full justify-start gap-2 whitespace-nowrap rounded-xl border-brand/40 py-5 pl-4 pr-14 text-base font-bold text-brand hover:bg-brand/5 hover:text-brand sm:justify-center sm:pr-4"><Link to="/" hash="products"><Plus className="h-5 w-5" />{copy.addMore}</Link></Button>
             </section>
             <div className="min-w-0"><CustomerForm onSubmit={submit} busy={busy} copy={copy} submitLabel={copy.submit} submitStyle={btnStyle(s, "checkout")} /></div>
           </div>
