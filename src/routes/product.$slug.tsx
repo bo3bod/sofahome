@@ -149,7 +149,7 @@ function ProductPage() {
               {reviewCount > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <StarRow rating={reviewAvg} size="h-4 w-4" />
-                  <span className="text-sm text-muted-foreground">{reviewAvg.toFixed(1)} ({reviewCount} avis)</span>
+                  <span className="text-sm text-muted-foreground">{reviewAvg.toFixed(1)}</span>
                 </div>
               )}
             </div>
@@ -245,14 +245,14 @@ function ProductPage() {
             </div>
           </div>
           </div>),
-          buttons: (<div key="buttons">
+          buttons: (<div key="buttons" className="pt-5">
           <Button variant="outline" onClick={() => go("avis")} aria-label="Voir les avis clients" className="mb-3 h-16 w-full min-w-0 justify-start gap-3 whitespace-normal rounded-lg border bg-card p-2 text-left hover:border-brand hover:bg-muted" data-product-rating>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-header text-xl font-bold tabular-nums text-header-foreground">
               {reviewCount > 0 ? reviewAvg.toFixed(1) : "—"}
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-1">
               <StarRow rating={reviewAvg} size="h-4 w-4" />
-              <span className="text-xs font-semibold text-foreground">{reviewCount > 0 ? `${reviewCount} avis client${reviewCount > 1 ? "s" : ""}` : "Aucun avis pour le moment"}</span>
+              <span className="text-xs font-semibold text-foreground">{reviewCount > 0 ? "Avis clients" : "Aucun avis pour le moment"}</span>
             </span>
             <ChevronRight className="h-4 w-4 shrink-0 text-brand" />
           </Button>
@@ -453,7 +453,6 @@ function ProductPage() {
             <div className="truncate text-sm font-bold uppercase">{p.title}</div>
             <div className="mt-0.5 flex items-center gap-1.5">
               <StarRow rating={reviewAvg} size="h-3.5 w-3.5" />
-              {reviewCount > 0 && <span className="text-xs text-muted-foreground">({reviewCount})</span>}
             </div>
           </div>
           <div className="hidden shrink-0 items-baseline gap-2 sm:flex">
