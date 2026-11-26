@@ -13,6 +13,8 @@ import { StoreImage } from "@/components/site/StoreImage";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Check, Headset, Plus, ShieldCheck, ShoppingCart, Trash2, Truck } from "lucide-react";
 
+const ADD_MORE_CLASS = "mt-4 w-full justify-start gap-2 whitespace-nowrap rounded-xl border-brand/40 py-5 pl-4 pr-14 text-base font-bold text-brand hover:bg-brand/5 hover:text-brand sm:justify-center sm:pr-4";
+
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
@@ -34,6 +36,9 @@ function Checkout() {
   const copy = checkoutCopy(s?.theme.checkout);
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
+
+  const lastItem = c.items[c.items.length - 1];
+  const addMoreCategory = lastItem ? products?.find((p) => p.id === lastItem.product_id)?.category : undefined;
 
   const submit = async (cu: Customer) => {
     setBusy(true);
@@ -82,7 +87,7 @@ function Checkout() {
               })}</div>
               <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t px-1 py-3 text-sm sm:text-base"><span className="flex items-center gap-3"><Truck className="h-6 w-6 shrink-0" />{copy.delivery}</span><span className="font-bold text-checkout-success">{copy.freeDelivery}</span></div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-brand/5 p-2 pl-3"><span className="text-base font-bold sm:text-lg">{copy.total}</span><span className="rounded-lg bg-brand px-3 py-1.5 text-lg font-bold text-primary-foreground sm:text-xl">{formatMAD(c.total)}</span></div>
-              <Button asChild variant="outline" className="mt-4 w-full justify-start gap-2 whitespace-nowrap rounded-xl border-brand/40 py-5 pl-4 pr-14 text-base font-bold text-brand hover:bg-brand/5 hover:text-brand sm:justify-center sm:pr-4"><Link to="/" hash="products"><Plus className="h-5 w-5" />{copy.addMore}</Link></Button>
+              {addMoreCategory ? <Button asChild variant="outline" className={ADD_MORE_CLASS}><Link to="/category/$name" params={{ name: addMoreCategory }}><Plus className="h-5 w-5" />{copy.addMore}</Link></Button> : <Button asChild variant="outline" className={ADD_MORE_CLASS}><Link to="/" hash="products"><Plus className="h-5 w-5" />{copy.addMore}</Link></Button>}
             </section>
             <div className="min-w-0"><CustomerForm onSubmit={submit} busy={busy} copy={copy} submitLabel={copy.submit} submitStyle={btnStyle(s, "checkout")} /></div>
           </div>

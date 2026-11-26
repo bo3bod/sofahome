@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -12,10 +12,12 @@ const cart = vi.hoisted(() => ({
   count: 0,
 }));
 
+const products = vi.hoisted(() => ({ list: [] as any[] }));
+
 vi.mock("@/lib/cart", () => ({ useCart: () => cart }));
 vi.mock("@/lib/data", () => ({
   useSettings: () => ({ data: { theme: {} } }),
-  useProducts: () => ({ data: [] }),
+  useProducts: () => ({ data: products.list }),
   btnStyle: () => ({}),
 }));
 vi.mock("@/lib/orders.functions", () => ({ createOrder: vi.fn() }));
@@ -31,8 +33,9 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
   return {
     ...actual,
     Link: ({ to, hash, params, children }: any) => {
-      const href = String(to).replace("$slug", params?.slug ?? "") + (hash ? `#${hash}` : "");
-      return <a href={href}>{children}</a>;
+      let href = String(to);
+      for (const [key, value] of Object.entries(params ?? {})) href = href.replace(`$${key}`, String(value));
+      return <a href={href + (hash ? `#${hash}` : "")}>{children}</a>;
     },
     useNavigate: () => () => undefined,
   };
@@ -55,6 +58,7 @@ const item = (key: string, title: string) => ({
 afterEach(() => {
   cleanup();
   cart.items = [];
+  products.list = [];
   cart.remove.mockClear();
 });
 
@@ -74,10 +78,24 @@ describe("Checkout return to product", () => {
     expect(screen.getByRole("link", { name: "Retour au produit" })).toHaveAttribute("href", "/product/s-a");
   });
 
-  it("offers a button to add another product", () => {
+  it("opens the category of the product in the order", () => {
+    products.list = [{ id: "p-a", category: "Canapés d'angle" }];
     cart.items = [item("a", "Canapé Luna")];
     render(<Checkout />);
-    const addMore = screen.getByRole("link", { name: "Ajouter un produit" });
-    expect(addMore).toHaveAttribute("href", "/#products");
+    expect(screen.getByRole("link", { name: "Ajouter un produit" })).toHaveAttribute("href", "/category/Canapés d'angle");
+  });
+
+  it("uses the category of the last product added", () => {
+    products.list = [{ id: "p-a", category: "Canapés" }, { id: "p-b", category: "Fauteuils" }];
+    cart.items = [item("a", "Canapé Luna"), item("b", "Fauteuil Nina")];
+    render(<Checkout />);
+    expect(screen.getByRole("link", { name: "Ajouter un produit" })).toHaveAttribute("href", "/category/Fauteuils");
+  });
+
+  it("falls back to the products section when the product has no category", () => {
+    products.list = [{ id: "p-a" }];
+    cart.items = [item("a", "Canapé Luna")];
+    render(<Checkout />);
+    expect(screen.getByRole("link", { name: "Ajouter un produit" })).toHaveAttribute("href", "/#products");
   });
 });
