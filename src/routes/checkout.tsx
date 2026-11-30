@@ -15,6 +15,9 @@ import { ArrowLeft, Check, Headset, Minus, Plus, ShieldCheck, ShoppingCart, Tras
 
 const ADD_MORE_CLASS = "mt-4 w-full justify-start gap-2 whitespace-nowrap rounded-xl border-brand/40 py-5 pl-4 pr-14 text-base font-bold text-brand hover:bg-brand/5 hover:text-brand sm:justify-center sm:pr-4";
 
+// createOrder caps every line at 99 pieces (src/lib/orders.functions.ts).
+const MAX_QTY = 99;
+
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
@@ -85,7 +88,13 @@ function Checkout() {
                   <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
                     <div className="min-w-0"><h3 className="checkout-product-title text-base font-bold leading-snug sm:text-lg">{i.title}</h3>
                       {Object.entries(i.options).map(([key, value]) => <p key={key} className="mt-1 break-words text-sm">{value}</p>)}
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><span>{copy.quantity} : {i.qty}</span>{i.qty > 1 && <Button type="button" variant="outline" size="icon" disabled={busy} className="h-8 w-8 shrink-0 text-brand" aria-label={`− ${copy.quantity} : ${i.title}`} title={`− ${copy.quantity}`} onClick={() => c.setQty(i.key, i.qty - 1)}><Minus className="h-4 w-4" /></Button>}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><span className="font-bold">{copy.quantity}</span>
+                        <div className="flex items-center gap-1">
+                          <Button type="button" variant="outline" size="icon" disabled={busy || i.qty <= 1} className="h-8 w-8 shrink-0 text-brand" aria-label={`− ${copy.quantity} : ${i.title}`} title={`− ${copy.quantity}`} onClick={() => c.setQty(i.key, i.qty - 1)}><Minus className="h-4 w-4" /></Button>
+                          <span className="min-w-8 text-center text-base font-bold tabular-nums">{i.qty}</span>
+                          <Button type="button" variant="outline" size="icon" disabled={busy} className="h-8 w-8 shrink-0 text-brand" aria-label={`+ ${copy.quantity} : ${i.title}`} title={`+ ${copy.quantity}`} onClick={() => { if (i.qty >= MAX_QTY) { toast.error(copy.quantityMax); return; } c.setQty(i.key, i.qty + 1); }}><Plus className="h-4 w-4" /></Button>
+                        </div>
+                      </div>
                     </div>
                     <div className="text-right"><p className="text-sm font-bold leading-snug text-price sm:text-xl">{formatMAD(i.price * i.qty)}</p>{oldPrice && <p className="text-xs text-muted-foreground line-through sm:text-sm">{formatMAD(oldPrice)}</p>}{c.items.length > 1 && <button type="button" onClick={() => c.remove(i.key)} aria-label={copy.removeItem} title={copy.removeItem} className="mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:text-destructive sm:text-sm"><Trash2 className="h-4 w-4" />{copy.removeItem}</button>}</div>
                   </div>

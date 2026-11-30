@@ -7,6 +7,7 @@
 - [ ] Verify Meta transmission/Events Manager receipt and published-domain behavior: no Meta browser transmission observed on localhost and no connected Meta account; requires provider access and publication/live-domain check.
 
 # Checkout presentation
+- [x] Per-product −/+ quantity stepper on every checkout row, increasing freely to the server's 99-piece cap and decreasing to one; 13 tests pass, real checkout flow at 390/320px raised 1→2 and lowered 2→1 with the total following (6.000→7.500 MAD) and no overflow.
 - [x] Scroll to delivery information after four seconds, restore small header WhatsApp support, and allow reducing product quantities to one; 12 tests pass, real product flow at 390/1160px reduced 3→2→1, total updated to 6990 MAD and typed information stayed intact.
 - [x] Scroll checkout to the top once after five seconds and hide WhatsApp only on checkout; 11 tests pass, real product-to-checkout flow verified at 390/1280px, WhatsApp returns on product pages and cart stays intact.
 - [x] Match supplied checkout reference on mobile and desktop, with typed city and Adresse field; checked at 320, 390, 768 and 1280px without overflow.

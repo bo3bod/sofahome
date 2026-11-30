@@ -23,6 +23,7 @@ vi.mock("@/lib/shopTracking", () => ({ trackConfirmedPurchase: vi.fn() }));
 vi.mock("@/components/site/SiteLayout", () => ({ SiteLayout: ({ children }: any) => <div>{children}</div> }));
 vi.mock("@/components/site/CustomerForm", () => ({ CustomerForm: () => <div>Delivery form</div> }));
 vi.mock("@/components/site/StoreImage", () => ({ StoreImage: () => <div /> }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-router")>();
   return {
@@ -31,6 +32,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
     useNavigate: () => () => undefined,
   };
 });
+
+import { toast } from "sonner";
 
 import { Route } from "@/routes/checkout";
 
@@ -51,6 +54,7 @@ afterEach(() => {
   cart.items = [];
   cart.remove.mockClear();
   cart.setQty.mockClear();
+  (toast.error as any).mockClear();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -85,7 +89,7 @@ describe("Checkout item removal", () => {
     expect(scroll).not.toHaveBeenCalled();
   });
 
-  it("reduces a product quantity one unit at a time down to one", () => {
+  it("reduces a product quantity one unit at a time and stops at one", () => {
     cart.items = [{ ...item("a", "Canapé Luna"), qty: 3 }];
     const { rerender } = render(<Checkout />);
     fireEvent.click(screen.getByRole("button", { name: "− Quantité : Canapé Luna" }));
@@ -96,8 +100,34 @@ describe("Checkout item removal", () => {
     expect(cart.setQty).toHaveBeenLastCalledWith("a", 1);
     cart.items = [item("a", "Canapé Luna")];
     rerender(<Checkout />);
-    expect(screen.queryByRole("button", { name: "− Quantité : Canapé Luna" })).toBeNull();
+    const minus = screen.getByRole("button", { name: "− Quantité : Canapé Luna" });
+    expect(minus).toBeDisabled();
+    fireEvent.click(minus);
     expect(cart.setQty).toHaveBeenCalledTimes(2);
+  });
+
+  it("increases a product quantity from the checkout stepper", () => {
+    cart.items = [item("a", "Canapé Luna")];
+    render(<Checkout />);
+    fireEvent.click(screen.getByRole("button", { name: "+ Quantité : Canapé Luna" }));
+    expect(cart.setQty).toHaveBeenLastCalledWith("a", 2);
+  });
+
+  it("keeps every product's stepper independent", () => {
+    cart.items = [item("a", "Canapé Luna"), { ...item("b", "Fauteuil Nina"), qty: 4 }];
+    render(<Checkout />);
+    fireEvent.click(screen.getByRole("button", { name: "+ Quantité : Canapé Luna" }));
+    fireEvent.click(screen.getByRole("button", { name: "− Quantité : Fauteuil Nina" }));
+    expect(cart.setQty).toHaveBeenNthCalledWith(1, "a", 2);
+    expect(cart.setQty).toHaveBeenNthCalledWith(2, "b", 3);
+  });
+
+  it("warns instead of exceeding ninety-nine pieces", () => {
+    cart.items = [{ ...item("a", "Canapé Luna"), qty: 99 }];
+    render(<Checkout />);
+    fireEvent.click(screen.getByRole("button", { name: "+ Quantité : Canapé Luna" }));
+    expect(cart.setQty).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith("Maximum 99 pièces pour ce produit.");
   });
 
   it("shows a delete button for every product when the order has several products", () => {

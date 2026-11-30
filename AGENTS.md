@@ -11,7 +11,7 @@
 
 # Project rules
 - Checkout presentation and editable copy live in settings.theme.checkout, exposed through the existing public settings projection; preserve order submission and server pricing independently of presentation.
-- Checkout keeps the cart on exit: rows link to their product page, the summary button opens that product's category (fallback products section); labels editable.
+- Checkout keeps the cart on exit: rows link to their product page, the summary button opens that product's category (fallback products section); labels editable. Every order row carries its own −/+ quantity stepper up to the server's 99-piece cap.
 - Tracking configuration uses a separate admin-RLS table and public fixed-field RPC; its database trigger and shared client validator permit only approved external script tags to avoid arbitrary executable HTML.
 - One root tracking runtime gates every tag/event through the shared consent module, suppresses private/admin URLs and keeps GTM exclusive of direct tags; Purchase fires only after createOrder succeeds using its server-computed total and stable order event ID.
 - Tracking deduplication is destination-specific, with persistent cross-tab Purchase markers (legacy session markers retained); saved measurement destinations are applied only by a role-checked server function without returning secret values.
