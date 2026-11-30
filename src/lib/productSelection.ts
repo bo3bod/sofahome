@@ -1,16 +1,29 @@
-import type { Product } from "./data";
+import type { FabricColor, Product } from "./data";
 import type { VariantGroup } from "./pricing";
 
 export const PIECES = "Nombre de pièces";
 
+const optionKey = (value: string | undefined) => String(value ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("fr");
+
+/** One catalog resolver keeps gallery, per-color pricing and order snapshots on the same swatch. */
+export function resolveFabricColor<C extends FabricColor>(product: { fabrics?: { name: string; colors: C[] }[] | null }, selection: Record<string, string>, colorIndex?: number) {
+  const fabrics = product.fabrics?.filter((f) => optionKey(f.name) === optionKey(selection.Tissu)) ?? [];
+  const fabric = fabrics.length === 1 ? fabrics[0] : undefined;
+  const colorName = optionKey(selection.Couleur);
+  const matches = colorName ? fabric?.colors.filter((c) => optionKey(c.label) === colorName) ?? [] : [];
+  const indexed = colorIndex === undefined ? undefined : fabric?.colors[colorIndex];
+  const color = indexed && colorName && optionKey(indexed.label) === colorName ? indexed : matches.length === 1 ? matches[0] : undefined;
+  return { fabric, color };
+}
+
+export function selectedFabricColor(product: { fabrics?: Product["fabrics"] | null }, selection: Record<string, string>, colorIndex?: number) {
+  return resolveFabricColor(product, selection, colorIndex).color;
+}
+
 /** Explicit color options replace the shared group; absent options retain legacy behavior. */
 export function productVariantGroups(product: Pick<Product, "variant_groups" | "fabrics">, selection: Record<string, string>, colorIndex?: number): VariantGroup[] {
   const groups = product.variant_groups ?? [];
-  const fabrics = product.fabrics?.filter((f) => f.name === selection.Tissu) ?? [];
-  const fabric = fabrics.length === 1 ? fabrics[0] : undefined;
-  const matches = fabric?.colors.filter((c) => c.label === selection.Couleur) ?? [];
-  const indexed = colorIndex === undefined ? undefined : fabric?.colors[colorIndex];
-  const color = indexed?.label === selection.Couleur ? indexed : matches.length === 1 ? matches[0] : undefined;
+  const { color } = resolveFabricColor(product, selection, colorIndex);
   if (!color?.piece_options) return groups;
   const shared = groups.findIndex((g) => g.name === PIECES);
   const next = groups.filter((g) => g.name !== PIECES);

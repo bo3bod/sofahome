@@ -21,7 +21,7 @@ import { ProductFAQ } from "@/components/site/ProductFAQ";
 import { Button } from "@/components/ui/button";
 import { productRating } from "@/lib/productRating";
 import { productBannerMedia } from "@/lib/productBannerMedia";
-import { initialProductSelection, selectFabric, productVariantGroups, resetPieceSelection, PIECES } from "@/lib/productSelection";
+import { initialProductSelection, selectFabric, productVariantGroups, resetPieceSelection, selectedFabricColor, PIECES } from "@/lib/productSelection";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -91,7 +91,7 @@ function ProductPage() {
   if (!p) return <SiteLayout popup={false}><div className="py-32 text-center">Produit introuvable. <Link to="/" className="text-brand">Accueil</Link></div></SiteLayout>;
 
   const fabric = p.fabrics?.find((f) => f.name === sel[FABRIC]);
-  const color = sel[COLOR] ? fabric?.colors[colorIdx] : undefined;
+  const color = sel[COLOR] ? selectedFabricColor(p, sel, colorIdx) : undefined;
   const pieceImage = color?.piece_options?.find((v) => v.label === sel[PIECES])?.image;
   const colorImgs = (color?.images ?? []).map((url) => ({ url, type: (/\.(mp4|webm|mov|m4v|ogg)(\?|$)/i.test(url) ? "video" : "image") as "video" | "image" }));
   const dirImgs = p.has_direction ? (["Droite", "Gauche"] as const).map((d) => p.direction_images?.[d]).filter((u): u is string => !!u && !(p.media ?? []).some((m) => m.url === u) && !colorImgs.some((c) => c.url === u)) : [];

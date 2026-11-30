@@ -1,5 +1,6 @@
 import type { Fabric, Media } from "./data";
 import type { VariantGroup } from "./pricing";
+import { resolveFabricColor } from "./productSelection";
 
 type CatalogColor = Fabric["colors"][number] & { id?: string };
 type OrderProduct = {
@@ -12,14 +13,10 @@ type OrderProduct = {
 const isImage = (url: string) => !/\.(mp4|webm|mov|m4v|ogg|glb|gltf|usdz)(\?|$)/i.test(url);
 
 function selectedColor(product: OrderProduct, options: Record<string, string>, colorIndex?: number) {
-  const fabrics = product.fabrics?.filter((f) => f.name === options["Tissu"]) ?? [];
-  const fabric = fabrics.length === 1 ? fabrics[0] : undefined;
-  const matches = fabric?.colors.filter((c) => c.label === options["Couleur"]) ?? [];
-  const indexed = colorIndex === undefined ? undefined : fabric?.colors[colorIndex];
-  const color = indexed?.label === options["Couleur"] ? indexed : matches.length === 1 ? matches[0] : undefined;
+  const { fabric, color } = resolveFabricColor(product, options, colorIndex);
   if (color) {
     const pieceImage = color.piece_options?.find((v) => v.label === options["Nombre de pièces"])?.image;
-    return { name: color.label, id: color.id ?? null, image: pieceImage && isImage(pieceImage) ? pieceImage : color.images.find(isImage) || (color.banner_image_url && isImage(color.banner_image_url) ? color.banner_image_url : null) };
+    return { name: color.label.trim(), id: color.id ?? null, image: pieceImage && isImage(pieceImage) ? pieceImage : color.images.find(isImage) || (color.banner_image_url && isImage(color.banner_image_url) ? color.banner_image_url : null) };
   }
   // Do not substitute a similarly named variant when a fabric color is ambiguous.
   if (fabric) return undefined;
@@ -64,14 +61,15 @@ export type OrderAppearanceItem = {
   color_name?: string;
   color_image_url?: string | null;
   product_image_url?: string | null;
+  fabric_color_index?: number;
   options?: Record<string, string>;
 };
 
-/** Historic labels are resolved only when unique; an array index is not a stable historic ID. */
+/** Saved photos stay immutable; missing historic photos are recovered only from an unambiguous catalog match. */
 export function adminOrderAppearance(item: OrderAppearanceItem, product?: OrderProduct | null) {
-  const name = item.color_name ?? item.options?.["Couleur"] ?? "";
-  if (item.variant_snapshot_version === 1 || item.color_image_url) {
-    return { name, image: item.color_image_url || item.product_image_url || item.image || undefined, fallback: item.product_image_url || undefined };
+  const name = (item.color_name ?? item.options?.["Couleur"] ?? "").trim();
+  if (item.color_image_url) {
+    return { name, image: item.color_image_url, fallback: item.product_image_url || item.image || undefined };
   }
   let recovered: string | null | undefined;
   if (product && item.variant_id) {
@@ -80,7 +78,7 @@ export function adminOrderAppearance(item: OrderAppearanceItem, product?: OrderP
     const match = colors.length === 1 ? colors[0] : undefined;
     recovered = match && "images" in match ? match.images.find(isImage) : match && "image" in match ? match.image : undefined;
   } else if (product && name) {
-    recovered = selectedColor(product, { ...item.options, Couleur: name })?.image;
+    recovered = selectedColor(product, { ...item.options, Couleur: name }, item.fabric_color_index)?.image;
   }
   const fallback = item.product_image_url || item.image || product?.media?.find((m) => m.type === "image")?.url;
   return { name, image: recovered || fallback || undefined, fallback: fallback || undefined };

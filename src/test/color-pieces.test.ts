@@ -31,6 +31,11 @@ describe("piece counts scoped to the chosen color", () => {
     expect(productVariantGroups(product, { Tissu: "Velours", Couleur: "Sans choix" }, 2)).toEqual([]);
     expect(productVariantGroups(product, { Tissu: "Velours", Couleur: "Ancien" }, 3)).toBe(product.variant_groups);
   });
+  it("keeps per-color pricing when saved option spacing or fabric casing differs", () => {
+    const spaced = { ...product, fabrics: [{ name: "bouclette rasse ", colors: [{ label: " Rouge ", images: ["red.jpg"], piece_options: [{ label: "2 pièces", image: "red-2.jpg", price: 2000 }] }] }] };
+    const selection = { Tissu: "Bouclette rasse", Couleur: "Rouge", [PIECES]: "2 pièces" };
+    expect(computePrice(500, productVariantGroups(spaced, selection, 0), selection)).toBe(2000);
+  });
   it("retains the ordered color and piece photo after catalog changes", () => {
     const snapshot = orderVariantSnapshot(product, { Tissu: "Velours", Couleur: "Rouge", [PIECES]: "3 pièces" }, 0);
     expect(snapshot.color_image_url).toBe("red-3.jpg");

@@ -41,7 +41,7 @@ function Orders() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Order | null>(null);
-  const legacyProductIds = [...new Set((open?.items ?? []).filter((item) => item.variant_snapshot_version !== 1 && !item.color_image_url).map((item) => String(item.product_id)))];
+  const legacyProductIds = [...new Set((open?.items ?? []).filter((item) => !item.color_image_url && (item.color_name || item.options?.Couleur || item.variant_id)).map((item) => String(item.product_id)))];
   const { data: legacyProducts = [] } = useQuery<Product[]>({
     queryKey: ["orders", "legacy-variant-products", legacyProductIds],
     enabled: legacyProductIds.length > 0,

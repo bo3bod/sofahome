@@ -1,7 +1,7 @@
 # Current fixes
 - [x] Hide review totals in product purchase summaries while retaining ratings/stars; separate the rating card from composition choices.
 - [x] Add independent picture/price/size piece-count options per fabric color; 23 tests pass, signed-in admin saved/reloaded separate 1/2/3 options for two colors, storefront reset/price and checkout options verified on mobile/desktop; hidden fixture removed.
-- [ ] Save explicit color/name/image/fallback snapshots and display a zoomable color thumbnail beside the name in admin; recover legacy images only from unambiguous catalog matches and verify a new order on mobile/desktop.
+- [x] Save explicit color/name/image/fallback snapshots and display a zoomable color thumbnail beside the name in admin; trim/case-insensitive shared catalog matching preserves per-color pricing, recovers missing legacy photos by saved color index, and real Rouge Teracota/Orange Brique orders showed their exact current catalog images and names.
 - [x] Preserve exact selected color images, including identical swatch labels, with a catalog-validated color index; signed-in admin rendered the selected second velour image, total 8490 MAD unchanged. Both test orders and temporary roles removed.
 - [x] Repair Purchase cancellation by private-receipt navigation; persisted server response, bounded SDK wait and cross-tab destination deduplication verified. Owner reconfirmed registration semantics; 35 tests pass, real order called official Pixel Purchase once with 8490 MAD, no page errors.
 - [ ] Verify Meta transmission/Events Manager receipt and published-domain behavior: no Meta browser transmission observed on localhost and no connected Meta account; requires provider access and publication/live-domain check.

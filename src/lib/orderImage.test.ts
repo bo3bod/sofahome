@@ -33,6 +33,16 @@ describe("ordered color snapshot", () => {
     expect(orderImage(duplicateLabels, { Tissu: "Velours", Couleur: "Couleur" }, 0)).toBe("rouge.jpg");
     expect(orderSelectionKey("sofa", { Couleur: "Couleur" }, 0)).not.toBe(orderSelectionKey("sofa", { Couleur: "Couleur" }, 1));
   });
+  it("saves the exact catalog color despite option trimming and fabric casing", () => {
+    const catalog = { ...product, fabrics: [{ name: "bouclette rasse ", colors: [{ label: "Orange Brique ", images: ["orange.jpg"] }, { label: " Rouge Teracota  ", images: ["rouge-teracota.jpg"] }] }] };
+    expect(orderVariantSnapshot(catalog, { Tissu: "Bouclette rasse", Couleur: "Rouge Teracota" }, 1)).toMatchObject({ color_name: "Rouge Teracota", color_image_url: "rouge-teracota.jpg" });
+    expect(orderVariantSnapshot(catalog, { Tissu: "Bouclette rasse", Couleur: "Orange Brique" }, 0)).toMatchObject({ color_name: "Orange Brique", color_image_url: "orange.jpg" });
+  });
+  it("recovers a missing snapshot photo from its saved color index", () => {
+    const catalog = { ...product, fabrics: [{ name: "Bouclette rasse", colors: [{ label: "Orange Brique ", images: ["orange.jpg"] }, { label: "Rouge Teracota ", images: ["rouge-teracota.jpg"] }] }] };
+    const historic = { variant_snapshot_version: 1, color_name: "Rouge Teracota", color_image_url: null, product_image_url: "base.jpg", fabric_color_index: 1, options: { Tissu: "Bouclette rasse", Couleur: "Rouge Teracota" } };
+    expect(adminOrderAppearance(historic, catalog)).toMatchObject({ name: "Rouge Teracota", image: "rouge-teracota.jpg" });
+  });
   it("retains the exact name, original image, real variant ID and product fallback", () => {
     const catalog = { ...product, fabrics: [{ name: "Velours", colors: [{ id: "color-vert", label: "Vert", images: ["vert-original.jpg"] }] }] };
     expect(orderVariantSnapshot(catalog, { Tissu: "Velours", Couleur: "Vert" }, 0)).toEqual({ variant_snapshot_version: 1, variant_id: "color-vert", color_name: "Vert", color_image_url: "vert-original.jpg", product_image_url: "base.jpg" });
