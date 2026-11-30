@@ -21,7 +21,7 @@ import { ProductFAQ } from "@/components/site/ProductFAQ";
 import { Button } from "@/components/ui/button";
 import { productRating } from "@/lib/productRating";
 import { productBannerMedia } from "@/lib/productBannerMedia";
-import { initialProductSelection, selectFabric, productVariantGroups, resetPieceSelection, selectedFabricColor, PIECES } from "@/lib/productSelection";
+import { initialProductSelection, initialFabricColorIndex, selectFabric, productVariantGroups, resetPieceSelection, selectedFabricColor, PIECES } from "@/lib/productSelection";
 
 export const Route = createFileRoute("/product/$slug")({
   head: () => ({
@@ -65,7 +65,7 @@ function ProductPage() {
   useEffect(() => {
     if (!p) return;
     const init = initialProductSelection(p);
-    setColorIdx(-1);
+    setColorIdx(initialFabricColorIndex(p, init));
     setSpecsOpen(true);
     setDescOpen(false);
     setSel(init);

@@ -1,4 +1,5 @@
 # Current fixes
+- [x] Automatically select each product's first available color on opening; 25 regression tests pass, real Luna opening→checkout retained BEIGE and its photo without manual color selection.
 - [x] Hide review totals in product purchase summaries while retaining ratings/stars; separate the rating card from composition choices.
 - [x] Add independent picture/price/size piece-count options per fabric color; 23 tests pass, signed-in admin saved/reloaded separate 1/2/3 options for two colors, storefront reset/price and checkout options verified on mobile/desktop; hidden fixture removed.
 - [x] Save explicit color/name/image/fallback snapshots and display a zoomable color thumbnail beside the name in admin; trim/case-insensitive shared catalog matching preserves per-color pricing, recovers missing legacy photos by saved color index, and real Rouge Teracota/Orange Brique orders showed their exact current catalog images and names.

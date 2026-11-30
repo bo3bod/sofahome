@@ -39,14 +39,26 @@ export function resetPieceSelection(product: Pick<Product, "variant_groups" | "f
   return next;
 }
 
+export function initialFabricColorIndex(product: Pick<Product, "fabrics">, selection: Record<string, string>): number {
+  return product.fabrics?.find((fabric) => fabric.name === selection.Tissu)?.colors.findIndex((color) => !color.unavailable) ?? -1;
+}
+
 export function initialProductSelection(product: Pick<Product, "variant_groups" | "has_direction" | "fabrics">): Record<string, string> {
   const selection: Record<string, string> = {};
   for (const group of product.variant_groups ?? []) {
-    if (group.name !== "Couleur" && group.values[0]) selection[group.name] = group.values[0].label;
+    if (group.values[0]) selection[group.name] = group.values[0].label;
   }
   if (product.has_direction) selection.Orientation = "Droite";
-  if (product.fabrics?.[0]) selection.Tissu = product.fabrics[0].name;
-  return selection;
+  const fabric = product.fabrics?.find((entry) => entry.colors.some((color) => !color.unavailable)) ?? product.fabrics?.[0];
+  if (fabric) {
+    selection.Tissu = fabric.name;
+    delete selection.Couleur;
+    const index = initialFabricColorIndex(product, selection);
+    const color = fabric.colors[index];
+    if (color) selection.Couleur = color.label;
+    return resetPieceSelection(product, selection, index);
+  }
+  return resetPieceSelection(product, selection);
 }
 
 export function selectFabric(selection: Record<string, string>, name: string): Record<string, string> {

@@ -28,7 +28,7 @@
 - Admin review alerts subscribe once under confirmed admin access with RLS; unread markers are device-local and account-scoped, acknowledge only fetched reviews on consulting Avis clients, and never modify moderation status.
 - Admin review edits persist text and ordered photo URLs together under existing RLS, reusing the private-media uploader and waiting for uploads before saving to avoid losing new photos.
 - Product-page rating summaries use productRating to count and average only the current product's approved reviews, with an explicit empty state instead of invented social proof.
-- Product selection defaults and fabric transitions live in productSelection with focused regression tests, so fabric color state is consistent on opening and switching products or fabrics.
+- Product selection defaults and color indexes share productSelection tests so checked swatches, per-color pieces and order snapshots resolve the same catalog entry.
 - Per-color piece_options in fabrics JSON override the shared piece group through productVariantGroups for both UI and server pricing; absent options preserve legacy behavior, color changes reset piece selection, and order snapshots retain the chosen color-piece image.
 - Product-page review cards remain in ProductReviews so the responsive grid retains the existing filtering, rating details, photo links, and submission workflow.
 - Product review photos are compressed locally and uploaded through a bounded JPEG-only server function scoped to an active product; the browser still inserts the pending review under RLS, without granting anonymous access to the media bucket.
