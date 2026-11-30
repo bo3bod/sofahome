@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
@@ -36,6 +36,13 @@ function Checkout() {
   const copy = checkoutCopy(s?.theme.checkout);
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const lastItem = c.items[c.items.length - 1];
   const addMoreCategory = lastItem ? products?.find((p) => p.id === lastItem.product_id)?.category : undefined;

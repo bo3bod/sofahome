@@ -56,7 +56,6 @@ export function SiteLayout({ children, popup = true, checkout = false }: { child
         {checkout ? <div className="mx-auto grid h-20 max-w-6xl grid-cols-[48px_minmax(0,1fr)_48px] items-center gap-3 px-4 sm:h-24 sm:px-6">
           <Button variant="ghost" size="icon" onClick={() => setMenu(true)} aria-label={checkoutText.menu}><Menu className="!h-7 !w-7" strokeWidth={1.5} /></Button>
           <Link to="/" className="flex min-w-0 justify-center">{checkoutLogo ? <StoreImage src={checkoutLogo} alt={s?.store_name || "SOFAHOME"} className="h-16 w-full max-w-48 object-contain sm:h-20 sm:max-w-56" /> : <span className="truncate text-2xl font-bold">{s?.store_name || "SOFAHOME"}</span>}</Link>
-          {s?.whatsapp && <Button asChild variant="ghost" size="icon" className="text-brand"><a href={`https://wa.me/${s.whatsapp}`} aria-label={checkoutText.support} target="_blank" rel="noreferrer"><Headset className="!h-7 !w-7" /></a></Button>}
         </div> : <>
         <div className="flex h-20 items-stretch">
           <button onClick={() => setMenu(true)} className="flex items-center px-4 hover:text-brand" aria-label="Catégories">
@@ -190,8 +189,8 @@ export function SiteLayout({ children, popup = true, checkout = false }: { child
           <ArrowUp className="h-5 w-5" strokeWidth={1.75} />
         </button>
       )}
-      {s?.whatsapp && (
-        <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" aria-label={checkout ? checkoutText.whatsapp : "Discuter sur WhatsApp"}
+      {!checkout && s?.whatsapp && (
+        <a href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Discuter sur WhatsApp"
           className={`fixed right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-primary-foreground shadow-whatsapp transition hover:-translate-y-1 ${isProductPage ? "bottom-24" : "bottom-5"}`}>
           <WhatsAppIcon className="h-7 w-7" />
         </a>

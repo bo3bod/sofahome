@@ -7,6 +7,7 @@
 - [ ] Verify Meta transmission/Events Manager receipt and published-domain behavior: no Meta browser transmission observed on localhost and no connected Meta account; requires provider access and publication/live-domain check.
 
 # Checkout presentation
+- [x] Scroll checkout to the top once after five seconds and hide WhatsApp only on checkout; 11 tests pass, real product-to-checkout flow verified at 390/1280px, WhatsApp returns on product pages and cart stays intact.
 - [x] Match supplied checkout reference on mobile and desktop, with typed city and Adresse field; checked at 320, 390, 768 and 1280px without overflow.
 - [x] Provide editable checkout logo and all checkout copy in existing administrator settings; signed-in save/reload and public readback verified, original text restored and temporary admin role removed.
 - [x] Verify real product-to-checkout confirmation, typed city/address and successful order; exact test order deleted, 16 existing tracking/settings tests pass, preview build OK.

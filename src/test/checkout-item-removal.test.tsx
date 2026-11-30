@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -50,9 +50,32 @@ afterEach(() => {
   cleanup();
   cart.items = [];
   cart.remove.mockClear();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("Checkout item removal", () => {
+  it("scrolls to the top once exactly five seconds after entry", () => {
+    vi.useFakeTimers();
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    render(<Checkout />);
+    act(() => { vi.advanceTimersByTime(4999); });
+    expect(scroll).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: "smooth" });
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(scroll).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels the delayed scroll when leaving checkout before five seconds", () => {
+    vi.useFakeTimers();
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { unmount } = render(<Checkout />);
+    unmount();
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
   it("shows a delete button for every product when the order has several products", () => {
     cart.items = [item("a", "Canapé Luna"), item("b", "Fauteuil Nina")];
     render(<Checkout />);
