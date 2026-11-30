@@ -56,6 +56,7 @@ export function SiteLayout({ children, popup = true, checkout = false }: { child
         {checkout ? <div className="mx-auto grid h-20 max-w-6xl grid-cols-[48px_minmax(0,1fr)_48px] items-center gap-3 px-4 sm:h-24 sm:px-6">
           <Button variant="ghost" size="icon" onClick={() => setMenu(true)} aria-label={checkoutText.menu}><Menu className="!h-7 !w-7" strokeWidth={1.5} /></Button>
           <Link to="/" className="flex min-w-0 justify-center">{checkoutLogo ? <StoreImage src={checkoutLogo} alt={s?.store_name || "SOFAHOME"} className="h-16 w-full max-w-48 object-contain sm:h-20 sm:max-w-56" /> : <span className="truncate text-2xl font-bold">{s?.store_name || "SOFAHOME"}</span>}</Link>
+          {s?.whatsapp && <Button asChild variant="ghost" size="icon" className="text-brand"><a href={`https://wa.me/${s.whatsapp}`} aria-label={checkoutText.support} target="_blank" rel="noreferrer"><Headset className="!h-7 !w-7" /></a></Button>}
         </div> : <>
         <div className="flex h-20 items-stretch">
           <button onClick={() => setMenu(true)} className="flex items-center px-4 hover:text-brand" aria-label="Catégories">

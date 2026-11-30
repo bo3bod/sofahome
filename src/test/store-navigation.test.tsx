@@ -12,7 +12,7 @@ vi.mock("@/components/site/OfferPopup", () => ({ OfferPopup: () => null }));
 afterEach(cleanup);
 
 describe("Store navigation selection", () => {
-  it("hides every WhatsApp destination on checkout and restores them on other pages", async () => {
+  it("keeps only header WhatsApp support on checkout and restores floating chat elsewhere", async () => {
     const root = createRootRoute({ component: () => {
       const { pathname } = useLocation();
       return <SiteLayout popup={false} checkout={pathname === "/checkout"}><div /></SiteLayout>;
@@ -22,11 +22,15 @@ describe("Store navigation selection", () => {
     const router = createRouter({ routeTree: root.addChildren([home, checkout]), history: createMemoryHistory({ initialEntries: ["/checkout"] }) });
     const { container } = render(<RouterProvider router={router} />);
     await screen.findByRole("button", { name: "Menu" });
-    expect(container.querySelectorAll('a[href^="https://wa.me/"]')).toHaveLength(0);
+    expect(container.querySelectorAll('a[href^="https://wa.me/"]')).toHaveLength(1);
+    expect(container.querySelector('header a[href^="https://wa.me/"]')).not.toBeNull();
+    expect(screen.queryByRole("link", { name: "Discuter sur WhatsApp" })).toBeNull();
     await act(async () => { await router.navigate({ to: "/" }); });
     expect(await screen.findByRole("link", { name: "Discuter sur WhatsApp" })).toHaveAttribute("href", "https://wa.me/212600000000");
     await act(async () => { await router.navigate({ to: "/checkout" }); });
-    expect(container.querySelectorAll('a[href^="https://wa.me/"]')).toHaveLength(0);
+    expect(container.querySelectorAll('a[href^="https://wa.me/"]')).toHaveLength(1);
+    expect(container.querySelector('header a[href^="https://wa.me/"]')).not.toBeNull();
+    expect(screen.queryByRole("link", { name: "Discuter sur WhatsApp" })).toBeNull();
   });
 
   it("selects only Accueil at / and only Produits at /#products, then restores Accueil", async () => {

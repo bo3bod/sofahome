@@ -21,7 +21,7 @@ vi.mock("@/lib/data", () => ({
 vi.mock("@/lib/orders.functions", () => ({ createOrder: vi.fn() }));
 vi.mock("@/lib/shopTracking", () => ({ trackConfirmedPurchase: vi.fn() }));
 vi.mock("@/components/site/SiteLayout", () => ({ SiteLayout: ({ children }: any) => <div>{children}</div> }));
-vi.mock("@/components/site/CustomerForm", () => ({ CustomerForm: () => <div /> }));
+vi.mock("@/components/site/CustomerForm", () => ({ CustomerForm: () => <div>Delivery form</div> }));
 vi.mock("@/components/site/StoreImage", () => ({ StoreImage: () => <div /> }));
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-router")>();
@@ -50,30 +50,54 @@ afterEach(() => {
   cleanup();
   cart.items = [];
   cart.remove.mockClear();
+  cart.setQty.mockClear();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
 describe("Checkout item removal", () => {
-  it("scrolls to the top once exactly five seconds after entry", () => {
+  it("scrolls to delivery information once exactly four seconds after entry", () => {
     vi.useFakeTimers();
-    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    cart.items = [item("a", "Canapé Luna")];
     render(<Checkout />);
-    act(() => { vi.advanceTimersByTime(4999); });
+    const form = screen.getByText("Delivery form").parentElement;
+    if (!form) throw new Error("Missing delivery container");
+    const scroll = vi.fn();
+    form.scrollIntoView = scroll;
+    act(() => { vi.advanceTimersByTime(3999); });
     expect(scroll).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(1); });
-    expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: "smooth" });
+    expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: "start", behavior: "smooth" });
     act(() => { vi.advanceTimersByTime(5000); });
     expect(scroll).toHaveBeenCalledTimes(1);
   });
 
-  it("cancels the delayed scroll when leaving checkout before five seconds", () => {
+  it("cancels the delayed scroll when leaving checkout before four seconds", () => {
     vi.useFakeTimers();
-    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    cart.items = [item("a", "Canapé Luna")];
     const { unmount } = render(<Checkout />);
+    const form = screen.getByText("Delivery form").parentElement;
+    if (!form) throw new Error("Missing delivery container");
+    const scroll = vi.fn();
+    form.scrollIntoView = scroll;
     unmount();
-    act(() => { vi.advanceTimersByTime(5000); });
+    act(() => { vi.advanceTimersByTime(4000); });
     expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it("reduces a product quantity one unit at a time down to one", () => {
+    cart.items = [{ ...item("a", "Canapé Luna"), qty: 3 }];
+    const { rerender } = render(<Checkout />);
+    fireEvent.click(screen.getByRole("button", { name: "− Quantité : Canapé Luna" }));
+    expect(cart.setQty).toHaveBeenLastCalledWith("a", 2);
+    cart.items = [{ ...item("a", "Canapé Luna"), qty: 2 }];
+    rerender(<Checkout />);
+    fireEvent.click(screen.getByRole("button", { name: "− Quantité : Canapé Luna" }));
+    expect(cart.setQty).toHaveBeenLastCalledWith("a", 1);
+    cart.items = [item("a", "Canapé Luna")];
+    rerender(<Checkout />);
+    expect(screen.queryByRole("button", { name: "− Quantité : Canapé Luna" })).toBeNull();
+    expect(cart.setQty).toHaveBeenCalledTimes(2);
   });
 
   it("shows a delete button for every product when the order has several products", () => {

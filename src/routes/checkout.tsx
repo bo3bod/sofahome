@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { CustomerForm, type Customer } from "@/components/site/CustomerForm";
@@ -11,7 +11,7 @@ import { trackConfirmedPurchase } from "@/lib/shopTracking";
 import { checkoutCopy } from "@/lib/checkoutCopy";
 import { StoreImage } from "@/components/site/StoreImage";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Check, Headset, Plus, ShieldCheck, ShoppingCart, Trash2, Truck } from "lucide-react";
+import { ArrowLeft, Check, Headset, Minus, Plus, ShieldCheck, ShoppingCart, Trash2, Truck } from "lucide-react";
 
 const ADD_MORE_CLASS = "mt-4 w-full justify-start gap-2 whitespace-nowrap rounded-xl border-brand/40 py-5 pl-4 pr-14 text-base font-bold text-brand hover:bg-brand/5 hover:text-brand sm:justify-center sm:pr-4";
 
@@ -36,11 +36,12 @@ function Checkout() {
   const copy = checkoutCopy(s?.theme.checkout);
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
+  const deliveryForm = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 5000);
+      deliveryForm.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    }, 4000);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -84,7 +85,7 @@ function Checkout() {
                   <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2">
                     <div className="min-w-0"><h3 className="checkout-product-title text-base font-bold leading-snug sm:text-lg">{i.title}</h3>
                       {Object.entries(i.options).map(([key, value]) => <p key={key} className="mt-1 break-words text-sm">{value}</p>)}
-                      <p className="mt-1 text-sm">{copy.quantity} : {i.qty}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm"><span>{copy.quantity} : {i.qty}</span>{i.qty > 1 && <Button type="button" variant="outline" size="icon" disabled={busy} className="h-8 w-8 shrink-0 text-brand" aria-label={`− ${copy.quantity} : ${i.title}`} title={`− ${copy.quantity}`} onClick={() => c.setQty(i.key, i.qty - 1)}><Minus className="h-4 w-4" /></Button>}</div>
                     </div>
                     <div className="text-right"><p className="text-sm font-bold leading-snug text-price sm:text-xl">{formatMAD(i.price * i.qty)}</p>{oldPrice && <p className="text-xs text-muted-foreground line-through sm:text-sm">{formatMAD(oldPrice)}</p>}{c.items.length > 1 && <button type="button" onClick={() => c.remove(i.key)} aria-label={copy.removeItem} title={copy.removeItem} className="mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:text-destructive sm:text-sm"><Trash2 className="h-4 w-4" />{copy.removeItem}</button>}</div>
                   </div>
@@ -96,7 +97,7 @@ function Checkout() {
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-brand/5 p-2 pl-3"><span className="text-base font-bold sm:text-lg">{copy.total}</span><span className="rounded-lg bg-brand px-3 py-1.5 text-lg font-bold text-primary-foreground sm:text-xl">{formatMAD(c.total)}</span></div>
               {addMoreCategory ? <Button asChild variant="outline" className={ADD_MORE_CLASS}><Link to="/category/$name" params={{ name: addMoreCategory }}><Plus className="h-5 w-5" />{copy.addMore}</Link></Button> : <Button asChild variant="outline" className={ADD_MORE_CLASS}><Link to="/" hash="products"><Plus className="h-5 w-5" />{copy.addMore}</Link></Button>}
             </section>
-            <div className="min-w-0"><CustomerForm onSubmit={submit} busy={busy} copy={copy} submitLabel={copy.submit} submitStyle={btnStyle(s, "checkout")} /></div>
+            <div ref={deliveryForm} className="min-w-0 scroll-mt-28"><CustomerForm onSubmit={submit} busy={busy} copy={copy} submitLabel={copy.submit} submitStyle={btnStyle(s, "checkout")} /></div>
           </div>
           <div className="checkout-panel mt-4 grid grid-cols-3 px-2 py-4 sm:mt-5 sm:px-5 lg:mt-6">
             {[{ Icon: Truck, title: copy.deliveryTrust, detail: copy.deliveryTrustDetail }, { Icon: ShieldCheck, title: copy.paymentTrust, detail: copy.paymentTrustDetail }, { Icon: Headset, title: copy.serviceTrust, detail: copy.serviceTrustDetail }].map(({ Icon, title, detail }, index) => <div key={index} className="flex min-w-0 flex-col items-center gap-2 px-1 text-center sm:flex-row sm:px-4 sm:text-left [&:not(:first-child)]:border-l"><Icon className="h-7 w-7 shrink-0 text-brand sm:h-9 sm:w-9" strokeWidth={1.5} /><div className="min-w-0 text-xs leading-snug sm:text-sm"><p className="font-bold">{title}</p><p className="text-muted-foreground">{detail}</p></div></div>)}
