@@ -95,3 +95,6 @@
 - [ ] Apply native display name to installed Android app: requires a new native release; this project contains configuration, not an Android release package.
 # Fabric swatch framing
 - [x] Fabric color photos fill their swatch frame at the photo's own proportions: frame adapts to the image, no cropping and no white bands. Verified at 390px and 1280px on square (1254x1254) and non-square (214x166) swatches; 5 selection/banner tests pass; build OK.
+# Order notes, shipping and delivery staff
+- [x] Note + shipping fee on every order (fee added to total, named line on prints/documents); livreur/commercial list and selection on delivery notes. 5 rule tests pass, typecheck OK.
+- [ ] Check the new fields in the signed-in admin: requires an administrator signed in to the preview.

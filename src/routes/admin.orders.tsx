@@ -4,7 +4,9 @@ import { notificationOrderId } from "@/lib/orderNotification";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { MessageCircle, Phone, Trash2, Printer } from "lucide-react";
+import { MessageCircle, Phone, Trash2, Printer, Save } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { SHIPPING_LABEL, cleanShipping, totalWithShipping } from "@/lib/gestion";
 import { db, type Order } from "@/lib/data";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { supabase } from "@/integrations/supabase/client";
@@ -82,6 +84,23 @@ function Orders() {
     const ok = await persistStatus(id, status);
     if (!ok) return;
     if (open?.id === id) setOpen({ ...open, status });
+  };
+  const [noteDraft, setNoteDraft] = useState("");
+  const [shipDraft, setShipDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { setNoteDraft(open?.notes ?? ""); setShipDraft(cleanShipping(open?.shipping) ? String(cleanShipping(open?.shipping)) : ""); }, [open?.id]);
+  const saveExtras = async () => {
+    if (!open) return;
+    const shipping = cleanShipping(shipDraft);
+    const total = totalWithShipping(Number(open.total), Number(open.shipping ?? 0), shipping);
+    const notes = noteDraft.trim() || null;
+    setSaving(true);
+    const { error } = await db.from("orders").update({ shipping, total, notes }).eq("id", open.id);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Commande mise à jour");
+    setOpen({ ...open, shipping, total, notes });
+    qc.invalidateQueries({ queryKey: ["orders"] });
   };
   const [sel, setSel] = useState<Set<string>>(new Set());
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -184,7 +203,25 @@ function Orders() {
                 <div className="divide-y rounded-xl border">
                   {open.items.map((i: any, k: number) => <OrderItemAppearance key={k} item={i} product={legacyProducts.find((p) => p.id === i.product_id)} />)}
                 </div>
+                {cleanShipping(open.shipping) > 0 && (
+                  <div className="space-y-1 text-muted-foreground">
+                    <div className="flex justify-between"><span>Sous-total produits</span><span className="whitespace-nowrap">{formatMAD(Number(open.total) - cleanShipping(open.shipping))}</span></div>
+                    <div className="flex justify-between"><span>{SHIPPING_LABEL}</span><span className="whitespace-nowrap">{formatMAD(cleanShipping(open.shipping))}</span></div>
+                  </div>
+                )}
                 <div className="flex justify-between text-lg font-bold"><span>Total</span><span className="whitespace-nowrap text-primary">{formatMAD(open.total)}</span></div>
+                <div className="space-y-3 rounded-xl border p-4">
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-semibold text-muted-foreground">{SHIPPING_LABEL} (MAD)</span>
+                    <Input type="number" min={0} inputMode="decimal" placeholder="0" value={shipDraft} onChange={(e) => setShipDraft(e.target.value)} />
+                    <span className="block text-[11px] text-muted-foreground">Ajoutés automatiquement au total de la commande.</span>
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-semibold text-muted-foreground">Note</span>
+                    <Textarea rows={3} placeholder="Écrire une note sur cette commande..." value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} />
+                  </label>
+                  <Button className="w-full" disabled={saving} onClick={saveExtras}><Save className="h-4 w-4" /> Enregistrer</Button>
+                </div>
                 <div className="space-y-2">
                   <div className="font-semibold">Changer le statut</div>
                   <div className="flex flex-wrap gap-2">

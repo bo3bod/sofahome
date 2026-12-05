@@ -3,11 +3,11 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { KeyRound, Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save, UserCheck, Copy } from "lucide-react";
+import { KeyRound, Plus, Printer, Trash2, ArrowRightLeft, PackageMinus, PackagePlus, Save, UserCheck, Copy, Users } from "lucide-react";
 import { db, useProducts, useSettings } from "@/lib/data";
 import { cachedStoreName } from "@/lib/data";
 import { formatMAD } from "@/lib/pricing";
-import { KINDS, docTotal, nextNumber, printDocument, type Doc, type DocKind, type DocItem, useDocs, waLink, ordersWithoutDoc, orderToDocItems, isDuplicate, type OrderLike } from "@/lib/gestion";
+import { KINDS, docTotal, nextNumber, printDocument, type Doc, type DocKind, type DocItem, useDocs, waLink, ordersWithoutDoc, orderToDocItems, isDuplicate, type OrderLike, useStaff, docPeople, STAFF_ROLES, SHIPPING_LABEL, type Staff, type StaffRole } from "@/lib/gestion";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,10 @@ function DocsPage() {
   const [pickSearch, setPickSearch] = useState("");
   const [pinDoc, setPinDoc] = useState<Doc | null>(null);
   const [pinChange, setPinChange] = useState(false);
+  const [staffOpen, setStaffOpen] = useState(false);
+  const [pickDriver, setPickDriver] = useState("");
+  const [pickSales, setPickSales] = useState("");
+  const { data: staff = [] } = useStaff();
   const { data: orders = [] } = useQuery({ queryKey: ["orders"], queryFn: async () => (await db.from("orders").select("*").order("created_at", { ascending: false }).limit(1000)).data as OrderLike[] });
   const pending = ordersWithoutDoc(orders, all, kind).filter((o) => !pickSearch || `${o.customer_name} ${o.phone} ${o.city}`.toLowerCase().includes(pickSearch.toLowerCase()));
   const list = all.filter((d) => d.kind === kind && (!search || `${d.number} ${d.customer_name} ${d.phone}`.toLowerCase().includes(search.toLowerCase())));
@@ -43,15 +47,18 @@ function DocsPage() {
   const print = async (d: Doc) => {
     printDocument({ title: KINDS[d.kind].title, number: d.number, date: new Date(d.doc_date).toLocaleDateString("fr-FR"), store: s?.store_name || cachedStoreName(),
       customer: { name: d.customer_name, phone: d.phone, city: d.city, address: d.address }, items: d.items, total: Number(d.total),
-      extra: d.due_date ? `Échéance : ${new Date(d.due_date).toLocaleDateString("fr-FR")}` : d.notes, duplicate: isDuplicate(d) });
+      extra: d.due_date ? `Échéance : ${new Date(d.due_date).toLocaleDateString("fr-FR")}` : d.notes, duplicate: isDuplicate(d), people: docPeople(d) });
     await db.from("documents").update({ print_count: (d.print_count ?? 0) + 1 }).eq("id", d.id);
     refresh();
   };
   const clearDup = (d: Doc) => setPinDoc(d);
   const fromOrder = async (o: OrderLike) => {
-    const items = orderToDocItems(o.items);
+    const items = orderToDocItems(o.items, o.shipping);
+    const driver = kind === "livraison" ? staff.find((x) => x.id === pickDriver) : undefined;
+    const sales = kind === "livraison" ? staff.find((x) => x.id === pickSales) : undefined;
+    const note = [`Commande du ${new Date(o.created_at).toLocaleDateString("fr-FR")}`, (o.notes ?? "").trim()].filter(Boolean).join(" — ");
     const due = kind === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null;
-    const { data, error } = await db.from("documents").insert({ kind, number: nextNumber(kind, all), order_id: o.id, customer_name: o.customer_name, phone: o.phone, city: o.city, address: o.address, items, total: docTotal(items) || Number(o.total), status: K.statuses[1] ?? K.statuses[0], due_date: due, notes: `Commande du ${new Date(o.created_at).toLocaleDateString("fr-FR")}` }).select("*").single();
+    const { data, error } = await db.from("documents").insert({ kind, number: nextNumber(kind, all), order_id: o.id, customer_name: o.customer_name, phone: o.phone, city: o.city, address: o.address, items, total: docTotal(items) || Number(o.total), status: K.statuses[1] ?? K.statuses[0], due_date: due, notes: note, driver_name: driver?.name ?? "", driver_phone: driver?.phone ?? "", sales_name: sales?.name ?? "", sales_phone: sales?.phone ?? "" }).select("*").single();
     if (error || !data) return toast.error(error?.message ?? "Erreur");
     setPickOpen(false); setPickSearch("");
     await print(data as unknown as Doc);
@@ -69,9 +76,10 @@ function DocsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">{K.label}</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Input placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-48" />
           {(kind === "livraison" || kind === "facture") && <Button variant="outline" onClick={() => setPickOpen(true)}><UserCheck className="h-4 w-4" /> Client enregistré ({ordersWithoutDoc(orders, all, kind).length})</Button>}
+          {kind === "livraison" && <Button variant="outline" onClick={() => setStaffOpen(true)}><Users className="h-4 w-4" /> Livreurs & commerciaux</Button>}
           <Button variant="outline" onClick={() => setPinChange(true)} title="Code secret DUPLICATA"><KeyRound className="h-4 w-4" /> Code secret</Button>
           <Button onClick={() => setEdit({ kind, number: nextNumber(kind, all), items: [], status: K.statuses[0], doc_date: new Date().toISOString().slice(0, 10), due_date: kind === "facture" ? new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) : null })}><Plus className="h-4 w-4" /> Nouveau</Button>
         </div>
@@ -108,6 +116,12 @@ function DocsPage() {
       <Sheet open={pickOpen} onOpenChange={setPickOpen}>
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader><SheetTitle>Clients sans {K.title.toLowerCase()}</SheetTitle></SheetHeader>
+          {kind === "livraison" && (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <StaffSelect role="livreur" staff={staff} value={pickDriver} onChange={setPickDriver} />
+              <StaffSelect role="commercial" staff={staff} value={pickSales} onChange={setPickSales} />
+            </div>
+          )}
           <Input className="mt-4" placeholder="Nom, téléphone, ville..." value={pickSearch} onChange={(e) => setPickSearch(e.target.value)} />
           <div className="mt-3 divide-y rounded-xl border">
             {pending.map((o) => (
@@ -120,13 +134,78 @@ function DocsPage() {
           </div>
         </SheetContent>
       </Sheet>
+      <StaffManager open={staffOpen} onOpenChange={setStaffOpen} staff={staff} />
       <Editor doc={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); refresh(); }} />
     </div>
   );
 }
 
+const NONE = "__none__";
+function StaffSelect({ role, staff, value, onChange }: { role: StaffRole; staff: Staff[]; value: string; onChange: (id: string) => void }) {
+  const people = staff.filter((x) => x.role === role);
+  return (
+    <Field label={STAFF_ROLES[role]}>
+      <Select value={value || NONE} onValueChange={(v) => onChange(v === NONE ? "" : v)}>
+        <SelectTrigger aria-label={STAFF_ROLES[role]}><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NONE}>Aucun</SelectItem>
+          {people.map((x) => <SelectItem key={x.id} value={x.id}>{x.name}{x.phone ? ` — ${x.phone}` : ""}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+}
+
+function StaffManager({ open, onOpenChange, staff }: { open: boolean; onOpenChange: (v: boolean) => void; staff: Staff[] }) {
+  const qc = useQueryClient();
+  const [draft, setDraft] = useState<Record<StaffRole, { name: string; phone: string }>>({ livreur: { name: "", phone: "" }, commercial: { name: "", phone: "" } });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["staff_members"] });
+  const add = async (role: StaffRole) => {
+    const name = draft[role].name.trim();
+    if (!name) return toast.error("Saisissez un nom");
+    const { error } = await db.from("staff_members").insert({ role, name, phone: draft[role].phone.trim() });
+    if (error) return toast.error(error.message);
+    setDraft({ ...draft, [role]: { name: "", phone: "" } }); refresh();
+  };
+  const remove = async (x: Staff) => {
+    if (!confirm(`Supprimer ${x.name} ?`)) return;
+    const { error } = await db.from("staff_members").delete().eq("id", x.id);
+    if (error) return toast.error(error.message);
+    refresh();
+  };
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+        <SheetHeader><SheetTitle>Livreurs & commerciaux</SheetTitle></SheetHeader>
+        <div className="mt-4 space-y-6">
+          {(Object.keys(STAFF_ROLES) as StaffRole[]).map((role) => (
+            <div key={role} className="space-y-2">
+              <div className="font-semibold">{STAFF_ROLES[role]}s</div>
+              <div className="divide-y rounded-xl border">
+                {staff.filter((x) => x.role === role).map((x) => (
+                  <div key={x.id} className="flex items-center justify-between gap-3 p-3">
+                    <div className="min-w-0"><div className="truncate font-semibold">{x.name}</div><div className="text-xs text-muted-foreground" dir="ltr">{x.phone || "—"}</div></div>
+                    <Button size="icon" variant="ghost" className="shrink-0 text-destructive" onClick={() => remove(x)} aria-label={`Supprimer ${x.name}`}><Trash2 className="h-4 w-4" /></Button>
+                  </div>
+                ))}
+                {!staff.some((x) => x.role === role) && <div className="p-4 text-center text-sm text-muted-foreground">Aucun {STAFF_ROLES[role].toLowerCase()} enregistré</div>}
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
+                <Input placeholder="Nom" aria-label={`Nom du ${STAFF_ROLES[role].toLowerCase()}`} value={draft[role].name} onChange={(e) => setDraft({ ...draft, [role]: { ...draft[role], name: e.target.value } })} />
+                <Input placeholder="Téléphone" dir="ltr" inputMode="tel" aria-label={`Téléphone du ${STAFF_ROLES[role].toLowerCase()}`} value={draft[role].phone} onChange={(e) => setDraft({ ...draft, [role]: { ...draft[role], phone: e.target.value } })} />
+                <Button size="icon" onClick={() => add(role)} aria-label={`Ajouter un ${STAFF_ROLES[role].toLowerCase()}`}><Plus className="h-4 w-4" /></Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 function Editor({ doc, onClose, onSaved }: { doc: Partial<Doc> | null; onClose: () => void; onSaved: () => void }) {
   const { data: products = [] } = useProducts();
+  const { data: staff = [] } = useStaff();
   const qc = useQueryClient();
   const [d, setD] = useState<Partial<Doc> | null>(doc);
   const [last, setLast] = useState(doc);
@@ -166,6 +245,17 @@ function Editor({ doc, onClose, onSaved }: { doc: Partial<Doc> | null; onClose: 
             <Field label="Adresse"><Input value={d.address ?? ""} onChange={(e) => set("address", e.target.value)} /></Field>
             <Field label="Date"><Input type="date" value={d.doc_date ?? ""} onChange={(e) => set("doc_date", e.target.value)} /></Field>
             {d.kind === "facture" && <Field label="Échéance"><Input type="date" value={d.due_date ?? ""} onChange={(e) => set("due_date", e.target.value || null)} /></Field>}
+            {d.kind === "livraison" && (["livreur", "commercial"] as StaffRole[]).map((role) => {
+              const nameKey = role === "livreur" ? "driver_name" : "sales_name";
+              const phoneKey = role === "livreur" ? "driver_phone" : "sales_phone";
+              const current = staff.find((x) => x.role === role && x.name === d[nameKey] && x.phone === (d[phoneKey] ?? ""));
+              return (
+                <div key={role} className="space-y-1">
+                  <StaffSelect role={role} staff={staff} value={current?.id ?? ""} onChange={(id) => { const x = staff.find((y) => y.id === id); setD({ ...d, [nameKey]: x?.name ?? "", [phoneKey]: x?.phone ?? "" }); }} />
+                  {d[nameKey] && <p className="text-[11px] text-muted-foreground">{d[nameKey]}{d[phoneKey] ? <span dir="ltr"> — {d[phoneKey]}</span> : null}</p>}
+                </div>
+              );
+            })}
             <Field label="Statut">
               <Select value={d.status} onValueChange={(v) => set("status", v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -189,6 +279,7 @@ function Editor({ doc, onClose, onSaved }: { doc: Partial<Doc> | null; onClose: 
                 <SelectContent>{products.map((p) => <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>)}</SelectContent>
               </Select>
               <Button size="sm" variant="outline" onClick={() => setItems([...items, { title: "", qty: 1, price: 0 }])}><Plus className="h-4 w-4" /> Ligne libre</Button>
+              {!items.some((i) => i.title === SHIPPING_LABEL) && <Button size="sm" variant="outline" onClick={() => setItems([...items, { title: SHIPPING_LABEL, qty: 1, price: 0 }])}><Plus className="h-4 w-4" /> {SHIPPING_LABEL}</Button>}
             </div>
             <div className="text-right text-lg font-bold">Total : <span className="text-price">{formatMAD(docTotal(items))}</span></div>
           </div>

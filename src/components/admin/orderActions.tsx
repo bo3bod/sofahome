@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { db, useSettings, cachedStoreName, type Order } from "@/lib/data";
-import { printDocument, waLink } from "@/lib/gestion";
+import { printDocument, waLink, SHIPPING_LABEL, cleanShipping } from "@/lib/gestion";
 import { formatMAD, orderNo } from "@/lib/pricing";
 
 /**
@@ -21,7 +21,7 @@ export function useOrderHelpers() {
       date: new Date(o.created_at).toLocaleString("fr-FR"),
       store,
       customer: { name: o.customer_name, phone: o.phone, city: o.city, address: o.address },
-      items: o.items.map((i: any) => ({ title: i.title, qty: i.qty, price: i.price, detail: Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ") })),
+      items: o.items.map((i: any) => ({ title: i.title, qty: i.qty, price: i.price, detail: Object.entries(i.options ?? {}).map(([a, b]) => `${a}: ${b}`).join(" · ") })).concat(cleanShipping(o.shipping) ? [{ title: SHIPPING_LABEL, qty: 1, price: cleanShipping(o.shipping), detail: "" }] : []),
       total: Number(o.total),
       extra: o.notes ?? "",
     });
@@ -30,7 +30,7 @@ export function useOrderHelpers() {
     window.open(
       waLink(
         o.phone,
-        `Bonjour ${o.customer_name},\nVotre commande #${orderNo(o.id)} chez ${store} :\n${o.items.map((i: any) => `• ${i.title} × ${i.qty}`).join("\n")}\nTotal : ${formatMAD(Number(o.total))} (paiement à la livraison)`
+        `Bonjour ${o.customer_name},\nVotre commande #${orderNo(o.id)} chez ${store} :\n${o.items.map((i: any) => `• ${i.title} × ${i.qty}`).join("\n")}${cleanShipping(o.shipping) ? `\n${SHIPPING_LABEL} : ${formatMAD(cleanShipping(o.shipping))}` : ""}\nTotal : ${formatMAD(Number(o.total))} (paiement à la livraison)`
       ),
       "_blank"
     );

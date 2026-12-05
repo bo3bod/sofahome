@@ -71,7 +71,7 @@ export type Slider = { id: string; name: string; height: number; mobile_height: 
 export type CustomButton = { text: string; link: string; bg: string; fg: string };
 export type Section = { id: string; type: "slider" | "products" | "buttons" | "text" | "features" | "promo" | "categories" | "reviews" | "instagram"; position: number; active: boolean; config: any };
 export type Offer = { id: string; title: string; description: string; product_id: string | null; images: Media[]; price: number; old_price: number | null; starts_at: string; ends_at: string; active: boolean; show_popup: boolean };
-export type Order = { id: string; customer_name: string; phone: string; city: string; address: string; items: any[]; total: number; source: string; status: string; notes: string | null; created_at: string };
+export type Order = { id: string; customer_name: string; phone: string; city: string; address: string; items: any[]; total: number; source: string; status: string; notes: string | null; created_at: string; shipping?: number };
 
 export const DEFAULT_BUTTONS: Record<string, ButtonStyle & { label: string }> = {
   add_to_cart: { label: "Ajouter au panier", bg: "#0a0a0a", fg: "#ffffff" },
