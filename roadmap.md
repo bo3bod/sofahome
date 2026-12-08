@@ -1,5 +1,5 @@
 # Current fixes
-- [ ] Resolve HTTP 530 by restoring the paused hosted database without deleting or changing application data, then verify existing-account login.
+- [ ] Resolve HTTP 530 by restoring the paused hosted database without deleting or changing application data, then verify existing-account login. Blocked: workspace Cloud credits are exhausted; resume requires adding Cloud credits.
 - [x] Admin authentication: removed administrator account creation, retained only existing-account login, and preserved sessions across transient connection failures; browser verified one Connexion button and zero creation text, 2 tests pass.
 - [ ] Verify real existing-account login and session persistence: hosted database is paused and requires the owner's approval to resume.
 - [x] Automatically select each product's first available color on opening; 25 regression tests pass, real Luna opening→checkout retained BEIGE and its photo without manual color selection.
