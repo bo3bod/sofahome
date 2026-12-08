@@ -14,6 +14,7 @@ import logoAsset from "@/assets/sofamaroc-logo.png.asset.json";
 import { useSettings, cachedStoreName, cachedLogoUrl } from "@/lib/data";
 import { MANAGER_NAME, WEBSITE_URL, managerHead } from "@/lib/brand";
 import { useReviewNotifications } from "@/hooks/use-review-notifications";
+import { isTransientAdminAuthError } from "@/lib/adminAuth";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -78,9 +79,15 @@ function AdminLayout() {
   const logoUrl = settingsRow?.logo_url || cachedLogoUrl() || logoAsset.url;
 
   const check = async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) { setAdminId(null); return setState("out"); }
-    const { data: ok } = await (supabase as any).rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+    const { data, error } = await supabase.auth.getUser();
+    if (!data.user) {
+      // A paused/unreachable backend or a brief network failure is not a sign-out.
+      if (isTransientAdminAuthError(error)) return;
+      setAdminId(null);
+      return setState("out");
+    }
+    const { data: ok, error: roleError } = await (supabase as any).rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+    if (roleError) return;
     setAdminId(ok ? data.user.id : null);
     setState(ok ? "ok" : "denied");
   };
@@ -89,10 +96,18 @@ function AdminLayout() {
     const t = setTimeout(() => setHold(false), 3000);
     setDark(localStorage.getItem("admin-dark") === "1");
     check();
+    const retry = () => { if (document.visibilityState === "visible") check(); };
+    window.addEventListener("online", retry);
+    document.addEventListener("visibilitychange", retry);
     const { data } = supabase.auth.onAuthStateChange((e) => {
-      if (e === "SIGNED_IN" || e === "SIGNED_OUT") check();
+      if (e === "SIGNED_IN" || e === "SIGNED_OUT" || e === "TOKEN_REFRESHED" || e === "USER_UPDATED") check();
     });
-    return () => { data.subscription.unsubscribe(); clearTimeout(t); };
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener("online", retry);
+      document.removeEventListener("visibilitychange", retry);
+      clearTimeout(t);
+    };
   }, []);
   // The pre-React boot screen stays visible (it sits above) until the splash period ends,
   // so the logo appears exactly once and never blinks or flashes white.
@@ -184,18 +199,13 @@ function AdminLayout() {
 function Login() {
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
-  const [first, setFirst] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { (supabase as any).rpc("admin_exists").then(({ data }: any) => setFirst(!data)); }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const r = first
-      ? await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${window.location.origin}/admin` } })
-      : await supabase.auth.signInWithPassword({ email, password: pw });
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
     setBusy(false);
-    if (r.error) return toast.error(r.error.message);
-    if (first && !r.data.session) toast.success("Compte créé. Confirmez votre e-mail puis connectez-vous.");
+    if (error) return toast.error(error.message);
   };
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary p-4">
@@ -203,12 +213,11 @@ function Login() {
         <div className="text-center">
           <div className="mx-auto mb-3 h-12 w-12 rounded-xl bg-primary" />
           <p className="mb-2 font-display text-lg font-bold">{MANAGER_NAME}</p>
-          <h1 className="font-display text-2xl font-bold">{first ? "Créer le compte administrateur" : "Connexion au tableau de bord"}</h1>
-          {first && <p className="mt-1 text-xs text-muted-foreground">Le premier compte créé devient l'administrateur.</p>}
+          <h1 className="font-display text-2xl font-bold">Connexion au tableau de bord</h1>
         </div>
-        <Field label="E-mail"><Input type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field label="Mot de passe"><PasswordInput dir="ltr" required minLength={6} value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
-        <Button className="w-full" disabled={busy}>{first ? "Créer le compte" : "Connexion"}</Button>
+        <Field label="E-mail"><Input type="email" dir="ltr" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+        <Field label="Mot de passe"><PasswordInput dir="ltr" required minLength={6} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+        <Button className="w-full" disabled={busy}>{busy ? "Connexion..." : "Connexion"}</Button>
       </form>
     </div>
   );

@@ -23,7 +23,7 @@
 - The `media` bucket is private (workspace blocks public buckets); uploads store long-lived signed URLs in jsonb columns.
 - Storefront images use StoreImage with immutable CDN display/thumbnail derivatives keyed to original media paths; retain original uploads and fall back to them on errors so product records and private storage stay unchanged.
 - Site colors live in the `settings` row and are applied as CSS variables in `SiteLayout`; components use the `header`/`brand`/`price` tokens, never hardcoded colors.
-- `/admin` is a client-only layout that shows its own login; the first account to sign up becomes admin via a DB trigger.
+- `/admin` is a client-only, login-only layout for the existing administrator; never offer account creation.
 - Customer reviews are inserted directly by anonymous visitors with `approved=false` (RLS-enforced) and only appear after admin approval in `/admin/reviews`.
 - Admin review alerts subscribe once under confirmed admin access with RLS; unread markers are device-local and account-scoped, acknowledge only fetched reviews on consulting Avis clients, and never modify moderation status.
 - Admin review edits persist text and ordered photo URLs together under existing RLS, reusing the private-media uploader and waiting for uploads before saving to avoid losing new photos.
