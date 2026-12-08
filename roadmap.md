@@ -1,7 +1,7 @@
 # Current fixes
-- [ ] Resolve HTTP 530 by restoring the paused hosted database without deleting or changing application data, then verify existing-account login. Blocked: workspace Cloud credits are exhausted; resume requires adding Cloud credits.
+- [x] Hosted database resumed after credits were added; storefront and auth respond, 20 products / 7 orders / 25 reviews intact.
 - [x] Admin authentication: removed administrator account creation, retained only existing-account login, and preserved sessions across transient connection failures; browser verified one Connexion button and zero creation text, 2 tests pass.
-- [ ] Verify real existing-account login and session persistence: hosted database is paused and requires the owner's approval to resume.
+- [ ] Verify real existing-account login and session persistence: needs the owner to sign in at /admin (no test credentials available).
 - [x] Automatically select each product's first available color on opening; 25 regression tests pass, real Luna opening→checkout retained BEIGE and its photo without manual color selection.
 - [x] Hide review totals in product purchase summaries while retaining ratings/stars; separate the rating card from composition choices.
 - [x] Add independent picture/price/size piece-count options per fabric color; 23 tests pass, signed-in admin saved/reloaded separate 1/2/3 options for two colors, storefront reset/price and checkout options verified on mobile/desktop; hidden fixture removed.
